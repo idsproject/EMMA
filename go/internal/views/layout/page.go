@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -127,6 +128,15 @@ type Debug struct {
 	Client              []DebugRow
 }
 
+// PageControls are the controller/action links of layouts/_page_controls.
+type PageControls struct {
+	Label   string
+	LabelID string
+	// Anchor is the id of the controls ("<action>-page-controls").
+	Anchor string
+	Links  []Link
+}
+
 // SkipNav is the hidden "skip navigation" menu (layouts/_skip_nav).
 type SkipNav struct {
 	Label string
@@ -164,6 +174,7 @@ type Page struct {
 	Banner         Banner
 	NavLinks       []NavLink
 	DevControls    *DevControls
+	PageControls   *PageControls
 	Flash          FlashView
 	Footer         []FooterItem
 	Debug          *Debug
@@ -244,6 +255,8 @@ func randomID(base string) string {
 	_, _ = rand.Read(b[:])
 	return base + "-" + strings.ToUpper(hex.EncodeToString(b[:]))
 }
+
+func itoa(i int) string { return strconv.Itoa(i) }
 
 // SessionPublicID derives the SESSION_ID script setting from the session
 // token. The Rails layout exposed the session id itself; the Go layout

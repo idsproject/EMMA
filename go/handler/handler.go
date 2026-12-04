@@ -30,6 +30,7 @@ type Deps struct {
 	Metrics    *metrics.Metrics
 	Redirector web.Redirector
 	HTTPClient *http.Client
+	*AuthDeps
 }
 
 // logger returns the request-scoped logger.

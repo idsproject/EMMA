@@ -137,6 +137,8 @@ type Authenticator struct {
 	Logger   *slog.Logger
 	// Secure marks the remember-me cookie Secure.
 	Secure bool
+	// Cost is the bcrypt cost for new password hashes.
+	Cost int
 	// BootTime is BOOT_TIME (SessionConcern#session_check).
 	BootTime time.Time
 	// Now returns the current time (tests may replace it).

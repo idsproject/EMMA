@@ -62,6 +62,27 @@ func (l *Limiter) Allow(keys ...string) (bool, time.Duration) {
 	return ok, retry
 }
 
+// Blocked reports whether any key has exceeded the limit in its current
+// window (without recording an event), and how long until it resets.
+func (l *Limiter) Blocked(keys ...string) (bool, time.Duration) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now()
+	var retry time.Duration
+	blocked := false
+	for _, k := range keys {
+		b := l.counts[k]
+		if k == "" || b == nil || now.Sub(b.start) >= l.window || b.n < l.limit {
+			continue
+		}
+		blocked = true
+		if wait := b.start.Add(l.window).Sub(now); wait > retry {
+			retry = wait
+		}
+	}
+	return blocked, retry
+}
+
 // sweep drops expired buckets so that memory stays bounded.
 func (l *Limiter) sweep(now time.Time) {
 	if len(l.counts) < 10000 {

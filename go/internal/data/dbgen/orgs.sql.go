@@ -41,7 +41,7 @@ func (q *Queries) GetOrg(ctx context.Context, id int64) (Org, error) {
 }
 
 const listOrgs = `-- name: ListOrgs :many
-SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs ORDER BY long_name, id
+SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs ORDER BY id
 `
 
 func (q *Queries) ListOrgs(ctx context.Context) ([]Org, error) {

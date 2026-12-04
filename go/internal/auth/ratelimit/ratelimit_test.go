@@ -24,6 +24,12 @@ func TestLimiter(t *testing.T) {
 	if ok, _ := l.Allow("ip:3", "acct:a"); ok {
 		t.Fatal("account key must be limited from another IP")
 	}
+	if blocked, _ := l.Blocked("ip:9", "acct:a"); !blocked {
+		t.Fatal("Blocked must report the exhausted account key")
+	}
+	if blocked, _ := l.Blocked("ip:9", "acct:z"); blocked {
+		t.Fatal("unused keys are not blocked")
+	}
 	now = now.Add(time.Minute)
 	if ok, _ := l.Allow("ip:1", "acct:a"); !ok {
 		t.Fatal("new window must allow")

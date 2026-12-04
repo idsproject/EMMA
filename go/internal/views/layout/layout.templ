@@ -111,7 +111,35 @@ templ header(p *Page) {
 		if len(p.NavLinks) > 0 || p.DevControls != nil {
 			@navBar(p)
 		}
+		if p.PageControls != nil {
+			@pageControls(p.PageControls)
+		}
 	</header>
+}
+
+// pageControls is layouts/_page_controls.
+templ pageControls(pc *PageControls) {
+	<nav class="layout-section page controls" aria-labelledby={ pc.LabelID }>
+		<div class={ "page-controls", "count-" + itoa(len(pc.Links)) }>
+			<div class="label" id={ pc.LabelID }>{ pc.Label }</div>
+			<div class="controls" id={ pc.Anchor } aria-labelledby={ pc.LabelID }>
+				for _, l := range pc.Links {
+					@link(l)
+				}
+			</div>
+		</div>
+	</nav>
+}
+
+// HelpPopupView renders a help popup (HelpHelper#help_popup) for page
+// headings.
+templ HelpPopupView(h *HelpPopup) {
+	@helpPopup(h)
+}
+
+// LinkView renders a Link.
+templ LinkView(l Link) {
+	@link(l)
 }
 
 // banner is layouts/_banner.

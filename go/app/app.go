@@ -5,6 +5,7 @@ package app
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"io/fs"
 	"log/slog"
@@ -17,14 +18,22 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 
+	"github.com/idsproject/emma/handler"
 	"github.com/idsproject/emma/internal/assets"
+	"github.com/idsproject/emma/internal/auth"
+	"github.com/idsproject/emma/internal/auth/oidc"
+	"github.com/idsproject/emma/internal/auth/ratelimit"
+	"github.com/idsproject/emma/internal/authz"
 	"github.com/idsproject/emma/internal/config"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/gateway"
 	"github.com/idsproject/emma/internal/i18n"
+	"github.com/idsproject/emma/internal/mail"
 	"github.com/idsproject/emma/internal/metrics"
 	"github.com/idsproject/emma/internal/runstate"
 	"github.com/idsproject/emma/internal/session"
+	"github.com/idsproject/emma/internal/views/account"
+	"github.com/idsproject/emma/internal/web"
 	"github.com/idsproject/emma/locales"
 	"github.com/idsproject/emma/static"
 )
@@ -45,6 +54,7 @@ type Application struct {
 	RunState  *runstate.Holder
 	Exemption runstate.Exemptions
 	Gateway   *gateway.Gateway
+	Auth      *handler.AuthDeps
 	Wg        sync.WaitGroup
 }
 
@@ -99,8 +109,70 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 	if cfg.EmmaTestSignIn {
 		logger.Warn("EMMA_TEST_SIGN_IN is enabled (DEPLOYMENT=local)")
 	}
+	app.Auth = app.newAuthDeps(time.Now())
 	return app, nil
 }
+
+// newAuthDeps builds the Auth slice dependencies: roles, authenticator,
+// guards, account views, mailer, OIDC client and rate limiter.
+func (app *Application) newAuthDeps(boot time.Time) *handler.AuthDeps {
+	cfg, logger := app.Config, app.Logger
+	secret := []byte(cfg.Env.EnvString("SECRET_KEY_BASE"))
+	if len(secret) == 0 {
+		secret = make([]byte, 64)
+		_, _ = rand.Read(secret)
+		logger.Warn("SECRET_KEY_BASE is not set: using a per-process key (remember-me cookies and reset links end at restart)")
+	}
+	cost := auth.BcryptCost
+	roles := authz.LoadRoles(app.Store)
+	app.Models.Users.Hasher = func(pw string) (string, error) { return auth.HashPassword(pw, cost) }
+	authn := &auth.Authenticator{
+		Users:    app.Models.Users,
+		Orgs:     app.Models.Orgs,
+		Sessions: app.Sessions,
+		Roles:    roles,
+		Keys:     auth.NewKeys(secret),
+		Logger:   logger,
+		Secure:   !cfg.IsLocal(),
+		Cost:     cost,
+		BootTime: boot,
+	}
+	redirector := web.Redirector{Sessions: app.Sessions}
+	var sender mail.Sender = mail.LogSender{Logger: logger}
+	if !cfg.IsLocal() {
+		sender = mail.SMTPSender{
+			Host: cfg.Env.String("SMTP_DOMAIN"),
+			Port: cfg.Env.Int("SMTP_PORT", 25),
+			From: cfg.Env.String("MAILER_SENDER"),
+		}
+	}
+	deps := &handler.AuthDeps{
+		Auth:          authn,
+		Guards:        auth.Guards{Auth: authn, Store: app.Store, Redirector: redirector},
+		Roles:         roles,
+		Mailer:        sender,
+		SignInLimiter: ratelimit.New(signInLimit, signInWindow),
+		MailerSender:  cfg.Env.String("MAILER_SENDER"),
+		Accounts: &account.Builder{
+			Config:      account.LoadConfig(app.Store),
+			MinPassword: cfg.Env.Int("MINIMUM_PASSWORD_LENGTH", 0),
+			MaxPassword: cfg.Env.Int("MAXIMUM_PASSWORD_LENGTH", 0),
+		},
+	}
+	if cfg.OIDCEnabled {
+		deps.OIDC = oidc.New(oidc.Config{
+			IssuerURL: cfg.OIDCIssuerURL, ClientID: cfg.OIDCClientID, ClientSecret: cfg.OIDCClientSecret,
+		})
+	}
+	return deps
+}
+
+// Sign-in throttling (an addition beyond the Rails application): attempts
+// per client IP and per account within a window.
+const (
+	signInLimit  = 10
+	signInWindow = 5 * time.Minute
+)
 
 // Run starts the service: it loads configuration, opens the database pool
 // and serves HTTP until the process is signalled to stop. It returns the

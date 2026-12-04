@@ -123,9 +123,9 @@ type Org struct {
 	ID           int64
 	ShortName    *string
 	LongName     *string
-	IpDomain     []string
+	IpDomain     []*string
 	Provider     *string
-	Contact      []int64
+	Contact      []*int64
 	StartDate    *time.Time
 	Status       *string
 	StatusDate   *time.Time

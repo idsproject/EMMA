@@ -6,4 +6,4 @@
 SELECT * FROM orgs WHERE id = $1;
 
 -- name: ListOrgs :many
-SELECT * FROM orgs ORDER BY long_name, id;
+SELECT * FROM orgs ORDER BY id;

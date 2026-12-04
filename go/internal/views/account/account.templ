@@ -1,0 +1,243 @@
+package account
+
+import "github.com/idsproject/emma/internal/views/layout"
+
+// HeadingView is LayoutHelper#page_heading.
+templ HeadingView(h Heading) {
+	if h.Help != nil {
+		<div class="heading and-help">
+			if h.Count != nil {
+				<h1 class="text">{ h.Title + " (" }<span class="total-count">{ itoa(*h.Count) }</span>{ " " + h.Unit + ")" }</h1>
+			} else {
+				<h1 class="text">{ h.Title }</h1>
+			}
+			@layout.HelpPopupView(h.Help)
+		</div>
+	} else {
+		<h1 class="heading plain">{ h.Title }</h1>
+	}
+}
+
+// TextsView renders the page text sections (LayoutHelper::PageSections).
+templ TextsView(texts []Text) {
+	for _, t := range texts {
+		<div class={ "page-text-section", t.Class }>
+			if t.HTML {
+				@templ.Raw(t.Text)
+			} else {
+				<p>{ t.Text }</p>
+			}
+		</div>
+	}
+}
+
+// ActionsView is BaseDecorator::Links#action_list.
+templ ActionsView(links []layout.Link) {
+	if len(links) > 0 {
+		<ul class="page-actions">
+			for _, l := range links {
+				<li class="page-action">
+					@layout.LinkView(l)
+				</li>
+			}
+		</ul>
+	}
+}
+
+// Index is app/views/account/index.html.erb.
+templ Index(p *IndexPage) {
+	@HeadingView(p.Heading)
+	@TextsView(p.Texts)
+	<span class="scroll-to-top-target" role="none">&nbsp;</span>
+	@TableView(p.Table)
+	@ActionsView(p.Actions)
+}
+
+// TableView is BaseCollectionDecorator::Table#render_table.
+templ TableView(t Table) {
+	<table role="table" class={ "model-table", "account", "columns-" + itoa(len(t.Columns)), "head-sticky", "head-dark", "sortable" } aria-rowcount={ itoa(len(t.Rows)) } aria-colcount={ itoa(len(t.Columns)) } data-record-total={ itoa(t.Total) } data-turbolinks-permanent="true" data-path={ t.Path }>
+		<caption class="sr-only">{ t.Caption }</caption>
+		<thead role="rowgroup">
+			<tr role="presentation" aria-hidden="true" class="spanner"></tr>
+			<tr role="row" aria-rowindex="1">
+				for i, c := range t.Columns {
+					<th role="columnheader" scope="col" aria-colindex={ itoa(i + 1) } class={ cellClass(c.Field, 1, i+1, len(t.Columns), false) } data-field={ c.Field } id={ c.Field + "-1-" + itoa(i+1) }>
+						<div class="field">{ c.Label }</div>
+						if c.Field != "actions" {
+							<div role="presentation" class="sort-toggle"><span class="symbol ascending-sort-toggle" aria-hidden="true">▲</span><span class="symbol descending-sort-toggle" aria-hidden="true">▼</span></div>
+						}
+					</th>
+				}
+			</tr>
+		</thead>
+		<tbody role="rowgroup">
+			if len(t.Rows) == 0 {
+				<tr role="row" aria-rowindex="2"><td role="cell" colspan={ itoa(len(t.Columns)) }><div class="number empty">NONE FOUND</div></td></tr>
+			}
+			for r, row := range t.Rows {
+				<tr role="row" aria-rowindex={ itoa(r + 2) }>
+					for i, c := range row {
+						<td role="cell" aria-colindex={ itoa(i + 1) } class={ cellClass(c.Field, r+2, i+1, len(row), r == 0) + rowLast(r, len(t.Rows)) } data-field={ c.Field } id={ c.Field + "-" + itoa(r+2) + "-" + itoa(i+1) }>
+							if c.Field == "actions" {
+								<div class="value field-Actions" data-field="actions" id={ "value-Actions-" + itoa(r+2) + "-" + itoa(i+1) }>
+									<div role="group" class="control-group">
+										<div class="icon-tray">
+											for _, ic := range c.Icons {
+												<a title={ ic.Tooltip } data-action={ ic.Action } class={ "icon", ic.Action, templ.KV("invisible", ic.Invisible) } href={ templ.SafeURL(ic.Href) } aria-label={ ic.Tooltip }><span aria-hidden="true" class="symbol">{ ic.Icon }</span></a>
+											}
+										</div>
+									</div>
+								</div>
+							} else {
+								<div class={ "value", "field-" + c.Base, c.TypeClass } data-field={ c.Field } id={ "value-" + c.Base + "-" + itoa(r+2) + "-" + itoa(i+1) } title={ c.Title } if c.HasRaw { data-raw-value={ c.Raw } }>{ c.Text }</div>
+							}
+						</td>
+					}
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+// Show is app/views/account/show.html.erb with account/_details.
+templ Show(p *ShowPage) {
+	@HeadingView(p.Heading)
+	@TextsView(p.Texts)
+	<div class="account-section details-section">
+		<h2 class="details-heading">{ p.Details }</h2>
+		@DetailsView(p.Pairs, "account-details")
+	</div>
+	@ActionsView(p.Actions)
+}
+
+// DetailsView is BaseDecorator::List#details.
+templ DetailsView(pairs []Pair, css string) {
+	<div class={ css, "columns-" + itoa(len(pairs)), "count-" + itoa(len(pairs)) }>
+		for _, p := range pairs {
+			<div class={ "label", "field-" + p.Base, p.Field.TypeClass(), "pos-" + itoa(p.Pos) } data-field={ p.Field.Name } id={ "label-" + p.Base } title={ p.Field.Tooltip }><span class="text">{ p.Field.Label }</span></div>
+			<div class={ "value", "field-" + p.Base, p.Field.TypeClass(), "pos-" + itoa(p.Pos) } data-field={ p.Field.Name } id={ "value-" + p.Base } title={ p.Field.Tooltip } if p.HasRaw { data-raw-value={ p.Raw } } aria-describedby={ "label-" + p.Base }>{ p.Text }</div>
+		}
+	</div>
+}
+
+// FormView is app/views/account/{new,edit}.html.erb.
+templ FormView(p *FormPage) {
+	@HeadingView(p.Heading)
+	@TextsView(p.Texts)
+	@ModelForm(p.Form)
+}
+
+// ModelForm is BaseDecorator::Form#model_form.
+templ ModelForm(f Form) {
+	<div class={ "form-container", f.Action, "account" }>
+		<form class={ "model-form", f.Action, "account", "scroll-to-top-target" } autocomplete="off" enctype="multipart/form-data" action={ templ.SafeURL(f.URL) } accept-charset="UTF-8" method="post">
+			if f.Method != "" {
+				<input type="hidden" name="_method" value={ f.Method } autocomplete="off"/>
+			}
+			<input type="hidden" name="authenticity_token" value={ f.CSRFToken } autocomplete="off"/>
+			<input class="hidden-field" id="redirect" name="redirect" value={ f.Redirect } autocomplete="off" type="hidden"/>
+			if f.Welcome != "" {
+				<input class="hidden-field" id="welcome" name="welcome" value={ f.Welcome } autocomplete="off" type="hidden"/>
+			}
+			<div class="controls top">
+				@buttonTray(f)
+				<fieldset role="radiogroup" class="field-group">
+					<legend class="sr-only">{ f.GroupLabel }</legend>
+					for _, g := range f.Groups {
+						<label class="radio" title={ g.Tooltip } for={ "field-group_" + g.Value }><input type="radio" name="field-group" id={ "field-group_" + g.Value } value={ g.Value }/><span class="not-narrow-screen">{ g.Label }</span><span class="narrow-screen" aria-hidden="true">{ g.LabelNarrow }</span></label>
+					}
+				</fieldset>
+			</div>
+			<div class="form-fields account">
+				for _, ff := range f.Fields {
+					@formField(ff)
+				}
+				<div class="no-fields">{ f.NoFields }</div>
+			</div>
+			<div class="controls bottom">
+				@buttonTray(f)
+			</div>
+		</form>
+	</div>
+}
+
+templ buttonTray(f Form) {
+	<div class="button-tray">
+		<input type="submit" name="commit" value={ f.Submit } disabled="disabled" title={ f.SubmitTip } class="form-button submit-button disabled forbidden" data-disable-with={ f.Submit }/>
+		<a title={ f.CancelTip } class="form-button cancel-button" href={ templ.SafeURL(f.CancelURL) }>{ f.Cancel }</a>
+	</div>
+}
+
+templ formField(ff FormField) {
+	if ff.Kind == "password" {
+		<label class={ "label", "row-" + itoa(ff.Row), "field-" + ff.Base } id={ ff.LabelID } for={ ff.ID }>{ ff.Label }</label>
+		<input type="password" name={ ff.Name } id={ ff.ID } value="" class={ "input", "single", "value", "row-" + itoa(ff.Row), "field-" + ff.Base } data-field={ ff.Name } data-required="false" aria-labelledby={ ff.LabelID } if ff.MinLength > 0 { minlength={ itoa(ff.MinLength) } } if ff.MaxLength > 0 { maxlength={ itoa(ff.MaxLength) } } autocomplete={ ff.Autocomplete } if ff.Placeholder != "" { placeholder={ ff.Placeholder } } if ff.Note != "" { aria-describedby={ ff.ID + "-note" } }/>
+		if ff.Note != "" {
+			<span class={ "label", "row-" + itoa(ff.Row), "field-" + ff.Base } data-for={ ff.Name }></span>
+			<em class={ "note", "row-" + itoa(ff.Row), "field-" + ff.Base } data-for={ ff.Name } id={ ff.ID + "-note" }>{ ff.Note }</em>
+		}
+	} else {
+		<label class={ "label", "row-" + itoa(ff.Row), "field-" + ff.Base, ff.Statuses, templ.KV("fixed", ff.Fixed) } id={ ff.LabelID } title={ ff.Tooltip } for={ ff.ID }>
+			<span class="text">{ ff.Label }</span>
+			if ff.Marker != nil {
+				<span if ff.Marker.Disabled { aria-disabled="true" } data-title={ ff.Marker.Tooltip } title={ ff.Marker.Tooltip } data-icon={ ff.Marker.Icon } class={ ff.Marker.Classes }><span aria-hidden="true" class="symbol">{ ff.Marker.Icon }</span></span>
+			}
+		</label>
+		if ff.Kind == "select" {
+			<select name={ ff.Name } id={ ff.ID } class={ "menu", "single", "value", "row-" + itoa(ff.Row), "field-" + ff.Base, ff.Statuses, "menu-control", "advanced", templ.KV("fixed", ff.Fixed) } data-field={ ff.Name } if ff.Required { data-required="true" aria-required="true" } aria-labelledby={ ff.LabelID }>
+				for _, o := range ff.Options {
+					<option value={ o.Value } selected?={ o.Selected }>{ o.Label }</option>
+				}
+			</select>
+		} else {
+			<input type={ ff.Type } name={ ff.Name } id={ ff.ID } if ff.HasValue || ff.Type != "datetime-local" { value={ ff.Value } } class={ "input", "single", "value", "row-" + itoa(ff.Row), "field-" + ff.Base, ff.Statuses, templ.KV("fixed", ff.Fixed) } if ff.ReadOnly { title={ ff.Tooltip } readonly="readonly" } data-field={ ff.Name } if ff.Required { data-required="true" aria-required="true" } aria-labelledby={ ff.LabelID } if ff.Type == "number" { min="0" }/>
+		}
+	}
+}
+
+// Menu is layouts/_menu_page for the account select pages.
+templ Menu(p *MenuPage) {
+	@HeadingView(p.Heading)
+	@TextsView(p.Texts)
+	<div class="select-menus">
+		<div class="select-menu own-items">
+			<form class="select-entry menu-control" action={ templ.SafeURL(p.Action) } accept-charset="UTF-8" method="get">
+				<label for={ p.MenuID } class="sr-only">{ p.Prompt }</label>
+				<select name="id" id={ p.MenuID } onchange="this.form.submit();" class="advanced single">
+					<option value="">{ p.Prompt }</option>
+					for _, o := range p.Options {
+						<option value={ o.Value }>{ o.Label }</option>
+					}
+				</select>
+				<noscript><button type="submit">{ p.Prompt }</button></noscript>
+			</form>
+		</div>
+	</div>
+	@ActionsView(p.Actions)
+}
+
+// Delete is app/views/account/delete.html.erb.
+templ Delete(p *DeletePage) {
+	@HeadingView(p.Heading)
+	@TextsView(p.Texts)
+	for _, it := range p.Items {
+		<div class="selected-item">
+			<div class="toggle-panel-title">
+				<h2 class="selected-header">{ it.Title }</h2>
+			</div>
+			<div id={ it.PanelID } class={ "selected-details", "row-" + itoa(it.Row) }>
+				@DetailsView(it.Pairs, "account-list-item")
+			</div>
+		</div>
+	}
+	<div class="form-container delete account">
+		<div class="model-form delete account">
+			<form class="button_to" method="post" action={ templ.SafeURL(p.Action) }>
+				<input type="hidden" name="_method" value="delete" autocomplete="off"/>
+				<button class={ "submit-button", "best-choice", templ.KV("forbidden", p.Forbidden) } title={ p.SubmitTip } type="submit">{ p.Submit }</button>
+				<input type="hidden" name="authenticity_token" value={ p.CSRFToken } autocomplete="off"/>
+			</form>
+			<a class="form-button cancel-button" href={ templ.SafeURL(p.CancelURL) } title={ p.CancelTip }>{ p.Cancel }</a>
+		</div>
+	</div>
+}

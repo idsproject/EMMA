@@ -26,3 +26,14 @@ sql:
             nullable: true
             go_type:
               type: "[]byte"
+          # Array elements may be NULL (e.g. fixture labels in orgs.contact).
+          - column: "orgs.contact"
+            go_type:
+              type: "int64"
+              pointer: true
+              slice: true
+          - column: "orgs.ip_domain"
+            go_type:
+              type: "string"
+              pointer: true
+              slice: true
