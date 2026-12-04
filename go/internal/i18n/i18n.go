@@ -22,6 +22,9 @@ const DefaultLocale = "en"
 // Store holds the merged translation tree for every locale.
 type Store struct {
 	tree map[string]any
+	// order records the key order of each mapping as first seen in the
+	// locale files (Ruby hashes keep insertion order), by dotted path.
+	order map[string][]string
 }
 
 // Load reads every "*.yml" file below fsys (sorted by path, as Rails' load
@@ -43,7 +46,7 @@ func Load(fsys fs.FS) (*Store, error) {
 	}
 	sort.Strings(files)
 
-	store := &Store{tree: map[string]any{}}
+	store := &Store{tree: map[string]any{}, order: map[string][]string{}}
 	for _, f := range files {
 		src, err := fs.ReadFile(fsys, f)
 		if err != nil {
@@ -54,6 +57,7 @@ func Load(fsys fs.FS) (*Store, error) {
 			return nil, fmt.Errorf("i18n: %s: %w", f, err)
 		}
 		DeepMerge(store.tree, data)
+		recordKeyOrder(src, store.order)
 	}
 	return store, nil
 }
@@ -84,6 +88,32 @@ func DeepMerge(dst, src map[string]any) map[string]any {
 func (s *Store) Tree(locale string) map[string]any {
 	m, _ := s.tree[locale].(map[string]any)
 	return m
+}
+
+// Keys returns the keys of the mapping at the dotted key in the order they
+// appear in the locale files (as a Ruby Hash enumerates them).
+func (s *Store) Keys(key string) []string {
+	v, ok := s.Lookup(key)
+	m, isMap := v.(map[string]any)
+	if !ok || !isMap {
+		return nil
+	}
+	out := make([]string, 0, len(m))
+	seen := map[string]bool{}
+	for _, k := range s.order[DefaultLocale+"."+key] {
+		if _, ok := m[k]; ok && !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	var rest []string
+	for k := range m {
+		if !seen[k] {
+			rest = append(rest, k)
+		}
+	}
+	sort.Strings(rest)
+	return append(out, rest...)
 }
 
 // Lookup returns the value at the dotted key within the default locale,

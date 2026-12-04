@@ -187,3 +187,61 @@ func convertScalar(n *yaml.Node) any {
 	}
 	return s
 }
+
+// recordKeyOrder records, for every mapping in the document, the order in
+// which its keys first appear (merged keys at the position of the "<<").
+func recordKeyOrder(src []byte, order map[string][]string) {
+	var doc yaml.Node
+	if err := yaml.Unmarshal(src, &doc); err != nil || len(doc.Content) == 0 {
+		return
+	}
+	walkKeyOrder(doc.Content[0], "", order, 0)
+}
+
+func walkKeyOrder(n *yaml.Node, path string, order map[string][]string, depth int) {
+	if depth > 64 {
+		return
+	}
+	if n.Kind == yaml.AliasNode {
+		n = n.Alias
+	}
+	if n == nil || n.Kind != yaml.MappingNode {
+		return
+	}
+	add := func(k string) {
+		for _, e := range order[path] {
+			if e == k {
+				return
+			}
+		}
+		order[path] = append(order[path], k)
+	}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		k, vn := n.Content[i], n.Content[i+1]
+		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
+			targets := []*yaml.Node{vn}
+			if vn.Kind == yaml.SequenceNode {
+				targets = vn.Content
+			}
+			for _, t := range targets {
+				if t.Kind == yaml.AliasNode {
+					t = t.Alias
+				}
+				if t != nil && t.Kind == yaml.MappingNode {
+					for j := 0; j+1 < len(t.Content); j += 2 {
+						add(keyString(convertScalar(t.Content[j])))
+					}
+					walkKeyOrder(t, path, order, depth+1)
+				}
+			}
+			continue
+		}
+		key := keyString(convertScalar(k))
+		add(key)
+		child := key
+		if path != "" {
+			child = path + "." + key
+		}
+		walkKeyOrder(vn, child, order, depth+1)
+	}
+}
