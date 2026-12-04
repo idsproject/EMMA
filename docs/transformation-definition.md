@@ -1,4 +1,4 @@
-# AWS Transform custom: EMMA Rails-to-Go Transformation Definition (Draft v0.6)
+# AWS Transform custom: EMMA Rails-to-Go Transformation Definition (Draft v0.7)
 
 Source: https://github.com/uvalib/emma (Ruby 3.4.1, Rails 8.0.2, PostgreSQL)
 Companion source: https://github.com/uvalib/emma-ia (Python, Internet Archive submission processor)
@@ -232,6 +232,14 @@ Go binary, `cmd/emma-index`, in the same repository.
      in app/services/ingest_service/action/submissions.rb; payload shapes from
      app/records/ingest/**.
    - The `X-API-Key` header the ingest client sends (`INGEST_API_KEY`).
+   - `POST /recordDeletes` is idempotent: identifiers that are well formed
+     but not in the index count as deleted and the reply is 202 with no
+     body (log them). Answer 207 or an error only for identifiers that are
+     invalid. Reason: the Rails client (IngestService#transmit in
+     app/services/ingest_service/common.rb) raises on any 207 and on a 202
+     with a body, and EMMA deletes every possible format of a submission,
+     most of which were never indexed. The Go EMMA client keeps the same
+     raise-on-207 behavior.
 2. **Storage**: PostgreSQL full-text search (tsvector columns with GIN indexes)
    in its own `index` schema. Put the search behind a Go interface so an
    OpenSearch backend can be added later if partner record volume requires it.
@@ -459,7 +467,8 @@ translate their assertions into Go table-driven tests in the matching package.
   configs/tyk.conf (EMMA's ActionCable channels need it), add
   apps-src/emma.json and apps-src/emma-index.json (keyless for browser routes,
   keyed for API routes), and test large PDF and zip uploads through the gateway
-  for size and timeout limits.
+  for size and timeout limits. Keep `/metrics` (Prometheus) off the public
+  gateway routes, or restrict it to IDS monitoring.
 - **Q2 API callers**: confirm which EMMA and emma-index routes other systems
   will call (IRIS, partner feeds) so they get keyed gateway definitions.
 - **Q3 Internet Archive**: as talks progress, get API credentials
