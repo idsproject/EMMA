@@ -34,7 +34,8 @@ func MethodOverride(next http.Handler) http.Handler {
 			ct := r.Header.Get("Content-Type")
 			switch {
 			case strings.HasPrefix(ct, "application/x-www-form-urlencoded"):
-				if err := r.ParseForm(); err == nil {
+				r.Body = http.MaxBytesReader(w, r.Body, maxOverrideFormMemory)
+				if err := r.ParseForm(); err == nil { //nolint:gosec // body bounded above
 					method = r.PostForm.Get(MethodOverrideParam)
 				}
 			case strings.HasPrefix(ct, "multipart/form-data"):

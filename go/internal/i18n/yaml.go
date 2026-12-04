@@ -3,6 +3,7 @@ package i18n
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"strconv"
@@ -103,18 +104,14 @@ func mergeInto(dst map[string]any, vn *yaml.Node) error {
 	}
 	switch src := v.(type) {
 	case map[string]any:
-		for k, val := range src {
-			dst[k] = val
-		}
+		maps.Copy(dst, src)
 	case []any:
 		for _, item := range src {
 			m, ok := item.(map[string]any)
 			if !ok {
 				return fmt.Errorf("%w: merge of non-mapping", ErrYAML)
 			}
-			for k, val := range m {
-				dst[k] = val
-			}
+			maps.Copy(dst, m)
 		}
 	case nil:
 	default:

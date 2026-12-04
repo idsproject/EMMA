@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -214,10 +215,8 @@ func Negotiate(r *http.Request, offered ...string) (string, bool) {
 		if f == FormatAny && len(offered) > 0 {
 			return offered[0], true
 		}
-		for _, o := range offered {
-			if o == f {
-				return f, true
-			}
+		if slices.Contains(offered, f) {
+			return f, true
 		}
 	}
 	return "", false

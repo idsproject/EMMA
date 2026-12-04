@@ -118,7 +118,7 @@ func Run(ctx context.Context) error {
 		logger.Error("Run/config/Load", "err", err)
 		return err
 	}
-	if err := cfg.Validate(); err != nil {
+	if err = cfg.Validate(); err != nil {
 		logger.Error("Run/config/Validate", "err", err)
 		return err
 	}

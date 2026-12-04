@@ -56,12 +56,12 @@ func (c CSRF) verified(r *http.Request) bool {
 	if !validOrigin(r) {
 		return false
 	}
-	real := c.realToken(r, false)
-	if real == nil {
+	token := c.realToken(r, false)
+	if token == nil {
 		return false
 	}
 	for _, tok := range []string{r.Header.Get(CSRFHeader), formToken(r)} {
-		if tok != "" && validToken(real, tok) {
+		if tok != "" && validToken(token, tok) {
 			return true
 		}
 	}
@@ -81,7 +81,8 @@ func formToken(r *http.Request) string {
 	ct := r.Header.Get("Content-Type")
 	switch {
 	case strings.HasPrefix(ct, "application/x-www-form-urlencoded"):
-		if err := r.ParseForm(); err == nil {
+		r.Body = http.MaxBytesReader(nil, r.Body, maxOverrideFormMemory)
+		if err := r.ParseForm(); err == nil { //nolint:gosec // body bounded above
 			return r.PostForm.Get(CSRFParam)
 		}
 	case strings.HasPrefix(ct, "multipart/form-data"):
@@ -133,17 +134,17 @@ func (c CSRF) Token(r *http.Request) string {
 	return encodeToken(masked)
 }
 
-func validToken(real []byte, encoded string) bool {
+func validToken(sessionToken []byte, encoded string) bool {
 	tok, err := decodeToken(encoded)
 	if err != nil {
 		return false
 	}
 	switch len(tok) {
 	case csrfTokenLength:
-		return subtle.ConstantTimeCompare(tok, real) == 1
+		return subtle.ConstantTimeCompare(tok, sessionToken) == 1
 	case 2 * csrfTokenLength:
 		unmasked := xorBytes(tok[:csrfTokenLength], tok[csrfTokenLength:])
-		return subtle.ConstantTimeCompare(unmasked, real) == 1
+		return subtle.ConstantTimeCompare(unmasked, sessionToken) == 1
 	}
 	return false
 }

@@ -13,7 +13,7 @@ import (
 
 // HeaderRequestID carries the request id from the gateway
 // ("$tyk_context.request_id"); the response echoes it.
-const HeaderRequestID = "X-Request-Id"
+const HeaderRequestID = "X-Request-ID"
 
 const requestIDKey ctxKey = 100
 

@@ -31,7 +31,7 @@ const Lifetime = 30 * 24 * time.Hour
 // Session keys from the Rails application (SessionConcern and helpers).
 const (
 	KeyFlash              = "flash"
-	KeyCSRFToken          = "_csrf_token"
+	KeyCSRFToken          = "_csrf_token" //nolint:gosec // session key name, not a credential
 	KeyTurbolinksLocation = "_turbolinks_location"
 	KeyDebug              = "app.debug"
 	KeyDevControls        = "app.dev_controls"

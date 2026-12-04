@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -176,24 +177,12 @@ var FalseValues = []string{"false", "off", "no"}
 
 // IsTrue indicates whether s is an explicit true value.
 func IsTrue(s string) bool {
-	s = strings.ToLower(strings.TrimSpace(s))
-	for _, v := range TrueValues {
-		if s == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(TrueValues, strings.ToLower(strings.TrimSpace(s)))
 }
 
 // IsFalse indicates whether s is an explicit false value.
 func IsFalse(s string) bool {
-	s = strings.ToLower(strings.TrimSpace(s))
-	for _, v := range FalseValues {
-		if s == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(FalseValues, strings.ToLower(strings.TrimSpace(s)))
 }
 
 var (

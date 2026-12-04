@@ -3,6 +3,7 @@ package app
 import (
 	"net/http"
 	"regexp"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -60,18 +61,25 @@ func corsMiddleware() func(http.Handler) http.Handler {
 	}
 }
 
-// publicFiles serves files from public/ before routing, as
-// ActionDispatch::Static does.
+// publicFiles serves files from public/ and the /assets/ files before
+// routing, as ActionDispatch::Static and the asset server do.
 func (app *Application) publicFiles(next http.Handler) http.Handler {
 	files := map[string]bool{}
 	for _, p := range app.Assets.PublicPaths() {
 		files[p] = true
 	}
 	serve := app.Assets.PublicHandler()
+	assetFiles := app.Assets.Handler()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if (r.Method == http.MethodGet || r.Method == http.MethodHead) && files[r.URL.Path] {
-			serve.ServeHTTP(w, r)
-			return
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			if files[r.URL.Path] {
+				serve.ServeHTTP(w, r)
+				return
+			}
+			if strings.HasPrefix(r.URL.Path, assets.Prefix) {
+				assetFiles.ServeHTTP(w, r)
+				return
+			}
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -108,6 +116,9 @@ func (app *Application) routes() http.Handler {
 	router.Use(app.Gateway.Middleware)
 	router.Use(middleware.Recoverer)
 	router.Use(app.Metrics.Collector)
+	// Static files are served before routing (ActionDispatch::Static), and
+	// before the format suffix is interpreted.
+	router.Use(app.publicFiles)
 	// Method override and the format suffix change the method/path that
 	// routing sees, so they run on the root router.
 	router.Use(web.MethodOverride)
@@ -116,15 +127,12 @@ func (app *Application) routes() http.Handler {
 	router.Get(gateway.HealthzPath, HandleHealthz)
 
 	router.Group(func(r chi.Router) {
-		r.Use(app.publicFiles)
 		r.Use(corsMiddleware())
 		r.Use(web.DefaultCacheControl)
 		r.Use(app.Sessions.LoadAndSave)
 		r.Use(web.CSRF{Sessions: app.Sessions}.Middleware)
 		r.Use(web.FlashMiddleware(app.Sessions))
 		r.Use(web.Turbolinks(app.Sessions))
-
-		r.Handle(assets.Prefix+"*", app.Assets.Handler())
 
 		// HealthController: includes ParamsConcern and RunStateConcern (but
 		// is exempt from run-state redirection); after_action :no_cache on GET.

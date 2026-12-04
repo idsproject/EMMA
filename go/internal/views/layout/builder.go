@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -297,7 +298,7 @@ func (b *Builder) navLinks(r *http.Request, user *Viewer) []NavLink {
 		currPath += "?" + enc
 	}
 
-	var out []NavLink
+	out := make([]NavLink, 0, len(controllers))
 	init := true
 	for _, ctrl := range controllers {
 		var path, label, tip string
@@ -409,7 +410,7 @@ func (b *Builder) devControls(r *http.Request, rt web.Route, debug bool) *DevCon
 		Label:   label,
 		Controls: []Link{
 			{Label: hideLabel, Title: hideTip, Href: withQuery(r, "dev_controls", "false"), Classes: "control"},
-			{Label: toggleLabel, Title: toggleTip, Href: withQuery(r, "app.debug", fmt.Sprint(!debug)), Classes: "control"},
+			{Label: toggleLabel, Title: toggleTip, Href: withQuery(r, "app.debug", strconv.FormatBool(!debug)), Classes: "control"},
 		},
 	}
 }

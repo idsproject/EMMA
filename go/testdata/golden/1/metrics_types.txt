@@ -1,0 +1,20 @@
+# HELP http_server_exceptions_total The total number of exceptions raised by the Rack application.
+# HELP http_server_request_duration_seconds The HTTP response duration of the Rack application.
+# HELP http_server_requests_total The total number of HTTP requests handled by the Rack application.
+# HELP test_gauge A simple gauge that rands between 1 and 100 inclusive
+# HELP test_gauge2 A second gauge
+# HELP test_gauge3 A third gauge
+# HELP test_histogram A histogram example
+# HELP test_recv Data acquisition requests
+# HELP test_send Data modification requests
+# HELP test_summary A summary example
+# TYPE http_server_exceptions_total counter
+# TYPE http_server_request_duration_seconds histogram
+# TYPE http_server_requests_total counter
+# TYPE test_gauge gauge
+# TYPE test_gauge2 gauge
+# TYPE test_gauge3 gauge
+# TYPE test_histogram histogram
+# TYPE test_recv counter
+# TYPE test_send counter
+# TYPE test_summary summary
