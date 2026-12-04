@@ -1,0 +1,10 @@
+package health
+
+// RunState is app/views/health/run_state.html.erb: the page displayed when
+// the system is unavailable (and by /health/run_state).
+templ RunState(title string, message templ.Component) {
+	<h1 class="heading plain">{ title }</h1>
+	<p>
+		@message
+	</p>
+}

@@ -1,0 +1,123 @@
+# config/locales/record/search.en.yml
+#
+# Search model fields.
+#
+# The fields under "en.emma.record.upload.emma_data" correspond to the fields
+# fields in "en.emma.record.search", however there is no direct functional
+# relationship, so the two sets of fields are distinct.
+#
+# NOTE: The order here defines the order for "display_fields: !ruby/symbol all"
+# in "en.emma.page.search".
+#
+# NOTE: Fields with the same metadata are in descending order of priority.
+# This allows the prioritize() mixin in .search-list-item to "turn off"
+# extraneous label/value pairs during transitional times where the index may
+# present the same metadata value with both its new field name and its old
+# field name(s).
+#
+# NOTE: Model#configured_fields_for uses the equivalent submission record
+# fields as the basis for each of the entries defined here to avoid duplication
+# while allowing the field properties in the context of search results to
+# differ from the properties in the context of the submission form.
+#
+# E.g., the entry for `Model#fields_table[:search][:index][:dc_title]` is from
+# the (normalized) properties of "en.emma.record.upload.emma_data.dc_title"
+# merged with the properties defined here for "en.emma.record.search.dc_title".
+#
+# That entry can include multiple properties, or it can be just a string (which
+# is interpreted by Field#normalize as representing just the :label property),
+# or it can be just a null entry (meaning that all properties from the
+# equivalent submission record field are used as-is).
+
+en:
+
+  emma:
+
+    record:
+
+      search:
+
+        _base:
+          record: upload
+          field:  emma_data
+
+        # =====================================================================
+        # Title-level bibliographic information
+        # =====================================================================
+
+        dc_title:                           ~ # 'Title'
+        dc_format:                          ~ # 'Format'
+        emma_version:                       ~ # 'Version'
+        bib_version:                        ~ # 'Version.'
+        bib_series:                         ~ # 'Series'
+        bib_seriesPosition:                 'Part'
+        dc_creator:                         ~ # 'Author/Creator'
+        dc_publisher:                       ~ # 'Publisher'
+        dcterms_dateCopyright:              ~ # 'Copyright Year'
+        emma_publicationDate:               ~ # 'Publication Date'
+        bib_seriesType:                     ~ # 'Series Type'
+        dc_language:                        ~ # 'Language'
+        dc_type:                            ~ # 'Type'
+        dc_description:                     ~ # 'Description'
+        dc_subject:                         ~ # 'Subject'
+        dc_identifier:                      'Identifiers'
+        dc_relation:                        'Related Identifiers'
+        dc_rights:                          ~ # 'Rights'
+
+        # =====================================================================
+        # File-level technical information
+        # =====================================================================
+
+        emma_formatVersion:                 ~ # 'Format Version'
+        emma_formatFeature:                 'Format Features'
+
+        # =====================================================================
+        # File-level remediation information
+        # =====================================================================
+
+        rem_status:                         ~ # 'Remediation Status'
+        rem_complete:                       'Completely Remediated?'
+        rem_coverage:                       ~ # 'Part(s) Remediated'
+        rem_comments:                       ~ # 'Remediation Comments'
+        rem_remediationComments:            ~ # 'Remediation Comments.'
+        emma_lastRemediationNote:           ~ # 'Remediation Comments.'
+        rem_remediatedAspects:              ~ # 'Remediated Aspects'
+        rem_remediation:                    ~ # 'Remediated Aspects.'
+        rem_textQuality:                    ~ # 'Text Quality'
+        rem_quality:                        ~ # 'Text Quality.'
+        rem_source:                         ~ # 'Source of Content'
+        rem_metadataSource:                 ~ # 'Source of Metadata'
+        rem_remediatedBy:                   ~ # 'Remediated By'
+        rem_remediationDate:                'Date Remediated'
+        emma_lastRemediationDate:           'Date Remediated.'
+
+        # =====================================================================
+        # File-level accessibility information
+        # =====================================================================
+
+        s_accessibilityFeature:             ~ # 'Accessibility Features'
+        s_accessibilityControl:             ~ # 'Accessibility Controls'
+        s_accessibilityHazard:              ~ # 'Accessibility Hazards'
+        s_accessMode:                       ~ # 'Access Mode'
+        s_accessModeSufficient:             ~ # 'Sufficient Mode'
+        s_accessibilitySummary:             ~ # 'Accessibility Summary'
+
+        # =====================================================================
+        # File/title indexing information
+        # =====================================================================
+
+        emma_repository:                    ~ # 'Repository'
+        emma_collection:                    'Collection'
+        dcterms_dateAccepted:               'Entry Created'
+        emma_repositoryUpdateDate:          'Entry Updated'
+        emma_repositoryMetadataUpdateDate:  'Entry Updated.'
+        emma_recordId:                      ~ # 'EMMA Record ID'
+        emma_titleId:                       ~ # 'EMMA Title ID'
+
+        # =====================================================================
+        # File-level partner repository information
+        # =====================================================================
+
+        emma_webPageLink:                   ~ # 'Details Link'
+        emma_repositoryRecordId:            ~ # 'Repository Record ID'
+        emma_retrievalLink:                 ~ # 'Retrieval Link'

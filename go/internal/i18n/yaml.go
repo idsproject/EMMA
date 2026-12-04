@@ -1,0 +1,192 @@
+package i18n
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+// ErrYAML is returned for YAML constructs that the locale loader cannot
+// interpret.
+var ErrYAML = errors.New("unsupported YAML construct")
+
+// parseYAML decodes a locale YAML document into nested Go values using the
+// semantics of Ruby's Psych parser (which Rails I18n uses), rather than
+// gopkg.in/yaml.v3's YAML 1.2 rules:
+//
+//   - Several "<<" merge keys may appear in one mapping; each merge is applied
+//     in order and overrides earlier entries, like Psych's `Hash#merge!`.
+//   - Plain scalars resolve like Psych's ScalarScanner (YAML 1.1 booleans
+//     yes/no/on/off, integers with underscores, floats, "~"/null).
+//   - Ruby-specific tags (!ruby/regexp, !ruby/symbol) yield their text.
+//
+// Mappings become map[string]any, sequences []any.
+func parseYAML(src []byte) (map[string]any, error) {
+	var doc yaml.Node
+	if err := yaml.Unmarshal(src, &doc); err != nil {
+		return nil, fmt.Errorf("yaml parse: %w", err)
+	}
+	if len(doc.Content) == 0 {
+		return map[string]any{}, nil
+	}
+	v, err := convertNode(doc.Content[0])
+	if err != nil {
+		return nil, err
+	}
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("%w: top level is not a mapping", ErrYAML)
+	}
+	return m, nil
+}
+
+func convertNode(n *yaml.Node) (any, error) {
+	switch n.Kind {
+	case yaml.DocumentNode:
+		if len(n.Content) == 0 {
+			return nil, nil
+		}
+		return convertNode(n.Content[0])
+	case yaml.AliasNode:
+		return convertNode(n.Alias)
+	case yaml.ScalarNode:
+		return convertScalar(n), nil
+	case yaml.SequenceNode:
+		out := make([]any, 0, len(n.Content))
+		for _, c := range n.Content {
+			v, err := convertNode(c)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, v)
+		}
+		return out, nil
+	case yaml.MappingNode:
+		return convertMapping(n)
+	}
+	return nil, fmt.Errorf("%w: node kind %d", ErrYAML, n.Kind)
+}
+
+func convertMapping(n *yaml.Node) (map[string]any, error) {
+	out := make(map[string]any, len(n.Content)/2)
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		k, vn := n.Content[i], n.Content[i+1]
+		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
+			if err := mergeInto(out, vn); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		key, err := convertNode(k)
+		if err != nil {
+			return nil, err
+		}
+		v, err := convertNode(vn)
+		if err != nil {
+			return nil, err
+		}
+		out[keyString(key)] = v
+	}
+	return out, nil
+}
+
+// mergeInto applies a "<<" merge value (a mapping or a sequence of mappings).
+func mergeInto(dst map[string]any, vn *yaml.Node) error {
+	v, err := convertNode(vn)
+	if err != nil {
+		return err
+	}
+	switch src := v.(type) {
+	case map[string]any:
+		for k, val := range src {
+			dst[k] = val
+		}
+	case []any:
+		for _, item := range src {
+			m, ok := item.(map[string]any)
+			if !ok {
+				return fmt.Errorf("%w: merge of non-mapping", ErrYAML)
+			}
+			for k, val := range m {
+				dst[k] = val
+			}
+		}
+	case nil:
+	default:
+		return fmt.Errorf("%w: merge of %T", ErrYAML, v)
+	}
+	return nil
+}
+
+func keyString(k any) string {
+	switch v := k.(type) {
+	case nil:
+		return ""
+	case string:
+		return v
+	default:
+		return fmt.Sprint(v)
+	}
+}
+
+var (
+	reInt   = regexp.MustCompile(`^[-+]?(0|[1-9][0-9_,]*)$`)
+	reHex   = regexp.MustCompile(`^[-+]?0x[0-9a-fA-F_,]+$`)
+	reOct   = regexp.MustCompile(`^[-+]?0[0-7_,]+$`)
+	reBin   = regexp.MustCompile(`^[-+]?0b[01_,]+$`)
+	reFloat = regexp.MustCompile(`^[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?$`)
+)
+
+// convertScalar resolves a scalar the way Psych::ScalarScanner#tokenize does.
+func convertScalar(n *yaml.Node) any {
+	switch n.Tag {
+	case "!ruby/regexp", "!ruby/symbol", "!ruby/sym", "!!str", "!!binary", "!!timestamp":
+		return n.Value
+	}
+	if n.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle|yaml.LiteralStyle|yaml.FoldedStyle) != 0 {
+		return n.Value
+	}
+	s := n.Value
+	switch strings.ToLower(s) {
+	case "", "~", "null":
+		return nil
+	case "yes", "true", "on":
+		return true
+	case "no", "false", "off":
+		return false
+	case ".inf", "+.inf":
+		return math.Inf(1)
+	case "-.inf":
+		return math.Inf(-1)
+	case ".nan":
+		return math.NaN()
+	}
+	if strings.HasPrefix(s, ":") && len(s) > 1 && !strings.ContainsAny(s, " ") {
+		return strings.Trim(s[1:], `"'`)
+	}
+	clean := strings.NewReplacer("_", "", ",", "").Replace(s)
+	switch {
+	case reInt.MatchString(s):
+		if i, err := strconv.ParseInt(clean, 10, 64); err == nil {
+			return int(i)
+		}
+	case reHex.MatchString(s), reBin.MatchString(s):
+		if i, err := strconv.ParseInt(clean, 0, 64); err == nil {
+			return int(i)
+		}
+	case reOct.MatchString(s):
+		if i, err := strconv.ParseInt(clean, 8, 64); err == nil {
+			return int(i)
+		}
+	case reFloat.MatchString(s):
+		if f, err := strconv.ParseFloat(clean, 64); err == nil {
+			return f
+		}
+	}
+	return s
+}

@@ -1,0 +1,26 @@
+# config/locales/project.en.yml
+#
+# EMMA project information
+
+en:
+
+  emma:
+
+    project:
+      site:             'https://emma.uvacreate.virginia.edu'
+      email:            'emma4accessibility@virginia.edu'
+
+    contact:
+      email:            'emmahelp@virginia.edu'
+
+    mailing_list:
+      site:             'https://lists.virginia.edu/sympa/info/emma-users'
+      email:            'emma-users@virginia.edu'
+
+    enroll:
+      email:            'emmahelp@virginia.edu'
+
+    reference:
+      white_paper:
+        title:          'The Law and Accessible Texts: Reconciling Civil Rights and Copyrights'
+        url:            'https://www.arl.org/resources/the-law-and-accessible-texts-reconciling-civil-rights-and-copyrights'

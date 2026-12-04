@@ -1,0 +1,327 @@
+# config/locales/bulk.en.yml
+#
+# Bulk operations
+
+en:
+
+  emma:
+
+    bulk:
+
+      # =======================================================================
+      # Submission steps
+      # =======================================================================
+
+      step:           # @see SubmissionService::Properties::SUBMIT_STEPS_TABLE
+
+        start:        &INITIAL_PSEUDO_STEP
+          label:      ~
+          css:        'not-started' # TODO: not like the others
+          client:     false
+          server:     false
+          sim_msg:    'initial pseudo step'
+
+        data:         &DATA_VALIDATION_PHASE
+          label:      'Validation'
+          css:        'data-status'
+          client:     true
+          server:     false
+          sim_msg:    'client-side item validation'
+
+        file:         &FILE_DATA_PHASE
+          label:      'File Status'
+          css:        'file-status'
+          client:     true
+          server:     false
+          sim_msg:    'client-side file acquisition'
+
+        upload:       &FILE_UPLOAD_PHASE
+          label:      'Storage Status'
+          css:        'upload-status'
+          client:     true
+          server:     false
+          sim_msg:    'client-side file upload'
+
+        cache:        &FILE_CACHE_PHASE
+          <<:         *FILE_UPLOAD_PHASE
+          client:     false
+          server:     true
+          sim_msg:    'upload file to AWS cache'
+          sim_err:    'AWS upload'
+
+        promote:      &FILE_PROMOTE_PHASE
+          <<:         *FILE_UPLOAD_PHASE
+          client:     false
+          server:     true
+          sim_msg:    'promote file to AWS storage'
+          sim_err:    'AWS storage'
+
+        index:        &ENTRY_INDEX_PHASE
+          label:      'Indexing Status'
+          css:        'index-status'
+          client:     false
+          server:     true
+          sim_msg:    'update index'
+          sim_err:    'index'
+
+        entry:        &ENTRY_DATABASE_PHASE
+          label:      'Entry Status'
+          css:        'entry-status'
+          client:     false
+          server:     true
+          sim_msg:    'finalize EMMA entry'
+          sim_err:    'entry'
+
+        end:          &TERMINAL_PSEUDO_STEP
+          label:      ~
+          css:        'done' # TODO: not like the others
+          client:     false
+          server:     false
+          sim_msg:    'terminal pseudo step'
+
+      # =======================================================================
+      # Common definitions
+      # =======================================================================
+
+      _template:
+
+        icons:
+
+          # @see BaseDecorator::Controls::ICON_PROPERTIES
+          _generic:       &ICON_TEMPLATE
+            icon:         "\u25CF"            # Default: ● BLACK CIRCLE
+            tooltip:      ~                   # Tooltip on hover.
+            path:         !ruby/symbol button # Activation action.
+            auto:         false               # Def: authorization is checked.
+            enabled:      true                # Control enabled.
+
+          _anonymous:     &FOR_ANY_USER
+            auto:         true                # Available for any user.
+
+          _authorized:    &FOR_AUTHORIZED_USER
+            auto:         true                # Assumes user is authorized.
+
+        file:
+
+          uploader:       &UPLOADER_CONTROL
+            label:        'Upload'
+            description:  'Direct upload of remediated content'
+            enabled:      ~
+
+          name:           &FILE_NAME_CONTROL
+            label:        'File Name'
+            description:  'Remediated content file name.'
+            enabled:      ~
+
+          url:            &FILE_URL_CONTROL
+            label:        'File URL'
+            description:  'Remediated content file network location'
+            enabled:      ~
+
+          data:           &FILE_DATA_CONTROL
+            label:        'File Data'
+            description:  'Remediated content as literal encoded file data'
+            enabled:      ~
+
+        file_panel:       &FILE_PANEL
+          label:          'TO BE OVERRIDDEN'
+          submit:         'OK'
+          cancel:         'Cancel'
+
+      # =======================================================================
+      # manifest/new and manifest/edit
+      # =======================================================================
+
+      grid:
+
+        headers:
+
+          column:
+            opener:
+              tooltip: 'Show details about each record'
+            closer:
+              tooltip: 'Make this column take up less space'
+            # When CONTROLS_ROTATE is true:
+            label:        "\u27A4" # ➤ BLACK RIGHT ARROWHEAD
+
+          row:
+            opener:
+              tooltip: 'Show details about each column data type'
+            closer:
+              tooltip: 'Minimize this row'
+            # When CONTROLS_ROTATE is true (with "transform:rotate(0.25turn)"):
+            label:        "\u27A4" # ➤ BLACK RIGHT ARROWHEAD
+
+        icons:
+
+          lookup:
+            <<:           *ICON_TEMPLATE
+            <<:           *FOR_AUTHORIZED_USER
+            if_enabled:
+              tooltip:    'Lookup bibliographic metadata for this item'
+            if_disabled:
+              tooltip:
+                >-
+                Please supply either a standard identifier (ISBN, DOI, etc) or
+                a title and an author for this item
+            icon:         "\U0001F50D" # 🔍 LEFT-POINTING MAGNIFYING GLASS
+
+          delete:
+            <<:           *ICON_TEMPLATE
+            <<:           *FOR_AUTHORIZED_USER
+            if_enabled:
+              tooltip:    'Delete this item'
+            if_disabled:
+              tooltip:
+                >-
+                Cannot delete the last remaining item of a manifest.
+                If this item really needs to be deleted, insert an empty item
+                before deleting this one.
+            icon:         "\u2716" # ✖ HEAVY MULTIPLICATION X
+
+          insert:
+            <<:           *ICON_TEMPLATE
+            <<:           *FOR_AUTHORIZED_USER
+            if_enabled:
+              tooltip:    'Insert a row after this item'
+            if_disabled:
+              tooltip:    'Unable to insert a row after this item'
+            icon:         "\u2795" # ➕ HEAVY PLUS SIGN
+
+        status:
+
+          type:           # @see ManifestItemDecorator::SUBMIT_STEPS
+            data:         'Validation'
+            file:         'File Status'
+            upload:       'Storage Status'
+            index:        'Indexing Status'
+            entry:        'Entry Status'
+
+          value:           # @see ManifestItemDecorator::SUBMIT_STATUS
+
+            blank:
+              css:        'not-started'
+              label:      'NOT STARTED'
+            active:
+              css:        'active'
+              label:      'SENDING...'
+            busy:
+              css:        'busy'
+              label:      '[BUSY]'
+
+            # === Pre-submit conditions
+
+            unsaved:
+              css:        'unsaved'
+              label:      'UNSAVED'
+            data_missing:
+              css:        'data-missing'
+              label:      'DATA ERROR'
+            file_missing:
+              css:        'file-missing'
+              label:      'FILE MISSING'
+            file_needed:
+              css:        'file-needed'
+              label:      'FILE NEEDED'
+            blocked:
+              css:        'blocked'
+              label:      'BLOCKED'
+
+            # === Post-submit conditions
+
+            ok:
+              css:        'succeeded'
+              label:      'OK'
+            error:
+              css:        'failed'
+              label:      'ERROR'
+            done:
+              css:        'done'
+              label:      'DONE'
+
+        file:
+
+          uploader:
+            <<:           *UPLOADER_CONTROL
+            description:
+              >-
+              You can choose to pre-load your remediated content file now if
+              that is more convenient.
+            enabled:      true
+
+          name:
+            <<:           *FILE_NAME_CONTROL
+            panel:
+              <<:         *FILE_PANEL
+              label:      'Filename'
+            description:
+              >-
+              Provide the name of a file accessible from your web browser
+              to be acquired at the start of the bulk upload process.
+            enabled:      true
+
+          url:
+            <<:           *FILE_URL_CONTROL
+            panel:
+              <<:         *FILE_PANEL
+              label:      'URL'
+            description:
+              >-
+              Provide the location of a file on the Internet
+              to be acquired at the start of the bulk upload process.
+            enabled:      false
+
+          data:
+            <<:           *FILE_DATA_CONTROL
+            enabled:      false
+
+      # =======================================================================
+      # manifest/remit
+      # =======================================================================
+
+      submit:
+
+        buttons:        # @see "en.emma.page.manifest.action.remit.*"
+          - start
+          - stop
+          - pause
+          - resume
+          - monitor
+
+        counts:
+          total:        'Total'
+          ready:        'Ready'
+          transmitting: 'Queued'
+          succeeded:    'Submitted'
+          failed:       'Failed'
+
+        auxiliary:
+
+          local:
+            label:       'Files'
+            tooltip:     'Identify local files from your workstation'
+            description:
+              >-
+              Use the file chooser to identify all of the files on your machine
+              referenced by "FILE NEEDED" in the items below.
+            enabled:     true
+
+          remote:
+            label:       'URLs'
+            tooltip:     'Identify remote files from the network'
+            description_html:
+              >-
+              Provide access to the remote files referenced by "FILE NEEDED" in
+              the items below.
+              <em>NOTE: NOT YET IMPLEMENTED</em>
+            enabled:     true
+
+          completed:
+            label:       'X'
+            tooltip:     '(This dummy button should not be accessible)'
+            description:
+              >-
+              All items in this manifest have been successfully submitted.
+              The manifest can be safely deleted unless you would like to
+              retain it for your own information.
+            enabled:     true

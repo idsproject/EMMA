@@ -1,0 +1,32 @@
+# config/locales/type/account.en.yml
+#
+# Data type enumerations for user accounts.
+#
+# @see EnumType::ACCOUNT_TYPES
+
+en:
+
+  emma:
+
+    type:
+
+      account:
+
+        MemberStatus:
+
+          incomplete:
+            label:      'Incomplete'
+            tooltip:    'Missing required information.'
+
+          active:
+            label:      'Active'
+
+          problem:
+            label:      'Problem'
+
+          inactive:
+            label:      'Inactive'
+
+          deleted:
+            label:      'Deleted'
+            tooltip:    'Required for database referential integrity'

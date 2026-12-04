@@ -1,0 +1,186 @@
+# config/locales/repository.en.yml
+#
+# Source repositories
+
+en:
+
+  emma:
+
+    repository:
+
+      _default: emma
+
+      # =======================================================================
+      # Shared values
+      # =======================================================================
+
+      _template:         &REPOSITORY_TEMPLATE
+        name:           ~
+        symbol:         ~
+        s3:             true  # @see AwsS3Service::Properties::S3_BUCKET
+        partner:        false # Submitted via the normal EMMA-native workflow.
+        metadata:       true  # Source site contributes to the Unified Index.
+        ia_hosted:      false # Source items come from Internet Archive.
+        collection:     false # EMMA collection pseudo repository.
+        logo:           # Logo image (@see LogoHelper::LOGO_TYPES)
+          default:      ~  # ... for generic usage.
+          wide:         ~  # ... transformed for wide fixed width.
+          thumb:        ~  # ... image transformed for narrow fixed width.
+          base:         ~  # ... unmodified original.
+        title_path:     '' # Base URL to source pages for title-level entries.
+        record_src:     'source repository'     # For RepositoryHelper
+        download_src:   'the source repository' # For RepositoryHelper
+        download_path:  '' # Base URL for content file downloads.
+        download_url:   '' # URL template for content file downloads.
+        download_fmt:
+          epub:         'epub'
+          pdf:          'pdf'
+         #grayscalePdf: 'grayscalePdf' # NOTE: deprecated with API 0.0.5
+          word:         'word'
+          rtf:          'rtf'
+          html:         'html'
+          tex:          'tex'
+          latex:        'latex'
+          daisy:        'daisy'
+          daisyAudio:   'daisyAudio'
+          brf:          'brf'
+          braille:      'braille'
+          kurzweil:     'kurzweil'
+          tactile:      'tactile'
+          other:        'other'
+        active:         true
+
+      _proxy:           &PROXY_TEMPLATE
+        download_path:  'retrieval' # @see retrieval_path
+        download_url:   '%{download_path}?identifier=%{id}&type=%{fmt}'
+
+      _internetArchive: &IA_TEMPLATE
+        ia_hosted:      true
+        title_path:     'https://archive.org/details'
+        record_src:     'Internet Archive'
+        download_src:   'Internet Archive'
+        download_path:  'retrieval' # @see retrieval_path
+        download_url:   '%{download_path}?identifier=%{id}&type=%{fmt}'
+        active:         IA_DOWNLOADS_SUPPORTED
+
+      _remote:          &PARTNER_TEMPLATE
+        partner:        true  # Submitted via the "partner repository workflow"
+
+      _collection:      &COLLECTION_TEMPLATE
+        <<:             *PROXY_TEMPLATE
+        collection:     true
+        s3:             false
+        download_path:  'retrieval' # @see retrieval_path
+        download_url:   '%{download_path}?url=%{url}'
+
+      # =======================================================================
+      # Repositories
+      # =======================================================================
+
+      emma:
+        <<:             *REPOSITORY_TEMPLATE
+        name:           'EMMA'
+        symbol:         ~
+        logo:
+          default:      'EMMA-300x100-center.png'
+          wide:         'EMMA-300x100-center.png'
+          thumb:        'EMMA-159x100.png'
+          base:         'EMMA-logo-UVAbg.png'
+        title_path:     '/upload'
+        record_src:     'EMMA'
+        download_src:   'EMMA'
+        download_path:  ~ # Use `request.base_url`.
+        download_url:   '%{download_path}/upload/download/%{id}'
+
+      ace:              # @see "en.emma.grant.partner.commercial.ace"
+        <<:             *REPOSITORY_TEMPLATE
+        <<:             *IA_TEMPLATE
+        name:           'ACE'
+        symbol:         'ace'
+        logo:
+          default:      'ACE-logo-300x100-72.png'
+          wide:         'ACE-logo-300x100-72.png'
+
+      bookshare:        # @see "en.emma.grant.partner.commercial.bookshare"
+        <<:             *REPOSITORY_TEMPLATE
+        <<:             *PARTNER_TEMPLATE
+        name:           'Bookshare'
+        symbol:         'bs'
+        active:         false
+#       logo:
+#         default:      'Bookshare-300x100.png'
+#         wide:         'Bookshare-300x100.png'
+#         thumb:        'thumb-Bookshare_logo.png'
+#         base:         'thumb-Bookshare_logo.png'
+#       title_path:     'https://www.bookshare.org/browse/book'
+#       download_path:  'https://www.bookshare.org/downloadSponsor/book'
+#       download_fmt:
+#         brf:          'BRF'
+#         daisy:        'DAISY'
+#         daisyAudio:   'DAISY_AUDIO'
+#         epub:         'EPUB3'
+#         braille:      'BRF'                 # todo: Bookshare braille
+#         pdf:          'PDF'
+#         word:         'DOCX'
+#         tactile:      'BRF'                 # todo: Bookshare tactile
+#         kurzweil:     'BRF'                 # todo: Bookshare kurzweil
+#         rtf:          'TEXT'                # todo: Bookshare rtf
+#         '???':        'HTML'                # note: not in schema
+#       download_url:   '%{download_path}/%{id}'
+
+      hathiTrust:       # @see "en.emma.grant.partner.commercial.hathiTrust"
+        <<:             *REPOSITORY_TEMPLATE
+        <<:             *PARTNER_TEMPLATE
+        name:           'HathiTrust'
+        symbol:         'ht'
+        active:         false
+#       logo:
+#         default:      'HathiTrust-300x100.png'
+#         wide:         'HathiTrust-300x100.png'
+#         thumb:        'thumb-HathiTrust_logo.png'
+#         base:         'thumb-HathiTrust_logo.png'
+#       title_path:     'https://catalog.hathitrust.org/Record'
+#       download_path:  'https://babel.hathitrust.org/cgi/imgsrv/download'
+#       download_url:   '%{download_path}/%{fmt}?id=%{id};orient=0;size=100'
+
+      internetArchive:  # @see "en.emma.grant.partner.commercial.internetArchive"
+        <<:             *REPOSITORY_TEMPLATE
+        <<:             *IA_TEMPLATE
+        name:           'Internet Archive'
+        symbol:         'ia'
+        logo:
+          default:      'Internet_Archive-300x100.png'
+          wide:         'Internet_Archive-300x100.png'
+          thumb:        'thumb-Internet_Archive_logo.png'
+          base:         'thumb-Internet_Archive_logo.png'
+
+      openAlex:
+        <<:             *REPOSITORY_TEMPLATE
+        name:           'OpenAlex'
+        symbol:         'oa'
+        s3:             false
+        logo:
+          default:      'OpenAlex-300x100.png'
+          wide:         'OpenAlex-300x100.png'
+          thumb:        'thumb-OpenAlex-logo.jpg'
+          base:         'thumb-OpenAlex-logo.jpg'
+        title_path:     'https://openalex.org/works'
+
+      # =======================================================================
+      # EMMA publisher collections
+      # =======================================================================
+
+      bibliovault_ump:  &UNIVERSITY_MICHIGAN_PRESS
+        <<:             *REPOSITORY_TEMPLATE
+        <<:             *COLLECTION_TEMPLATE
+        name:           'University of Michigan Press'
+        symbol:         'ump'
+        logo:
+          default:      'UniversityMichiganPress.png'
+          wide:         'UniversityMichiganPress.png'
+          thumb:        ~
+          base:         'UniversityMichiganPress.png'
+
+      biblioVault:
+        # For now, generic BiblioVault items are assumed to be UMP items.
+        <<:             *UNIVERSITY_MICHIGAN_PRESS

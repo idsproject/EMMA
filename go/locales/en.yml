@@ -1,0 +1,18 @@
+# config/locales/en.yml
+#
+# General application values
+
+en:
+
+  emma:
+
+    application:
+
+      name:             'EMMA'
+      tagline:          'Educational Materials Made Accessible'
+
+      deployment:
+        production:
+          name:         'Production'
+        staging:
+          name:         'Staging'

@@ -1,0 +1,162 @@
+# config/locales/error.en.yml
+#
+# Error messages
+
+en:
+
+  emma:
+
+    error:
+
+      _default:         'unknown error'
+      success:          'SUCCESS: %{name}'
+      failure:          'PROBLEM: %{error}'
+
+      api:
+
+        # @see ApiService::Error.error_classes
+
+        _name:          'external service API'
+        _default:       'Unknown %{service} error'
+
+        # === Transmission errors
+
+        auth:           '%{Service} authorization error'
+        comm:           '%{Service} network error'
+        session:        '%{Service} session error'
+        connect:        '%{Service} could not be contacted'
+        timeout:        '%{Service} timed out'
+        xmit:           '%{Service} transmit error'
+        recv:           '%{Service} receive error'
+        parse:          '%{Service} sent bad data'
+
+        # === Request errors
+
+        request:        'Malformed request sent to %{service}'
+        no_input:       'Empty request sent to %{service}'
+
+        # === Response errors
+
+        response:       'Bad %{service} response'
+        empty_result:   'Empty %{service} result'
+        html_result:    'Invalid %{service} result'
+        redirection:    'Missing HTTP redirect location from %{service}'
+        redirect_limit: 'Too many HTTP redirects from %{service}'
+
+      aws_s3:
+
+        # @see AwsS3Service::Error.error_classes
+
+        _name:          'AWS S3 interface'
+
+      bv_download:
+
+        # @see BvDownloadService::Error.error_classes
+
+        _name:          'BiblioVault download service'
+
+      ia_download:
+
+        # @see IaDownloadService::Error.error_classes
+
+        _name:          'Internet Archive retrieval service'
+
+      ingest:
+
+        # @see IngestService::Error.error_classes
+
+        _name:          'EMMA Unified Ingest service'
+
+      lookup:
+
+        # @see LookupService::Error.error_classes
+
+        _name:          'External lookup service'
+
+      search:
+
+        # @see SearchService::Error.error_classes
+
+        _name:          'EMMA Unified Search service'
+
+      _model:           &MODEL
+
+        _name:          '%{Model}'    # @see Api::Error::Methods#service_name
+        _item:          'item'        # @see ExceptionHelper::MODEL_ERROR
+        _items:         'items'       # @see ExceptionHelper::MODEL_ERROR
+
+        invalid:
+          message:      'Issues to resolve: %s'
+
+        invalid_id:
+          message:      'Invalid ID for: %s'
+
+        no_data:
+          message:      'No item data'
+
+        no_id:
+          message:      'No record ID was provided'
+
+        no_ids:
+          message:      'No record identifiers'
+
+        not_array:
+          message:      'Not an Array: %s'
+
+        not_hash:
+          message:      'Not a Hash: %s'
+
+        file_data:
+          message:      'No file data provided'
+
+        file_id:
+          message:      'No %{item} identifier provided'
+          error:        Record::StatementInvalid
+
+        find:
+          message:      '%{Item} %s not found'
+          error:        Record::NotFound
+
+        create:
+          message:      'Failed to create %{item}'
+
+        update:
+          message:      'Failed to update %{item}'
+
+        destroy:
+          message:      'Failed to remove %{items}'
+
+        bulk_new:
+          message:      'Failed to create %{items}'
+
+        bulk_edit:
+          message:      'Failed to update %{items}'
+
+        bulk_delete:
+          message:      'Failed to delete %{items}'
+
+      upload:
+
+        # @see UploadConcern
+
+        <<:             *MODEL
+        _name:          'EMMA submission'
+        _item:          'entry'
+        _items:         'entries'
+
+      manifest:
+
+        <<:             *MODEL
+        _name:          'Bulk upload manifest'
+        _item:          'manifest'
+        _items:         'manifests'
+
+      manifest_item:
+
+        <<:             *MODEL
+
+        invalid_id:
+          message:      'Invalid manifest ID for: %s'
+
+        no_id:
+          message:      'No manifest ID was provided'

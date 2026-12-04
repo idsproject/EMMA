@@ -1,0 +1,270 @@
+package layout
+
+// Application is app/views/layouts/application.html.erb.
+templ Application(p *Page) {
+	<!DOCTYPE html>
+	<html lang={ p.Lang }>
+		<head>
+			@head(p)
+		</head>
+		<body class={ p.BodyClasses }>
+			@overlays()
+			if p.FirstOperation {
+				@sessionScript()
+			}
+			@header(p)
+			@flash(p.Flash)
+			<main class="layout-content" id="main">
+				if p.Content != nil {
+					@p.Content
+				}
+			</main>
+			@footer(p)
+			<button type="button" aria-hidden="true" class="scroll-to-top hidden" title={ p.ScrollTitle } aria-label={ p.ScrollTitle }><span aria-hidden="true" class="symbol">{ p.ScrollSymbol }</span></button>
+			@skipNav(p.SkipNav)
+			if p.Analytics != nil {
+				<noscript><img src={ p.Analytics.NoJSImage } alt="" style="border:0"/></noscript>
+			}
+			@copyright()
+		</body>
+	</html>
+}
+
+// Modal is app/views/layouts/modal.html.erb (content within an <iframe>).
+templ Modal(p *Page) {
+	<!DOCTYPE html>
+	<html lang={ p.Lang } class="modal">
+		<head>
+			@head(p)
+		</head>
+		<body class={ p.BodyClasses }>
+			@flash(p.Flash)
+			<main class="layout-content modal" id="main">
+				if p.Content != nil {
+					@p.Content
+				}
+			</main>
+		</body>
+	</html>
+}
+
+templ head(p *Page) {
+	<title data-turbolinks-eval="false">{ p.Head.Title }</title>
+	<meta name="viewport" content="width=device-width,initial-scale=1"/>
+	if p.Head.CSRFToken != "" {
+		<meta name="csrf-param" content={ p.Head.CSRFParam }/>
+		<meta name="csrf-token" content={ p.Head.CSRFToken }/>
+	}
+	if p.Head.Description != "" {
+		<meta content={ p.Head.Description } name="description"/>
+	}
+	if !p.Modal {
+		<link rel="icon" type="image/x-icon" href={ p.Head.Favicon }/>
+	}
+	for _, css := range p.Head.Stylesheets {
+		<link rel="stylesheet" href={ css }/>
+	}
+	<link rel="stylesheet" href={ p.Head.AppCSS } media="all" data-turbolinks-track="reload"/>
+	@templ.Raw(`<script type="text/javascript">` + p.Head.AssetsScript + `</script>`)
+	<script src={ p.Head.AppJS } data-turbolinks-track="reload"></script>
+	if p.Analytics != nil {
+		@matomo(p.Analytics)
+	}
+}
+
+templ matomo(a *Analytics) {
+	@templ.JSONScript("matomo-settings", a)
+	<script type="text/javascript">
+		(function() {
+			const cfg = JSON.parse(document.getElementById('matomo-settings').textContent);
+			let _paq = window._paq = window._paq || [];
+			_paq.push(['trackPageView']);
+			_paq.push(['enableLinkTracking']);
+			_paq.push(['setTrackerUrl', cfg.TrackerURL]);
+			_paq.push(['setSiteId', cfg.Site]);
+			const g = document.createElement('script');
+			const s = document.getElementsByTagName('script')[0];
+			g.async = true;
+			g.src   = cfg.ScriptURL;
+			s.parentNode.insertBefore(g, s);
+		})();
+	</script>
+}
+
+// overlays is layouts/_overlays (LayoutHelper::Overlay#overlay_container).
+templ overlays() {
+	<div role="none" aria-hidden="true" class="overlays"><div role="none" aria-hidden="true" class="search-in-progress"><div class="content" role="none" aria-hidden="true"></div></div></div>
+}
+
+// sessionScript is layouts/_session.
+templ sessionScript() {
+	<script type="text/javascript" data-turbolinks-eval="false">
+		Turbolinks.clearCache();
+		console.log('Turbolinks cache cleared');
+	</script>
+}
+
+// header is layouts/_header.
+templ header(p *Page) {
+	<header class="layout-header">
+		@banner(p.Banner)
+		if len(p.NavLinks) > 0 || p.DevControls != nil {
+			@navBar(p)
+		}
+	</header>
+}
+
+// banner is layouts/_banner.
+templ banner(b Banner) {
+	<div class="layout-banner">
+		<div class="logo-area">
+			<div class="logo"><a title={ b.LogoTip } href={ templ.SafeURL(b.LogoHref) }><img alt={ b.LogoAlt } src={ b.LogoSrc }/></a></div>
+			<div class="tagline">{ b.Tagline }</div>
+		</div>
+		if b.Notice != nil {
+			<div class="notice-area center">
+				@notice(b.Notice)
+			</div>
+		}
+		<div class="control-area">
+			<div class="user" title={ b.UserTip }>{ b.UserName }</div>
+			if b.HelpPopup != nil {
+				@helpPopup(b.HelpPopup)
+			}
+			<div class="session">
+				@link(b.SessionLink)
+			</div>
+		</div>
+		if b.Notice != nil {
+			<div class="notice-area bottom">
+				@notice(b.Notice)
+			</div>
+		}
+	</div>
+}
+
+templ notice(n *Notice) {
+	<div class="title">{ n.Title }</div>
+	<div class="text">{ n.Text }</div>
+	<div class="text">{ n.Before }<a href={ templ.SafeURL(n.LinkHref) }>{ n.LinkText }</a>{ n.After }</div>
+}
+
+// helpPopup is HelpHelper#help_popup / PopupHelper#inline_popup.
+templ helpPopup(h *HelpPopup) {
+	<span data-iframe={ h.ID } class="inline-popup help-popup">
+		<span title={ h.ToggleTitle } tabindex="0" role="button" aria-label={ h.ToggleTitle } aria-haspopup="dialog" data-original-tabindex="0" class="popup-toggle icon"><span class="text sr-only">{ h.ToggleTitle }</span><span class="symbol" aria-hidden="true">{ h.Symbol }</span></span>
+		<div aria-hidden="true" aria-label={ h.PanelLabel } class={ "popup-panel", templ.KV("left-grab", h.LeftGrab), "hidden" } role="dialog" aria-modal="true">
+			<span class="closer icon" tabindex="0" role="button" title={ h.CloseTitle } aria-label={ h.CloseTitle }><span aria-hidden="true" class="symbol">{ h.CloseIcon }</span></span>
+			<div class="iframe deferred" data-path={ h.Path } data-attr={ h.AttrJSON } data-topic={ h.Topic }>{ h.Placeholder }</div>
+			<div class="popup-controls"><button type="button" class="closer text" title={ h.CloseTitle }>{ h.CloseLabel }</button></div>
+		</div>
+	</span>
+}
+
+// link renders a Link as an anchor (or a span when it has no href).
+templ link(l Link) {
+	if l.Href == "" {
+		<span { linkAttrs(l)... } aria-current="page">{ l.Label }</span>
+	} else {
+		<a { linkAttrs(l)... } href={ templ.SafeURL(l.Href) }>{ l.Label }</a>
+	}
+}
+
+// navBar is layouts/_nav_bar.
+templ navBar(p *Page) {
+	<nav class="layout-navbar">
+		<div class="links">
+			for _, n := range p.NavLinks {
+				<span aria-hidden="true" class={ n.SeparatorClasses }>|</span>
+				if n.Hidden {
+					<a { linkAttrs(n.Link)... } href={ templ.SafeURL(n.Href) } hidden>{ n.Label }</a>
+				} else {
+					@link(n.Link)
+				}
+			}
+		</div>
+		if p.DevControls != nil {
+			<div class="dev-controls">
+				<div class="label" id={ p.DevControls.LabelID }>{ p.DevControls.Label }</div>
+				<div class="controls" id="dev-controls" role="group" aria-labelledby={ p.DevControls.LabelID }>
+					for _, c := range p.DevControls.Controls {
+						@link(c)
+					}
+				</div>
+			</div>
+		}
+	</nav>
+}
+
+// flash is layouts/_flash.
+templ flash(f FlashView) {
+	<div class={ f.Classes } data-turbolinks-permanent="true">
+		for _, m := range f.Messages {
+			<div class={ "flash", m.Type } role="alert">
+				@templ.Raw(string(m.Text))
+			</div>
+		}
+	</div>
+}
+
+// footer is layouts/_footer (and layouts/_debug).
+templ footer(p *Page) {
+	<footer class="layout-footer">
+		<div class="footer-section">
+			<div class="footer-table">
+				for _, it := range p.Footer {
+					<div data-key={ it.Key } class={ it.Classes }>
+						<div data-key={ it.Key }>{ it.Label }</div>
+						@templ.Raw("&nbsp;")
+						if it.Link != nil {
+							@link(*it.Link)
+						} else {
+							<div data-key={ it.Key }>{ it.Content }</div>
+						}
+					</div>
+				}
+			</div>
+		</div>
+		if p.Debug != nil {
+			<div class="footer-section page-debug">
+				if p.Debug.RestoreAvailability != nil {
+					@link(*p.Debug.RestoreAvailability)
+				}
+				if len(p.Debug.Session) > 0 {
+					@debugTable("session-debug", p.Debug.Session)
+				}
+				if len(p.Debug.Client) > 0 {
+					@debugTable("client-debug", p.Debug.Client)
+				}
+			</div>
+		}
+	</footer>
+}
+
+templ debugTable(css string, rows []DebugRow) {
+	<div class={ "debug-table", css }>
+		for _, r := range rows {
+			<div class="key" data-key={ r.Key }>{ r.Key }</div>
+			<div class="value" data-key={ r.Key }>{ r.Value }</div>
+		}
+	</div>
+}
+
+// skipNav is layouts/_skip_nav.
+templ skipNav(s SkipNav) {
+	<nav class="skip-nav main" aria-labelledby="skip-nav-heading">
+		<h2 class="skip-nav-heading" id="skip-nav-heading">{ s.Label }</h2>
+		<ul aria-labelledby="skip-nav-heading" class="skip-nav-menu">
+			for _, l := range s.Links {
+				<li class="skip-nav-entry">
+					@link(l)
+				</li>
+			}
+		</ul>
+	</nav>
+}
+
+// copyright is layouts/_copyright.
+templ copyright() {
+	@templ.Raw(copyrightComment)
+}

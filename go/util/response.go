@@ -1,0 +1,113 @@
+// Package util holds the JSON response envelope used by API routes, copied
+// from idsproject/iris (util/response.go):
+// {"status": "success" | "error", "message": ...}.
+package util
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"strings"
+)
+
+// Response is a JSON object under construction.
+type Response struct {
+	Content map[string]any
+}
+
+// ResponseData carries the writer, request and logger of an endpoint.
+type ResponseData struct {
+	Writer  http.ResponseWriter
+	Request *http.Request
+	Logger  *slog.Logger
+}
+
+// ResponseMessage describes an endpoint error.
+type ResponseMessage struct {
+	Error    error
+	Message  string
+	CallPath string
+	Status   int
+}
+
+// CreateResponse returns an empty Response.
+func CreateResponse() *Response {
+	var resp Response
+	resp.Content = make(map[string]any)
+	return &resp
+}
+
+// Add sets a key.
+func (resp *Response) Add(key string, value any) {
+	resp.Content[key] = value
+}
+
+// Get returns a key's value.
+func (resp *Response) Get(key string) any {
+	return resp.Content[key]
+}
+
+// Clear removes every key.
+func (resp *Response) Clear() {
+	clear(resp.Content)
+}
+
+// WriteResponse writes the response as JSON with the given status.
+func (resp *Response) WriteResponse(w http.ResponseWriter, r *http.Request, status int) error {
+	result, err := json.Marshal(resp.Content)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, writeErr := w.Write([]byte(`{"status":"error","message":"Couldn't marshal response"}`))
+		if writeErr != nil {
+			return errors.Join(err, writeErr)
+		}
+		return err
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+
+	_, err = w.Write(result)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// Error writes {"status":"error","message":...}.
+func Error(w http.ResponseWriter, r *http.Request, status int, message any, args ...any) error {
+	resp := CreateResponse()
+	resp.Add("status", "error")
+	if str, ok := message.(string); ok && len(args) > 0 {
+		resp.Add("message", fmt.Sprintf(str, args...))
+	} else {
+		resp.Add("message", message)
+	}
+	return resp.WriteResponse(w, r, status)
+}
+
+// Success writes {"status":"success","message":...} with status 200.
+func Success(w http.ResponseWriter, r *http.Request, message any, args ...any) error {
+	resp := CreateResponse()
+	resp.Add("status", "success")
+	if str, ok := message.(string); ok && len(args) > 0 {
+		resp.Add("message", fmt.Sprintf(str, args...))
+	} else {
+		resp.Add("message", message)
+	}
+	return resp.WriteResponse(w, r, http.StatusOK)
+}
+
+// EndpointError logs an endpoint error and writes the error envelope.
+func EndpointError(data ResponseData, message ResponseMessage) {
+	baseFunc, _, _ := strings.Cut(message.CallPath, "/")
+	data.Logger.Error(message.CallPath, "err", message.Error)
+	err := Error(data.Writer, data.Request, message.Status, message.Message)
+	if err != nil {
+		data.Logger.Error(baseFunc+"/util/Error", "err", err)
+	}
+}

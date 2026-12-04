@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS uploads;
+DROP TABLE IF EXISTS search_results;
+DROP TABLE IF EXISTS search_calls_results;
+DROP TABLE IF EXISTS search_calls;
+DROP TABLE IF EXISTS orgs;
+DROP TABLE IF EXISTS manifests;
+DROP TABLE IF EXISTS manifest_items;
+DROP TABLE IF EXISTS job_results;
+DROP TABLE IF EXISTS enrollments;
+DROP TABLE IF EXISTS emma_statuses;
+DROP TABLE IF EXISTS downloads;

@@ -1,0 +1,15 @@
+# config/locales/type/ingest.en.yml
+#
+# Data type enumerations for the EMMA Unified Ingest API.
+#
+# NOTE: Currently these are identical to those defined for the Search API.
+
+en:
+
+  emma:
+
+    type:
+
+      ingest:
+
+        # @see file:config/locales/type/search.en.yml

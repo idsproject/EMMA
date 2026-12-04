@@ -1,0 +1,136 @@
+# config/locales/service.en.yml
+#
+# API services.
+#
+# @see ApiService::Properties
+
+en:
+
+  emma:
+
+    service:
+
+      aws_s3:
+        name:           'AWS S3 interface'
+
+      bv_download:
+        name:           'BiblioVault download service'
+        endpoint:       # @see BvDownloadService::Properties#engines
+          production:   'https://bibliovault-transfer-production.s3.amazonaws.com'
+          staging:      'https://bibliovault-transfer-staging.s3.amazonaws.com'
+          test:         'https://bibliovault-transfer-staging.s3.amazonaws.com'
+
+      ia_download:
+        name:           'Internet Archive download service'
+        endpoint:       ENV[IA_DOWNLOAD_API_URL]
+
+      ingest:
+        name:           'EMMA Unified Ingest service'
+        endpoint:       # @see IngestService::Properties#engines
+          production:   ENV[SERVICE_INGEST_PRODUCTION]
+          staging:      ENV[SERVICE_INGEST_STAGING]
+          test:         ENV[SERVICE_INGEST_TEST]
+
+      lookup:
+
+        _template:      &LOOKUP_SERVICE
+          name:         ~ # Short name for the service.
+          endpoint:     ~ # Base URL for requests to the external service.
+          api_key:      ~ # Name of ENV variable holding the API key.
+          types:        [doi, isbn, issn, lccn, oclc, upc]
+          priority:     100 # high = 1; medium = 10; low = 100
+          timeout:      3 # seconds
+          enabled:      true
+
+        amazon:         # NOTE: not currently implemented
+          <<:           *LOOKUP_SERVICE
+          name:         'Amazon'
+          endpoint:     ~
+          api_key:      'AMAZON_API_KEY' # NOTE: ENV_VAR['AMAZON_API_KEY']
+          types:        [isbn, upc]
+          enabled:      false
+
+        crossref:
+          <<:           *LOOKUP_SERVICE
+          name:         'Crossref'
+          endpoint:     'https://api.crossref.org'
+          api_key:      'CROSSREF_API_KEY' # NOTE: ENV_VAR['CROSSREF_API_KEY']
+          types:        [doi, issn]
+          priority:     1
+
+        google_books:
+          <<:           *LOOKUP_SERVICE
+          name:         'Google Books'
+          endpoint:     'https://www.googleapis.com/books'
+          api_key:      'GOOGLE_API_KEY' # NOTE: ENV_VAR['GOOGLE_API_KEY']
+          api_version:  'v1'
+          types:        [isbn, lccn, oclc]
+          priority:     2
+
+        google_search:  # NOTE: not currently implemented
+          <<:           *LOOKUP_SERVICE
+          name:         'Google Search'
+          endpoint:     'https://customsearch.googleapis.com'
+          api_key:      'GOOGLE_API_KEY' # NOTE: ENV_VAR['GOOGLE_API_KEY']
+          types:        [doi, isbn, issn, lccn, oclc, upc]
+          priority:     3
+          enabled:      false
+
+        issn_portal:    # NOTE: not currently implemented
+          <<:           *LOOKUP_SERVICE
+          name:         'ISSN Portal'
+          endpoint:     ~
+          api_key:      'ISSN_PORTAL_API_KEY' # NOTE: ENV_VAR['ISSN_PORTAL_API_KEY']
+          types:        [issn]
+          enabled:      false
+
+        world_cat:
+          <<:           *LOOKUP_SERVICE
+          name:         'WorldCat'
+          endpoint:     'https://worldcat.org/webservices'
+          api_key:      'WORLDCAT_API_KEY' # NOTE: ENV_VAR['WORLDCAT_API_KEY']
+          types:        [isbn, oclc, lccn]
+          priority:     1
+
+        world_cat_v2:   # NOTE: not currently implemented
+          <<:           *LOOKUP_SERVICE
+          name:         'WorldCat'
+          endpoint:     'https://americas.discovery.api.oclc.org/worldcat/search'
+          api_key:      'WORLDCAT_API_KEY' # NOTE: ENV_VAR['WORLDCAT_API_KEY']
+          api_version:  'v2'
+          types:        [isbn, oclc, lccn]
+          priority:     1
+          enabled:      false
+
+      search:
+        name:           'EMMA Unified Search service'
+        endpoint:       # @see SearchService::Properties#engines
+          production:   ENV[SERVICE_SEARCH_PRODUCTION]
+          staging:      ENV[SERVICE_SEARCH_STAGING]
+          test:         ENV[SERVICE_SEARCH_TEST]
+
+      submission:
+        name:           'Batch submission service'
+
+        _template:      &SUBMISSION_SUB_SERVICE
+          name:         ~   # Short name for the service.
+          batch_size:   6   # @see SubmissionService::DEF_BATCH
+          batch_min:    2   # @see SubmissionService::MIN_BATCH
+          batch_max:    ~   # @see SubmissionService::MAX_BATCH
+          slice_size:   ~   # @see SubmissionService::DEF_SLICE
+          slice_min:    ~   # @see SubmissionService::MIN_SLICE
+          slice_max:    ~   # @see SubmissionService::MAX_SLICE
+          priority:     100 # high = 1; medium = 10; low = 100
+          timeout:      5   # seconds per item
+
+        db:
+          <<:           *SUBMISSION_SUB_SERVICE
+          name:         'Batch submission database sub-service'
+
+        aws_s3:
+          <<:           *SUBMISSION_SUB_SERVICE
+          name:         'Batch submission storage sub-service'
+
+        ingest:
+          <<:           *SUBMISSION_SUB_SERVICE
+          name:         'Batch submission indexing sub-service'
