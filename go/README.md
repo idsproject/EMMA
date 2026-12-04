@@ -14,6 +14,26 @@ make assets locales        # refresh copies of Rails assets/public and locales
 Outside `DEPLOYMENT=local` the service refuses to start without
 `GATEWAY_SHARED_SECRET`.
 
+## Accounts and sign-in
+
+EMMA launches with local accounts only. Create the first administrator,
+who then creates the other accounts under `/account`:
+
+```sh
+EMMA_ADMIN_PASSWORD=... DB_URL=postgres://... ./emma create-admin --email admin@example.org
+```
+
+- `SECRET_KEY_BASE` keys the remember-me cookie and password reset tokens
+  (a per-process key is used, with a warning, when unset).
+- Password reset email goes through `SMTP_DOMAIN`/`SMTP_PORT` from
+  `MAILER_SENDER`; with `DEPLOYMENT=local` it is only logged.
+- Campus sign-in (OpenID Connect) is off unless `OIDC_ENABLED=true`
+  with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`
+  (redirect URI `<site>/users/auth/oidc/callback`).
+- `EMMA_TEST_SIGN_IN=true` (local only) enables `/users/sign_in_as` for
+  the Rails system tests.
+- `make sqlc` regenerates `internal/data/dbgen` from `internal/data/queries`.
+
 ## emma-index
 
 `cmd/emma-index` is the EMMA Unified Index (Search API `GET /search`, Ingest
