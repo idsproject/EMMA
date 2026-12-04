@@ -6,7 +6,7 @@ checks listed for that slice.
 
 | Slice | Name | Status |
 |---|---|---|
-| 1 | Foundation | built, validation pending |
+| 1 | Foundation | done |
 | 1a | EMMA Unified Index | not started |
 | 2 | Auth | not started |
 | 3 | Orgs and enrollment | not started |
@@ -20,7 +20,7 @@ checks listed for that slice.
 
 ## Slice 1: Foundation
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-04
 
 ### Rails files translated
@@ -149,3 +149,12 @@ None (first slice).
 - `TODO(Q2)` in `internal/gateway/keyed.go` (which routes get keyed gateway
   definitions).
 - Q1 (gateway definitions, websockets) has no code in this slice.
+
+### Slice 1: maintainer validation (2026-12-04, Mark Sullivan)
+
+- Rails system tests against Go (HealthTest, MetricsTest, APP_HOST=http://localhost:8099,
+  DBNAME=emma_go_test): passed.
+- Keyboard-only pass on /health/run_state: passed.
+- axe-core on the signed-in layout: carried forward to slice 2 (needs Auth).
+
+Status changed to `done` by the maintainer.
