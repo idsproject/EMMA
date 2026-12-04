@@ -30,8 +30,9 @@ const MaxRecords = 1000
 // maxBodyBytes bounds an Ingest API request body.
 const maxBodyBytes = 64 << 20
 
-// DocumentNotFound is the deletion error the Rails client ignores
-// (Record::Submittable IGNORED_REMOVE_ERRORS).
+// DocumentNotFound is the deletion message for an identifier that matches
+// no record (the message the Rails client lists in
+// Record::Submittable IGNORED_REMOVE_ERRORS); it is logged, not returned.
 const DocumentNotFound = "Document not found"
 
 // Handler holds the API dependencies.

@@ -204,8 +204,16 @@ func TestDeleteAndGetRecords(t *testing.T) {
 	del := http.HandlerFunc(h.DeleteRecords)
 	code, body = do(t, del, http.MethodPost, "/recordDeletes",
 		`[{"emma_recordId":"emma-u1-epub"},{"emma_repository":"emma","emma_repositoryRecordId":"u2","dc_format":"epub"}]`, "")
-	if code != http.StatusMultiStatus || body != `{"emma-u2-epub":["Document not found"]}` {
-		t.Fatalf("delete: %d %s", code, body)
+	if code != http.StatusAccepted || body != "" {
+		t.Fatalf("delete with not found: %d %s", code, body)
+	}
+	code, body = do(t, del, http.MethodPost, "/recordDeletes", `[{"emma_recordId":"emma-zz-pdf"},{"emma_repositoryRecordId":"u9"}]`, "")
+	if code != http.StatusMultiStatus || !strings.HasPrefix(body, `{"document-2":[`) {
+		t.Fatalf("delete with invalid: %d %s", code, body)
+	}
+	code, body = do(t, del, http.MethodPost, "/recordDeletes", `[{"emma_repositoryRecordId":"u9"}]`, "")
+	if code != http.StatusBadRequest {
+		t.Fatalf("delete all invalid: %d %s", code, body)
 	}
 	code, body = do(t, del, http.MethodPost, "/recordDeletes", `[{"emma_recordId":"emma-u2-pdf"}]`, "")
 	if code != http.StatusAccepted || body != "" {

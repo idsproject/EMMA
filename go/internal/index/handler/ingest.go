@@ -77,10 +77,12 @@ func (h *Handler) parseIdentifiers(w http.ResponseWriter, r *http.Request, callP
 // DeleteRecords handles POST /recordDeletes (IngestService#delete_records):
 // removes the identified records.
 //
-// 202 (empty body) when every identifier matched a record; otherwise 207
-// with {"<identifier>": ["Document not found"]} for each one that did not
-// (the Rails client ignores that message) and
-// {"document-N": [...]} for invalid identifiers. 400 when none was valid.
+// Deletion is idempotent: an identifier that matches no record counts as
+// deleted ("Document not found" is only logged), because the Rails client
+// raises on any 207 reply before its IGNORED_REMOVE_ERRORS filter applies
+// (maintainer decision). 202 (empty body) when every identifier was valid;
+// 207 with {"document-N": [...]} for invalid identifiers; 400 when none was
+// valid.
 func (h *Handler) DeleteRecords(w http.ResponseWriter, r *http.Request) {
 	ids, failed, ok := h.parseIdentifiers(w, r, "DeleteRecords/readList")
 	if !ok {
@@ -95,15 +97,16 @@ func (h *Handler) DeleteRecords(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, r, "DeleteRecords/Delete", http.StatusInternalServerError, "record deletion failed", err)
 		return
 	}
-	deleted := 0
+	var missing []string
 	for i, ok := range found {
-		if ok {
-			deleted++
-		} else {
-			failed = append(failed, errorEntry{key: ids[i].Key(), msgs: []string{DocumentNotFound}})
+		if !ok {
+			missing = append(missing, ids[i].Key())
 		}
 	}
-	h.logger(r).Info("delete records", "deleted", deleted, "failed", len(failed))
+	h.logger(r).Info("delete records", "deleted", len(ids)-len(missing), "invalid", len(failed))
+	if len(missing) > 0 {
+		h.logger(r).Info("delete records: "+DocumentNotFound, "identifiers", missing)
+	}
 	if len(failed) == 0 {
 		accepted(w)
 		return

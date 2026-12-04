@@ -105,7 +105,7 @@ func TestLocalMode(t *testing.T) {
 		{"put without key", http.MethodPut, "/records", doc, nil, http.StatusUnauthorized},
 		{"put with wrong key", http.MethodPut, "/records", doc, map[string]string{"X-API-Key": "x"}, http.StatusUnauthorized},
 		{"gets with key", http.MethodPost, "/recordGets", `[{"emma_recordId":"emma-u1-pdf"}]`, map[string]string{"X-API-Key": "k"}, http.StatusOK},
-		{"deletes with key", http.MethodPost, "/recordDeletes", `[{"emma_recordId":"emma-u1-pdf"}]`, map[string]string{"X-API-Key": "k"}, http.StatusMultiStatus},
+		{"deletes with key", http.MethodPost, "/recordDeletes", `[{"emma_recordId":"emma-u1-pdf"}]`, map[string]string{"X-API-Key": "k"}, http.StatusAccepted},
 		{"unknown route", http.MethodGet, "/records", "", nil, http.StatusMethodNotAllowed},
 	}
 	for _, tt := range tests {
