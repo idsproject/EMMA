@@ -7,7 +7,7 @@ checks listed for that slice.
 | Slice | Name | Status |
 |---|---|---|
 | 1 | Foundation | done |
-| 1a | EMMA Unified Index | built, validation pending |
+| 1a | EMMA Unified Index | done |
 | 2 | Auth | not started |
 | 3 | Orgs and enrollment | not started |
 | 4 | Search | not started |
@@ -309,3 +309,7 @@ locale enumerations, ingestion validation, record/title ids),
 - `TODO(Q3)` in `internal/index/app/app.go`: partner feeds (Internet
   Archive metadata) reaching the Ingest API through a keyed definition.
 - Q1 (apps-src/emma-index.json) has no code in this repository.
+
+Maintainer validation, slice 1a (2026-12-04): build, vet and tests pass
+(-count=1); Rails contract script 21/21; recordDeletes answers 202 for
+not-found identifiers (definition v0.7, section 4d).
