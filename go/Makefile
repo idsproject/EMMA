@@ -4,7 +4,7 @@ TEMPL ?= templ
 SERVICE ?= emma
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 
-.PHONY: all format build test lint lint-fix templ assets locales migrate run
+.PHONY: all format build build-index test lint lint-fix templ assets locales migrate run migrate-index run-index
 
 all: build test format lint
 
@@ -13,6 +13,9 @@ format:
 
 build:
 	$(GO) build -o $(SERVICE) ./cmd/emma
+
+build-index:
+	$(GO) build -o emma-index ./cmd/emma-index
 
 test:
 	$(GO) test ./...
@@ -46,3 +49,10 @@ migrate:
 
 run:
 	DEPLOYMENT=local $(GO) run ./cmd/emma
+
+# emma-index (EMMA Unified Index): migrations go to the "index" schema.
+migrate-index:
+	MIGRATIONS_DIR=index-migrations $(GO) run ./cmd/emma-index migrate
+
+run-index:
+	DEPLOYMENT=local $(GO) run ./cmd/emma-index

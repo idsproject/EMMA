@@ -1,0 +1,322 @@
+[
+  {
+    "name": "put_records",
+    "request": {
+      "method": "PUT",
+      "path": "/records",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "response": {
+      "status": 202,
+      "body": ""
+    },
+    "exception": null
+  },
+  {
+    "name": "get_records",
+    "request": {
+      "method": "POST",
+      "path": "/recordGets",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"epub\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"dc_format\":\"daisy\"}]"
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-epub\",\"emma_titleId\":\"emma-u1a2b3c4d\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_keyword",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "q=Poe",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-epub\",\"emma_titleId\":\"emma-u1a2b3c4d\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u1a2b3c4d-pdf\",\"emma_titleId\":\"isbn:9780306406157\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_title_format",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "format=daisy&format=epub&title=grotesque",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_identifier",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "identifier=isbn%3A9780306406157",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-pdf\",\"emma_titleId\":\"isbn:9780306406157\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_oclc",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "identifier=oclc%3A12345",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_publisher_only",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "format=braille&format=brf&format=daisy&format=daisyAudio&format=epub&format=html&format=kurzweil&format=latex&format=other&format=pdf&format=rtf&format=tactile&format=tex&format=word&publisher=Blanchard",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_sorted_page1",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "q=Poe&size=2&sort=title",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u1a2b3c4d-epub\",\"emma_titleId\":\"emma-u1a2b3c4d\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_sorted_page2",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "q=Poe&searchAfterId=emma-u1a2b3c4d-epub&searchAfterValue=RWL+-+The+Works+of+Edgar+Allan+Poe+%E2%80%94+Volume+2&size=2&sort=title",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-pdf\",\"emma_titleId\":\"isbn:9780306406157\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_filters",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "lastRemediationDate=2024-05-01&q=Poe&repository=emma&sort=sortDate",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-epub\",\"emma_titleId\":\"emma-u1a2b3c4d\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u1a2b3c4d-pdf\",\"emma_titleId\":\"isbn:9780306406157\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_group",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "group=emma_repositoryRecordId&q=Poe",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u1a2b3c4d-epub\",\"emma_titleId\":\"emma-u1a2b3c4d\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u1a2b3c4d-pdf\",\"emma_titleId\":\"isbn:9780306406157\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"isbn:9780306406157\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"pdf\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales of the Grotesque and Arabesque\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "search_bad_param",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "q=Poe&size=5000&sort=title",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 400,
+      "body": "{\"message\":\"bad query parameter: size: \\\"5000\\\" must be an integer from 1 to 1000\",\"status\":\"error\"}"
+    },
+    "exception": "EMMA Unified Search service error: bad query parameter: size: \"5000\" must be an integer from 1 to 1000"
+  },
+  {
+    "name": "put_records_update",
+    "request": {
+      "method": "PUT",
+      "path": "/records",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales (revised)\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "response": {
+      "status": 202,
+      "body": ""
+    },
+    "exception": null
+  },
+  {
+    "name": "get_records_updated",
+    "request": {
+      "method": "POST",
+      "path": "/recordGets",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"dc_format\":\"daisy\"}]"
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales (revised)\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "put_records_partial",
+    "request": {
+      "method": "PUT",
+      "path": "/records",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u1a2b3c4d\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - The Works of Edgar Allan Poe — Volume 2\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"epub\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"bornAccessible\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"ubadbad01\",\"dc_format\":\"epub\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/ubadbad01\"}]"
+    },
+    "response": {
+      "status": 207,
+      "body": "{\"document-2\":[\" : 'dc_title' is a required property\"]}"
+    },
+    "exception": "EMMA Unified Ingest service error: 2 - missing field: dc_title"
+  },
+  {
+    "name": "delete_records",
+    "request": {
+      "method": "POST",
+      "path": "/recordDeletes",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"epub\"}]"
+    },
+    "response": {
+      "status": 202,
+      "body": ""
+    },
+    "exception": null
+  },
+  {
+    "name": "delete_records_all_formats",
+    "request": {
+      "method": "POST",
+      "path": "/recordDeletes",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"epub\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"pdf\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"word\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"rtf\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"html\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"tex\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"latex\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"daisy\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"daisyAudio\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"brf\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"braille\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"kurzweil\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"tactile\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"other\"}]"
+    },
+    "response": {
+      "status": 202,
+      "body": ""
+    },
+    "exception": null
+  },
+  {
+    "name": "get_records_after_delete",
+    "request": {
+      "method": "POST",
+      "path": "/recordGets",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"epub\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u1a2b3c4d\",\"dc_format\":\"pdf\"},{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"dc_format\":\"daisy\"}]"
+    },
+    "response": {
+      "status": 200,
+      "body": "[{\"emma_recordId\":\"emma-u5e6f7a8b-daisy\",\"emma_titleId\":\"oclc:12345\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"emma_retrievalLink\":\"https://emma.lib.virginia.edu/download/u5e6f7a8b\",\"emma_lastRemediationDate\":\"2024-05-06\",\"emma_sortDate\":\"2024-05-06\",\"emma_repositoryUpdateDate\":\"2024-05-06\",\"emma_repositoryMetadataUpdateDate\":\"2024-05-06\",\"dc_title\":\"RWL - Tales (revised)\",\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_identifier\":[\"oclc:00012345\"],\"dc_publisher\":\"Lea and Blanchard\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_format\":\"daisy\",\"dc_type\":\"movingImage\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\",\"Horror tales, American\",\"American fiction -- 19th century\"],\"rem_complete\":true,\"rem_status\":\"remediated\",\"rem_remediationDate\":\"2024-05-06\",\"rem_comments\":\"FAKE - do not use\"}]"
+    },
+    "exception": null
+  },
+  {
+    "name": "delete_records_last",
+    "request": {
+      "method": "POST",
+      "path": "/recordDeletes",
+      "query": null,
+      "content_type": "application/json",
+      "api_key": true,
+      "body": "[{\"serializer_type\":\"json\",\"emma_repository\":\"emma\",\"emma_repositoryRecordId\":\"u5e6f7a8b\",\"dc_format\":\"daisy\"}]"
+    },
+    "response": {
+      "status": 202,
+      "body": ""
+    },
+    "exception": null
+  },
+  {
+    "name": "search_empty",
+    "request": {
+      "method": "GET",
+      "path": "/search",
+      "query": "q=Poe",
+      "content_type": null,
+      "api_key": false,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "body": "[]"
+    },
+    "exception": null
+  }
+]
