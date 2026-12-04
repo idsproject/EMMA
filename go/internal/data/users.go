@@ -22,6 +22,9 @@ type User = dbgen.User
 // ErrRecordNotFound is returned when a requested record does not exist.
 var ErrRecordNotFound = errors.New("record not found")
 
+// ErrNoHasher is returned when a password is assigned without a hasher.
+var ErrNoHasher = errors.New("no password hasher configured")
+
 // ErrDuplicateEmail is returned when the unique index on users.email is
 // violated.
 var ErrDuplicateEmail = errors.New("account already exists")
@@ -276,7 +279,7 @@ func (m UserModel) Assign(u *User, attr map[string]string) error {
 	}
 	if v, ok := attr["password"]; ok && v != "" {
 		if m.Hasher == nil {
-			return errors.New("no password hasher configured")
+			return ErrNoHasher
 		}
 		hash, err := m.Hasher(v)
 		if err != nil {

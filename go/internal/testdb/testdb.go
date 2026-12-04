@@ -166,8 +166,7 @@ func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
 	for _, label := range labels(users) {
 		u := users[label]
 		var orgID any
-		switch v := u["org"].(type) {
-		case string:
+		if v, ok := u["org"].(string); ok {
 			orgID = Identify(v)
 		}
 		if v, ok := u["org_id"]; ok {

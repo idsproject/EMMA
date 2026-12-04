@@ -272,7 +272,7 @@ func (h *AccountHandler) listItems(w http.ResponseWriter, r *http.Request, id *a
 	query.Like = prm["like"]
 	if forOrg {
 		if id.Org == nil {
-			h.fallbackError(w, r, fmt.Errorf("no org for %s", id.Account()))
+			h.fallbackError(w, r, fmt.Errorf("%w for %s", auth.ErrNoOrg, id.Account()))
 			return
 		}
 		prm.Set("org_id", strconv.FormatInt(id.Org.ID, 10))
@@ -387,7 +387,7 @@ func (h *AccountHandler) failureStatus(w http.ResponseWriter, r *http.Request, e
 // missingTemplate answers a format the action has no template for
 // (ActionView::MissingTemplate rescued by failure_status: 404).
 func (h *AccountHandler) missingTemplate(w http.ResponseWriter, r *http.Request, msg string) {
-	if !h.failureStatus(w, r, errors.New(msg)) {
+	if !h.failureStatus(w, r, msgError(msg)) {
 		w.WriteHeader(http.StatusNotFound)
 	}
 }
@@ -424,7 +424,7 @@ func (h *AccountHandler) errorResponse(w http.ResponseWriter, r *http.Request, e
 
 // notFound is config_term(:account, :not_found, id:).
 func (h *AccountHandler) notFound(id string) error {
-	return errors.New(h.Store.ConfigTerm(map[string]any{"id": id}, "account", "not_found"))
+	return msgError(h.Store.ConfigTerm(map[string]any{"id": id}, "account", "not_found"))
 }
 
 // findRecord is AccountConcern#find_record: the account must be in the

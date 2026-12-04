@@ -35,6 +35,7 @@ func TestValidate(t *testing.T) {
 		{"local without secret", []string{"DEPLOYMENT=local"}, nil},
 		{"test sign-in local", []string{"DEPLOYMENT=local", "EMMA_TEST_SIGN_IN=true"}, nil},
 		{"test sign-in staging refused", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=x", "EMMA_TEST_SIGN_IN=true"}, config.ErrTestSignIn},
+		{"test sign-in production refused", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=x", "EMMA_TEST_SIGN_IN=true"}, config.ErrTestSignIn},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

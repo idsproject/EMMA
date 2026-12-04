@@ -44,13 +44,16 @@ type SMTPSender struct {
 // ErrNoRelay is returned when no SMTP relay is configured.
 var ErrNoRelay = errors.New("mail: SMTP_DOMAIN is not set")
 
+// ErrHeader is returned for header values containing line breaks.
+var ErrHeader = errors.New("mail: invalid header value")
+
 // Send implements Sender.
 func (s SMTPSender) Send(_ context.Context, msg Message) error {
 	if s.Host == "" {
 		return ErrNoRelay
 	}
 	if strings.ContainsAny(msg.To, "\r\n") || strings.ContainsAny(msg.Subject, "\r\n") {
-		return errors.New("mail: invalid header value")
+		return ErrHeader
 	}
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "From: %s\r\n", s.From)

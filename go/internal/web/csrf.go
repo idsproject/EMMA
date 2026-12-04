@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
@@ -43,6 +44,7 @@ func (c CSRF) Middleware(next http.Handler) http.Handler {
 			if err := c.Sessions.Destroy(r.Context()); err == nil {
 				_ = c.Sessions.RenewToken(r.Context())
 			}
+			r = r.WithContext(context.WithValue(r.Context(), csrfFailedKey, true))
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -66,6 +68,13 @@ func (c CSRF) verified(r *http.Request) bool {
 		}
 	}
 	return false
+}
+
+// CSRFFailed reports whether the request's authenticity token was not
+// verified (the session has been reset).
+func CSRFFailed(r *http.Request) bool {
+	v, _ := r.Context().Value(csrfFailedKey).(bool)
+	return v
 }
 
 // validOrigin is RequestForgeryProtection#valid_request_origin?.

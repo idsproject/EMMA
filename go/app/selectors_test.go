@@ -22,14 +22,14 @@ type attrCond struct {
 	name, op, value string
 }
 
-var reCompoundPart = regexp.MustCompile(`([#.]?[A-Za-z0-9_-]+)|\[([A-Za-z0-9_-]+)(?:(\^?=)([^\]]*))?\]`)
+var reCompoundPart = regexp.MustCompile(`([#.]?[A-Za-z0-9_-]+)|\[([A-Za-z0-9_-]+)(?:(\^?=)("[^"]*"|[^\]]*))?\]`)
 
 func parseCompound(s string) compound {
 	var c compound
 	for _, m := range reCompoundPart.FindAllStringSubmatch(s, -1) {
 		switch {
 		case m[2] != "":
-			c.attrs = append(c.attrs, attrCond{name: m[2], op: m[3], value: m[4]})
+			c.attrs = append(c.attrs, attrCond{name: m[2], op: m[3], value: strings.Trim(m[4], `"`)})
 		case strings.HasPrefix(m[1], "#"):
 			c.id = m[1][1:]
 		case strings.HasPrefix(m[1], "."):

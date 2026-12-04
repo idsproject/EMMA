@@ -1,7 +1,6 @@
 package account
 
 import (
-	"strconv"
 	"strings"
 
 	"github.com/idsproject/emma/internal/auth"
@@ -259,5 +258,3 @@ func ModelSubject() authz.Subject { return authz.ModelSubject(authz.User) }
 func RecordSubject(u *data.User) authz.Subject {
 	return authz.RecordSubject(authz.UserRecord{ID: u.ID, OrgID: u.OrgID})
 }
-
-func itoa64(i int64) string { return strconv.FormatInt(i, 10) }

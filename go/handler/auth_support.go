@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"fmt"
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,6 +31,11 @@ type AuthDeps struct {
 	// MailerSender is MAILER_SENDER.
 	MailerSender string
 }
+
+// msgError is an error whose text is a configured (locale) message.
+type msgError string
+
+func (e msgError) Error() string { return string(e) }
 
 // now returns the current time.
 func (d *Deps) now() time.Time { return time.Now().UTC() }
@@ -59,7 +64,8 @@ func params(r *http.Request, model string) url.Values {
 		switch {
 		case strings.HasPrefix(ct, "multipart/form-data"):
 			if r.MultipartForm == nil {
-				_ = r.ParseMultipartForm(maxFormMemory)
+				r.Body = http.MaxBytesReader(nil, r.Body, 8*maxFormMemory)
+				_ = r.ParseMultipartForm(maxFormMemory) //nolint:gosec // G120: body bounded above
 			}
 			if r.MultipartForm != nil {
 				for k, v := range r.MultipartForm.Value {
@@ -69,7 +75,7 @@ func params(r *http.Request, model string) url.Values {
 		default:
 			if r.PostForm == nil {
 				r.Body = http.MaxBytesReader(nil, r.Body, maxFormMemory)
-				_ = r.ParseForm() //nolint:gosec // body bounded above
+				_ = r.ParseForm() //nolint:gosec // G120: body bounded by MaxBytesReader above
 			}
 			for k, v := range r.PostForm {
 				out[k] = v
@@ -120,7 +126,7 @@ func identifierList(raw string, current int64) []string {
 			continue
 		}
 		if strings.EqualFold(v, currentID) && current != 0 {
-			v = fmt.Sprint(current)
+			v = strconv.FormatInt(current, 10)
 		}
 		out = append(out, v)
 	}

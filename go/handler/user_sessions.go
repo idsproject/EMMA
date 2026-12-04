@@ -221,6 +221,14 @@ func (h *UserSessionsHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if h.throttled(w, r, email, func(status int) { h.renderSignIn(w, r, status) }) {
 		return
 	}
+	if web.CSRFFailed(r) {
+		// Unlike Rails (where the reset session still let the credentials
+		// sign in), a request without a valid authenticity token never signs
+		// in, which prevents login CSRF.
+		web.FlashOf(r).Now(web.FlashAlert, web.FlashText(h.Store.ConfigTerm(nil, "session", "expired")))
+		h.renderSignIn(w, r, http.StatusOK)
+		return
+	}
 	var u *data.User
 	if email != "" && password != "" {
 		if found, err := h.Models.Users.FindByEmail(r.Context(), email); err == nil && auth.ValidPassword(found.EncryptedPassword, password) {

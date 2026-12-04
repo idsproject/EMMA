@@ -33,6 +33,12 @@ var Scopes = []string{gooidc.ScopeOpenID, "email", "profile", "org.cilogon.useri
 // Shibboleth strategy's "Missing header EPPN").
 var ErrMissingEPPN = errors.New("missing eppn claim")
 
+// ErrNoIDToken is returned when the token response has no ID token.
+var ErrNoIDToken = errors.New("oidc: no id_token in token response")
+
+// ErrNonce is returned when the ID token nonce does not match.
+var ErrNonce = errors.New("oidc: nonce mismatch")
+
 // Config configures the relying party.
 type Config struct {
 	IssuerURL    string
@@ -125,7 +131,7 @@ func (c *Client) Exchange(ctx context.Context, redirectURL, code, verifier, nonc
 	}
 	raw, ok := tok.Extra("id_token").(string)
 	if !ok || raw == "" {
-		return nil, errors.New("oidc: no id_token in token response")
+		return nil, ErrNoIDToken
 	}
 	idt, err := p.Verifier(&gooidc.Config{ClientID: c.cfg.ClientID}).Verify(ctx, raw)
 	if err != nil {
@@ -136,7 +142,7 @@ func (c *Client) Exchange(ctx context.Context, redirectURL, code, verifier, nonc
 		return nil, fmt.Errorf("oidc: claims: %w", err)
 	}
 	if nonce == "" || claims.Nonce != nonce {
-		return nil, errors.New("oidc: nonce mismatch")
+		return nil, ErrNonce
 	}
 	if strings.TrimSpace(claims.EPPN) == "" {
 		return nil, ErrMissingEPPN

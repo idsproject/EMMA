@@ -320,6 +320,7 @@ func (a *Authenticator) SignIn(w http.ResponseWriter, r *http.Request, u *data.U
 	if err != nil {
 		return err
 	}
+	//nolint:gosec // G124: Secure is off only for DEPLOYMENT=local (plain http).
 	http.SetCookie(w, &http.Cookie{
 		Name:     RememberCookie,
 		Value:    val,
@@ -334,6 +335,7 @@ func (a *Authenticator) SignIn(w http.ResponseWriter, r *http.Request, u *data.U
 }
 
 func (a *Authenticator) clearRememberCookie(w http.ResponseWriter) {
+	//nolint:gosec // G124: Secure is off only for DEPLOYMENT=local (plain http).
 	http.SetCookie(w, &http.Cookie{
 		Name: RememberCookie, Value: "", Path: "/", MaxAge: -1,
 		HttpOnly: true, Secure: a.Secure, SameSite: http.SameSiteLaxMode,
@@ -414,7 +416,7 @@ func (a *Authenticator) UpdateLastOperation(r *http.Request) {
 func (a *Authenticator) SessionCheck(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t := a.LastOperationTime(r.Context())
-		if t != 0 && a.BootTime.Unix() >= t {
+		if t != 0 && a.BootTime.Unix() > t {
 			a.logger(r).Info("Signed out after reboot", "user", IdentityOf(r).Account())
 			a.LocalSignOut(w, r)
 			r = WithIdentity(r, nil)

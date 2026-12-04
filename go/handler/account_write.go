@@ -608,7 +608,7 @@ func (h *AccountHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		h.Redirector.Redirect(w, r, paths.DeleteSelectAccount(), http.StatusFound)
 		return
 	case isCurrent(ident, id.ID()):
-		h.errorResponse(w, r, errors.New(h.Store.ConfigTerm(nil, "account", "self_delete")), paths.DeleteSelectAccount())
+		h.errorResponse(w, r, msgError(h.Store.ConfigTerm(nil, "account", "self_delete")), paths.DeleteSelectAccount())
 		return
 	case !id.Manager():
 		h.errorResponse(w, r, h.unauthorized(r, nil), "")
@@ -628,7 +628,7 @@ func (h *AccountHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(users) == 0 && !strings.Contains(auth.PreviousOperationPath(r), "/destroy") {
-		h.errorResponse(w, r, errors.New(h.Store.ConfigTerm(map[string]any{"id": rubyArray(items)}, "account", "no_match")), paths.DeleteSelectAccount())
+		h.errorResponse(w, r, msgError(h.Store.ConfigTerm(map[string]any{"id": rubyArray(items)}, "account", "no_match")), paths.DeleteSelectAccount())
 		return
 	}
 	name := strings.Join(items, ", ")
@@ -680,7 +680,7 @@ func (h *AccountHandler) Destroy(w http.ResponseWriter, r *http.Request) {
 		ident = ids[0]
 	}
 	if isCurrent(ident, id.ID()) {
-		h.postError(w, r, errors.New(h.Store.ConfigTerm(nil, "account", "self_delete")), redir)
+		h.postError(w, r, msgError(h.Store.ConfigTerm(nil, "account", "self_delete")), redir)
 		return
 	}
 	if !id.Manager() {

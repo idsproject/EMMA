@@ -117,9 +117,9 @@ func ParseSort(value string) ([]SortKey, error) {
 		}
 		switch {
 		case dir == "":
-		case strings.HasPrefix("desc", dir) || strings.HasPrefix(dir, "desc"):
+		case prefixEither(dir, "desc"):
 			desc = true
-		case strings.HasPrefix("asc", dir) || strings.HasPrefix(dir, "asc"):
+		case prefixEither(dir, "asc"):
 			desc = false
 		default:
 			return nil, fmt.Errorf("%w: invalid sort direction: %q", ErrInvalidQuery, dir)
@@ -224,4 +224,9 @@ func (m UserModel) List(ctx context.Context, query UserQuery) ([]User, error) {
 		return nil, fmt.Errorf("list users: %w", err)
 	}
 	return list, nil
+}
+
+// prefixEither reports whether a is a prefix of b or b of a.
+func prefixEither(a, b string) bool {
+	return strings.HasPrefix(a, b) || strings.HasPrefix(b, a)
 }

@@ -454,16 +454,6 @@ func OrgMenu(orgs []data.Org) []Option {
 
 func itoa(i int) string { return strconv.Itoa(i) }
 
-func cls(parts ...string) string {
-	var out []string
-	for _, p := range parts {
-		if p != "" {
-			out = append(out, p)
-		}
-	}
-	return strings.Join(out, " ")
-}
-
 func rowCls(n int) string { return fmt.Sprintf("row-%d", n) }
 
 // cellClass returns the classes of a table cell ("email row-2 col-3").

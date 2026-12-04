@@ -65,7 +65,7 @@ func (h *UserOmniauthHandler) Authorize(w http.ResponseWriter, r *http.Request) 
 	h.Auth.Sessions.Put(ctx, keyOIDCState, start.State)
 	h.Auth.Sessions.Put(ctx, keyOIDCNonce, start.Nonce)
 	h.Auth.Sessions.Put(ctx, keyOIDCVerifier, start.Verifier)
-	http.Redirect(w, r, start.URL, http.StatusFound)
+	http.Redirect(w, r, start.URL, http.StatusFound) //nolint:gosec // G710: the configured OIDC issuer's authorization endpoint
 }
 
 // Callback finishes campus sign-in (OmniauthCallbacksController#shibboleth

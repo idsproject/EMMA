@@ -17,6 +17,7 @@ const (
 	formatKey
 	originalMethodKey
 	flashKey
+	csrfFailedKey
 )
 
 // Route names the Rails controller and action that a handler translates.

@@ -18,6 +18,9 @@ import (
 	"github.com/idsproject/emma/internal/web"
 )
 
+// errNoMailer is returned when no mail sender is configured.
+var errNoMailer = errors.New("no mailer configured")
+
 // UserPasswordsHandler translates User::PasswordsController (Devise
 // recoverable).
 type UserPasswordsHandler struct {
@@ -90,7 +93,7 @@ func (h *UserPasswordsHandler) sendResetInstructions(r *http.Request, u *data.Us
 		return err
 	}
 	if h.Mailer == nil {
-		return errors.New("no mailer configured")
+		return errNoMailer
 	}
 	return h.Mailer.Send(r.Context(), msg)
 }
@@ -154,6 +157,11 @@ func (h *UserPasswordsHandler) Update(w http.ResponseWriter, r *http.Request) {
 	prm := params(r, "user")
 	token := prm.Get("reset_password_token")
 	password := prm.Get("password")
+	if web.CSRFFailed(r) {
+		// A reset without a valid authenticity token never signs in.
+		h.renderEdit(w, r, token, []string{h.Store.ConfigTerm(nil, "session", "expired")})
+		return
+	}
 	var errs []string
 	var u *data.User
 	if token != "" {
