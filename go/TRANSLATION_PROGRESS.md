@@ -6,7 +6,7 @@ checks listed for that slice.
 
 | Slice | Name | Status |
 |---|---|---|
-| 1 | Foundation | done |
+| 1 | Foundation | built, validation pending |
 | 1a | EMMA Unified Index | done |
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
@@ -20,7 +20,7 @@ checks listed for that slice.
 
 ## Slice 1: Foundation
 
-- **Status:** done
+- **Status:** built, validation pending
 - **Date:** 2026-12-04
 
 ### Rails files translated
@@ -163,7 +163,7 @@ Status changed to `done` by the maintainer.
 
 ## Slice 1a: EMMA Unified Index
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-04
 
 New code written against the existing contract (section 4d), not a
@@ -318,7 +318,7 @@ not-found identifiers (definition v0.7, section 4d).
 
 ## Slice 2: Auth
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-04
 
 ### Rails files translated
@@ -542,7 +542,7 @@ later slices (rerun after slice 8); real OIDC issuer (Q6); SMTP delivery
 
 ## Slice 3: Orgs and enrollment
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-08
 
 ### Rails files translated
