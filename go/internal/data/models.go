@@ -19,13 +19,19 @@ import (
 // Models aggregates every data-access model, giving handlers a single value
 // through which to reach the database.
 type Models struct {
-	DB *pgxpool.Pool
+	DB    *pgxpool.Pool
+	Users UserModel
+	Orgs  OrgModel
 }
 
 // NewModels returns a [Models] whose every model shares the given connection
 // pool.
 func NewModels(db *pgxpool.Pool) Models {
-	return Models{DB: db}
+	return Models{
+		DB:    db,
+		Users: UserModel{DB: db},
+		Orgs:  OrgModel{DB: db},
+	}
 }
 
 // Ping reports whether a pooled database connection is usable.

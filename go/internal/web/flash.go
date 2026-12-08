@@ -30,8 +30,12 @@ type railsFlash struct {
 // the previous request, messages set now for the next request, and
 // `flash.now` messages for this response only.
 type Flash struct {
-	sm   *scs.SessionManager
-	ctx  context.Context
+	sm  *scs.SessionManager
+	ctx context.Context
+	// raw is the stored flash, decoded (and removed from the session) on
+	// first use, as Rails loads the flash lazily: a request that never
+	// reads it (e.g. a redirect) leaves it for the next one.
+	raw  any
 	prev map[string][]string
 	next map[string][]string
 	now  map[string][]string
@@ -49,10 +53,7 @@ func FlashMiddleware(sm *scs.SessionManager) func(http.Handler) http.Handler {
 				next: map[string][]string{},
 				now:  map[string][]string{},
 			}
-			if raw := sm.Get(r.Context(), session.KeyFlash); raw != nil {
-				f.prev = decodeFlash(raw)
-				sm.Remove(r.Context(), session.KeyFlash)
-			}
+			f.raw = sm.Get(r.Context(), session.KeyFlash)
 			ctx := context.WithValue(r.Context(), flashKey, f)
 			f.ctx = ctx
 			next.ServeHTTP(w, r.WithContext(ctx))
@@ -108,8 +109,22 @@ func FlashOf(r *http.Request) *Flash {
 	return &Flash{prev: map[string][]string{}, next: map[string][]string{}, now: map[string][]string{}}
 }
 
+// load consumes the stored flash.
+func (f *Flash) load() {
+	if f.raw == nil {
+		return
+	}
+	f.prev = decodeFlash(f.raw)
+	f.raw = nil
+	if f.sm != nil {
+		f.sm.Remove(f.ctx, session.KeyFlash)
+	}
+}
+
 // Set stores messages to be shown by the next request (`flash[type] = ...`).
 func (f *Flash) Set(typ string, msgs ...string) {
+	f.load()
+	f.prev = map[string][]string{}
 	f.next[typ] = msgs
 	if f.sm == nil {
 		return
@@ -133,6 +148,7 @@ func (f *Flash) Now(typ string, msgs ...string) {
 // Messages returns the distinct messages of a type to render now
 // (`[flash.now[type], flash[type]].flatten.compact_blank.uniq`).
 func (f *Flash) Messages(typ string) []string {
+	f.load()
 	var out []string
 	seen := map[string]bool{}
 	for _, src := range [][]string{f.now[typ], f.prev[typ], f.next[typ]} {
@@ -149,6 +165,7 @@ func (f *Flash) Messages(typ string) []string {
 // Present reports whether any message is pending (`flash.present?` or
 // `flash.now.present?`).
 func (f *Flash) Present() bool {
+	f.load()
 	for _, t := range []map[string][]string{f.now, f.prev, f.next} {
 		for _, v := range t {
 			if len(v) > 0 {

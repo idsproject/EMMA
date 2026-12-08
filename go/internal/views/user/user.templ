@@ -1,0 +1,257 @@
+// Package user renders the Devise pages (app/views/user/**): the sign-in
+// page with its local sign-in, password-reset and test sign-in parts, the
+// password reset pages, and the registration pages.
+package user
+
+import (
+	"github.com/idsproject/emma/internal/views/account"
+	"github.com/idsproject/emma/internal/views/layout"
+)
+
+// SignInLink is a sign-in option link (`a.sign-in-link`).
+type SignInLink struct {
+	Label   string
+	Account string // "Sign in as <strong>account</strong>" when set
+	Href    string
+	Method  string
+}
+
+// LocalForm is user/sessions/_local (and user/passwords/_reset).
+type LocalForm struct {
+	// Inline forms are collapsed behind a toggle button on the sign-in page.
+	Inline     bool
+	Reset      bool
+	CSRFToken  string
+	FormLabel  string
+	Username   string
+	Password   string
+	Submit     string
+	Cancel     string
+	ResetLabel string
+	ResetTip   string
+	Remember   bool
+	Email      string
+}
+
+// SignInPage is user/sessions/new.html.erb.
+type SignInPage struct {
+	Heading account.Heading
+	Texts   []account.Text
+	OIDC    *SignInLink
+	Local   LocalForm
+	Reset   *LocalForm
+	Test    []SignInLink
+}
+
+// SignInLocalPage is user/sessions/sign_in_local.html.erb.
+type SignInLocalPage struct {
+	Heading account.Heading
+	Texts   []account.Text
+	Local   LocalForm
+}
+
+// PasswordNewPage is user/passwords/new.html.erb.
+type PasswordNewPage struct {
+	Heading account.Heading
+	Texts   []account.Text
+	Errors  *ErrorMessages
+	Reset   LocalForm
+}
+
+// PasswordEditPage is user/passwords/edit.html.erb.
+type PasswordEditPage struct {
+	Heading   account.Heading
+	Texts     []account.Text
+	Errors    *ErrorMessages
+	CSRFToken string
+	Token     string
+	Password  string
+	Confirm   string
+	MinNote   string
+	MinLength int
+	MaxLength int
+	Submit    string
+	Cancel    string
+}
+
+// ErrorMessages is devise/shared/_error_messages.
+type ErrorMessages struct {
+	Title    string
+	Messages []string
+}
+
+// RegistrationPage is user/registrations/{new,edit}.html.erb.
+type RegistrationPage struct {
+	Heading account.Heading
+	Texts   []account.Text
+	Errors  *ErrorMessages
+	Form    account.Form
+	Actions []layout.Link
+}
+
+// FallbackPage is user/_fallback.html.erb.
+type FallbackPage struct {
+	Title string
+	Error string
+}
+
+templ signInLink(l SignInLink) {
+	<a class="sign-in-link" role="button" data-turbolinks="false" if l.Method != "" { data-method={ l.Method } rel="nofollow" } href={ templ.SafeURL(l.Href) }>
+		if l.Account != "" {
+			{ l.Label }<strong>{ l.Account }</strong>
+		} else {
+			{ l.Label }
+		}
+	</a>
+}
+
+// SignIn is user/sessions/new.html.erb.
+templ SignIn(p *SignInPage) {
+	@account.HeadingView(p.Heading)
+	@account.TextsView(p.Texts)
+	<div class="sign-in-links">
+		if p.OIDC != nil {
+			@signInLink(*p.OIDC)
+		}
+		@LocalFormView(p.Local)
+		if p.Reset != nil {
+			@ResetFormView(*p.Reset)
+		}
+		for _, l := range p.Test {
+			@signInLink(l)
+		}
+	</div>
+}
+
+// SignInLocal is user/sessions/sign_in_local.html.erb.
+templ SignInLocal(p *SignInLocalPage) {
+	@account.HeadingView(p.Heading)
+	@account.TextsView(p.Texts)
+	@LocalFormView(p.Local)
+}
+
+func suffix(inline bool) string {
+	if inline {
+		return ":"
+	}
+	return ""
+}
+
+// LocalFormView is user/sessions/_local: local EMMA sign-in. Password
+// managers and paste are allowed (WCAG 2.2 3.3.8 Accessible Authentication).
+templ LocalFormView(f LocalForm) {
+	<form class={ "sign-in-form", templ.KV("inline obscured", f.Inline) } id="local_new_user" if f.Inline { aria-labelledby="local-form-label" } action="/users/sign_in" accept-charset="UTF-8" method="post">
+		<input type="hidden" name="authenticity_token" value={ f.CSRFToken } autocomplete="off"/>
+		if f.Inline {
+			<button type="button" class="form-label" id="local-form-label" data-next="local_user_email" aria-controls="local_new_user">{ f.FormLabel }</button>
+		}
+		<div class="field">
+			<label class="label" for="local_user_email">{ f.Username + suffix(f.Inline) }</label>
+			<input class="value" autocomplete="username" type="email" value={ f.Email } name="user[email]" id="local_user_email" required/>
+		</div>
+		<div class="field">
+			<label class="label" for="local_user_password">{ f.Password + suffix(f.Inline) }</label>
+			<input class="value" autocomplete="current-password" type="password" name="user[password]" id="local_user_password" required/>
+		</div>
+		<div class="actions">
+			<input type="submit" name="commit" value={ f.Submit } class={ "submit-button", templ.KV("best-choice", !f.Inline) } data-disable-with={ f.Submit }/>
+			if !f.Inline {
+				<a class="cancel-button" href="javascript:history.back()">{ f.Cancel }</a>
+			}
+		</div>
+		if !f.Inline && f.ResetLabel != "" {
+			<div class="links"><a title={ f.ResetTip } href="/users/password/new">{ f.ResetLabel }</a></div>
+		}
+		if f.Remember {
+			<div class="options">
+				<input name="user[remember_me]" type="hidden" value="0" autocomplete="off"/><input type="checkbox" value="1" name="user[remember_me]" id="local_user_remember_me"/>
+				<label for="local_user_remember_me">Remember me</label>
+			</div>
+		}
+	</form>
+}
+
+// ResetFormView is user/passwords/_reset.
+templ ResetFormView(f LocalForm) {
+	<form class={ "sign-in-form", "reset", templ.KV("inline obscured", f.Inline) } id="reset_new_user" if f.Inline { aria-labelledby="reset-form-label" } action="/users/password" accept-charset="UTF-8" method="post">
+		<input type="hidden" name="authenticity_token" value={ f.CSRFToken } autocomplete="off"/>
+		if f.Inline {
+			<button type="button" class="form-label" id="reset-form-label" data-next="reset_user_email" aria-controls="reset_new_user">{ f.FormLabel }</button>
+		}
+		<div class="field">
+			<label class="label" for="reset_user_email">{ f.Username + suffix(f.Inline) }</label>
+			<input class="value" autocomplete="email" type="email" value={ f.Email } name="user[email]" id="reset_user_email" required/>
+		</div>
+		<div class="actions">
+			<input type="submit" name="commit" value={ f.Submit } class={ "submit-button", templ.KV("best-choice", !f.Inline) } data-disable-with={ f.Submit }/>
+			if !f.Inline {
+				<a class="cancel-button" href="javascript:history.back()">{ f.Cancel }</a>
+			}
+		</div>
+	</form>
+}
+
+// ErrorMessagesView is devise/shared/_error_messages; the messages are
+// announced (role="alert").
+templ ErrorMessagesView(e *ErrorMessages) {
+	if e != nil && len(e.Messages) > 0 {
+		<div id="error_explanation" role="alert">
+			<h2>{ e.Title }</h2>
+			<ul>
+				for _, m := range e.Messages {
+					<li>{ m }</li>
+				}
+			</ul>
+		</div>
+	}
+}
+
+// PasswordNew is user/passwords/new.html.erb.
+templ PasswordNew(p *PasswordNewPage) {
+	@account.HeadingView(p.Heading)
+	@account.TextsView(p.Texts)
+	@ErrorMessagesView(p.Errors)
+	@ResetFormView(p.Reset)
+}
+
+// PasswordEdit is user/passwords/edit.html.erb.
+templ PasswordEdit(p *PasswordEditPage) {
+	@account.HeadingView(p.Heading)
+	@account.TextsView(p.Texts)
+	@ErrorMessagesView(p.Errors)
+	<form class="sign-in-form" id="edit_user" action="/users/password" accept-charset="UTF-8" method="post">
+		<input type="hidden" name="_method" value="put" autocomplete="off"/>
+		<input type="hidden" name="authenticity_token" value={ p.CSRFToken } autocomplete="off"/>
+		<input type="hidden" name="user[reset_password_token]" id="user_reset_password_token" value={ p.Token } autocomplete="off"/>
+		<div class="field">
+			<label class="label" for="user_password">{ p.Password }</label>
+			<input class="value" autocomplete="new-password" type="password" name="user[password]" id="user_password" if p.MinLength > 0 { minlength={ itoa(p.MinLength) } } if p.MaxLength > 0 { maxlength={ itoa(p.MaxLength) } } if p.MinNote != "" { aria-describedby="user_password_note" } if p.Errors != nil { aria-invalid="true" } required/>
+			if p.MinNote != "" {
+				<br/><i id="user_password_note">{ p.MinNote }</i>
+			}
+		</div>
+		<div class="field">
+			<label class="label" for="user_password_confirmation">{ p.Confirm }</label>
+			<input class="value" autocomplete="new-password" type="password" name="user[password_confirmation]" id="user_password_confirmation" required/>
+		</div>
+		<div class="actions">
+			<input type="submit" name="commit" value={ p.Submit } class="submit-button best-choice" data-disable-with={ p.Submit }/>
+			<a class="cancel-button" href="/users/sign_in">{ p.Cancel }</a>
+		</div>
+	</form>
+}
+
+// Registration is user/registrations/{new,edit}.html.erb.
+templ Registration(p *RegistrationPage) {
+	@account.HeadingView(p.Heading)
+	@account.TextsView(p.Texts)
+	@ErrorMessagesView(p.Errors)
+	@account.ModelForm(p.Form)
+	@account.ActionsView(p.Actions)
+}
+
+// Fallback is user/_fallback.html.erb.
+templ Fallback(p *FallbackPage) {
+	<h1 class="heading plain">{ p.Title }</h1>
+	<p>{ p.Error }</p>
+}

@@ -1,0 +1,193 @@
+// Package testdb provides PostgreSQL scratch schemas loaded with the Rails
+// test fixtures (test/fixtures/users.yml and orgs.yml) for Go tests.
+//
+// Tests that use it are skipped when DB_URL is not set.
+package testdb
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"hash/crc32"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"gopkg.in/yaml.v3"
+
+	"github.com/idsproject/emma/internal/data"
+)
+
+// Identify is ActiveRecord::FixtureSet.identify: the record id Rails gives
+// a fixture label.
+func Identify(label string) int64 {
+	return int64(crc32.ChecksumIEEE([]byte(label)) % (1<<30 - 1))
+}
+
+// root returns the go/ module directory.
+func root(t *testing.T) string {
+	t.Helper()
+	dir, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return dir
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			t.Fatal("go.mod not found")
+		}
+		dir = parent
+	}
+}
+
+// Open creates a scratch schema with the EMMA migrations applied and the
+// user/org fixtures loaded; it returns a pool whose connections use it.
+func Open(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+	dbURL := os.Getenv("DB_URL")
+	if dbURL == "" {
+		t.Skip("DB_URL not set")
+	}
+	var b [4]byte
+	_, _ = rand.Read(b[:])
+	schema := "go_s2test_" + hex.EncodeToString(b[:])
+	ctx := context.Background()
+	admin, err := pgxpool.New(ctx, dbURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(admin.Close)
+	if _, err := admin.Exec(ctx, "CREATE SCHEMA "+schema); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = admin.Exec(context.Background(), "DROP SCHEMA "+schema+" CASCADE") })
+	u, err := url.Parse(dbURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := u.Query()
+	q.Set("search_path", schema)
+	u.RawQuery = q.Encode()
+	if _, _, _, err := data.RunMigrations(filepath.Join(root(t), "migrations"), u.String()); err != nil {
+		t.Fatalf("migrations: %v", err)
+	}
+	pool, err := pgxpool.New(ctx, u.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	LoadFixtures(t, pool)
+	return pool
+}
+
+func readFixtures(t *testing.T, name string) map[string]map[string]any {
+	t.Helper()
+	path := filepath.Join(root(t), "..", "test", "fixtures", name)
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]map[string]any{}
+	if err := yaml.Unmarshal(src, &out); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	return out
+}
+
+func str(v any) any {
+	if v == nil {
+		return nil
+	}
+	return fmt.Sprint(v)
+}
+
+func ts(v any) any {
+	switch x := v.(type) {
+	case nil:
+		return nil
+	case time.Time:
+		return x.UTC()
+	case string:
+		if t, err := time.Parse("2006-01-02 15:04:05", x); err == nil {
+			return t
+		}
+	}
+	return nil
+}
+
+func labels(m map[string]map[string]any) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// LoadFixtures inserts the orgs and users fixtures the way the Rails test
+// runner does (label-derived ids; association labels resolved; array
+// elements that are labels become NULL).
+func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	ctx := context.Background()
+	now := time.Now().UTC()
+	orgs := readFixtures(t, "orgs.yml")
+	for _, label := range labels(orgs) {
+		o := orgs[label]
+		var domains []*string
+		if list, ok := o["ip_domain"].([]any); ok {
+			for _, d := range list {
+				s := fmt.Sprint(d)
+				domains = append(domains, &s)
+			}
+		}
+		contact := []*int64{}
+		if list, ok := o["contact"].([]any); ok {
+			for range list {
+				contact = append(contact, nil)
+			}
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO orgs (id, short_name, long_name, ip_domain, provider, contact,
+			start_date, status, status_date, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10)`,
+			Identify(label), str(o["short_name"]), str(o["long_name"]), domains, str(o["provider"]), contact,
+			ts(o["start_date"]), str(o["status"]), ts(o["status_date"]), now); err != nil {
+			t.Fatalf("org %s: %v", label, err)
+		}
+	}
+	users := readFixtures(t, "users.yml")
+	for _, label := range labels(users) {
+		u := users[label]
+		var orgID any
+		if v, ok := u["org"].(string); ok {
+			orgID = Identify(v)
+		}
+		if v, ok := u["org_id"]; ok {
+			orgID = v
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO users (id, email, first_name, last_name, phone, address,
+			org_id, role, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$9)`,
+			Identify(label), str(u["email"]), str(u["first_name"]), str(u["last_name"]), str(u["phone"]),
+			str(u["address"]), orgID, str(u["role"]), now); err != nil {
+			t.Fatalf("user %s: %v", label, err)
+		}
+	}
+	if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('users','id'), 2000000000)"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// SetPassword gives a fixture user a bcrypt password (cost 4 for speed).
+func SetPassword(t *testing.T, pool *pgxpool.Pool, email, hash string) {
+	t.Helper()
+	if _, err := pool.Exec(context.Background(), "UPDATE users SET encrypted_password = $2 WHERE email = $1", email, hash); err != nil {
+		t.Fatal(err)
+	}
+}

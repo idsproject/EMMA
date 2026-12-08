@@ -1,6 +1,7 @@
 // Command emma is the entry point for the EMMA HTTP service. With the
 // "migrate" argument it applies the database migrations (the gateway compose
 // stack runs it as a one-shot service before the main container starts);
+// "create-admin" creates the first administrator account;
 // otherwise it delegates to [app.Run], exiting non-zero if the server fails
 // to start or shut down cleanly.
 package main
@@ -33,6 +34,9 @@ func mainErr() int {
 func run(ctx context.Context, args []string) error {
 	if len(args) > 0 && args[0] == "migrate" {
 		return app.RunMigrations()
+	}
+	if len(args) > 0 && args[0] == "create-admin" {
+		return app.CreateAdmin(ctx, args[1:], os.Stdin)
 	}
 	return app.Run(ctx)
 }

@@ -4,7 +4,7 @@ TEMPL ?= templ
 SERVICE ?= emma
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 
-.PHONY: all format build build-index test lint lint-fix templ assets locales migrate run migrate-index run-index
+.PHONY: all format build build-index test lint lint-fix templ sqlc assets locales migrate run migrate-index run-index create-admin
 
 all: build test format lint
 
@@ -29,6 +29,17 @@ lint-fix:
 # Regenerate the committed *_templ.go files.
 templ:
 	$(TEMPL) generate
+
+SQLC ?= sqlc
+
+# Regenerate the committed sqlc query code (internal/data/dbgen).
+sqlc:
+	$(SQLC) generate
+
+# Create the first administrator: make create-admin EMAIL=you@example.org
+# (password from EMMA_ADMIN_PASSWORD or typed on stdin).
+create-admin:
+	$(GO) run ./cmd/emma create-admin --email "$(EMAIL)"
 
 # Refresh the static copies of the Rails compiled assets and public/ files.
 assets:

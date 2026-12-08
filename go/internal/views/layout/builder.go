@@ -49,6 +49,9 @@ type Options struct {
 	Description string
 	// Modal selects the modal (<iframe>) layout.
 	Modal bool
+	// PageControls are the controller/action page controls
+	// (layouts/_page_controls), if any.
+	PageControls *PageControls
 }
 
 // Build returns the page model for content rendered within the layout.
@@ -82,6 +85,13 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 		page.DevControls = b.devControls(r, rt, debug)
 	}
 	page.Footer = b.footer()
+	if opt.PageControls != nil && len(opt.PageControls.Links) > 0 {
+		pc := *opt.PageControls
+		if pc.LabelID == "" {
+			pc.LabelID = randomID("page-controls")
+		}
+		page.PageControls = &pc
+	}
 	if debug {
 		page.Debug = b.debugSection(r)
 	}
@@ -89,7 +99,13 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 	page.ScrollSymbol = "▲"
 	page.SkipNav = SkipNav{
 		Label: strings.TrimSuffix(t("layout", "skip_nav", "label"), ":") + ":",
-		Links: []Link{{Label: t("layout", "skip_nav", "main"), Href: "#main", Classes: "skip-nav-link"}},
+	}
+	page.SkipNav.Links = append(page.SkipNav.Links, Link{Label: t("layout", "skip_nav", "main"), Href: "#main", Classes: "skip-nav-link"})
+	if page.PageControls != nil {
+		// LayoutHelper::PageControls#render_page_controls (skip_nav_prepend).
+		page.SkipNav.Links = append(page.SkipNav.Links, Link{
+			Label: page.PageControls.Label, Href: "#" + page.PageControls.Anchor, Classes: "skip-nav-link",
+		})
 	}
 	page.Analytics = b.analytics()
 	return page
@@ -224,6 +240,17 @@ func (b *Builder) notice() *Notice {
 		LinkHref: b.Config.ProductionURL,
 		After:    ".",
 	}
+}
+
+// HelpPopup is HelpHelper#help_popup for a page heading: the help topic of
+// the page (e.g. "account") and the sub-topic (the action), which selects
+// the help section (data-topic "<topic>_<sub>_help").
+func (b *Builder) HelpPopup(topic, sub string) *HelpPopup {
+	h := b.helpPopup(topic, false)
+	if sub != "" {
+		h.Topic = topic + "_" + sub + "_help"
+	}
+	return h
 }
 
 // helpPopup is HelpHelper#help_popup for a topic.

@@ -8,6 +8,7 @@ package paths
 
 import (
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -59,15 +60,14 @@ func MetricsTest() string { return "/metrics/test" }
 // Link targets used by the layout (routes translated in later slices)
 // ---------------------------------------------------------------------------
 
-// NewUserSession is new_user_session_path (GET /users/sign_in; slice 2).
-func NewUserSession() string { return "/users/sign_in" }
-
-// DestroyUserSession is destroy_user_session_path (DELETE /users/sign_out;
-// slice 2).
-func DestroyUserSession() string { return "/users/sign_out" }
-
 // Dashboard is dashboard_path (GET /home/dashboard; slice 8).
 func Dashboard() string { return "/home/dashboard" }
+
+// Welcome is welcome_path (GET /home/welcome; slice 8).
+func Welcome() string { return "/home/welcome" }
+
+// Org is org_index_path (GET /org; slice 3).
+func Org() string { return "/org" }
 
 // Help is help_path (GET /help/:id; slice 8).
 func Help(topic string) string { return "/help/" + url.PathEscape(topic) }
@@ -75,3 +75,131 @@ func Help(topic string) string { return "/help/" + url.PathEscape(topic) }
 // ControllerIndex is the index path of a controller (RouteHelper
 // #get_path_for), e.g. "/search", "/upload", "/manifest".
 func ControllerIndex(controller string) string { return "/" + controller }
+
+// ---------------------------------------------------------------------------
+// Authentication (devise_for :users and the devise_scope routes)
+// ---------------------------------------------------------------------------
+
+// Users is users_path (GET /users, AccountController#index).
+func Users() string { return "/users" }
+
+// NewUserSession is new_user_session_path (GET /users/sign_in).
+func NewUserSession() string { return "/users/sign_in" }
+
+// UserSession is user_session_path (POST /users/sign_in).
+func UserSession() string { return "/users/sign_in" }
+
+// DestroyUserSession is destroy_user_session_path (DELETE /users/sign_out).
+func DestroyUserSession() string { return "/users/sign_out" }
+
+// SignInLocal is sign_in_local_path (GET /users/sign_in_local).
+func SignInLocal() string { return "/users/sign_in_local" }
+
+// SignInAs is sign_in_as_path (GET /users/sign_in_as?id=); only routed
+// with EMMA_TEST_SIGN_IN=true.
+func SignInAs(id string) string { return "/users/sign_in_as?" + url.Values{"id": {id}}.Encode() }
+
+// UserOIDCAuthorize is the OpenID Connect sign-in start (GET
+// /users/auth/oidc), replacing user_shibboleth_omniauth_authorize_path.
+func UserOIDCAuthorize() string { return "/users/auth/oidc" }
+
+// UserOIDCCallback is the OpenID Connect redirect URI (GET
+// /users/auth/oidc/callback), replacing user_shibboleth_omniauth_callback_path.
+func UserOIDCCallback() string { return "/users/auth/oidc/callback" }
+
+// NewUserPassword is new_user_password_path (GET /users/password/new).
+func NewUserPassword() string { return "/users/password/new" }
+
+// EditUserPassword is edit_user_password_path (GET /users/password/edit).
+func EditUserPassword(token string) string {
+	if token == "" {
+		return "/users/password/edit"
+	}
+	return "/users/password/edit?" + url.Values{"reset_password_token": {token}}.Encode()
+}
+
+// UserPassword is user_password_path (POST/PUT/PATCH /users/password).
+func UserPassword() string { return "/users/password" }
+
+// CancelUserRegistration is cancel_user_registration_path (GET /users/cancel).
+func CancelUserRegistration() string { return "/users/cancel" }
+
+// NewUserRegistration is new_user_registration_path (GET /users/sign_up).
+func NewUserRegistration() string { return "/users/sign_up" }
+
+// EditUserRegistration is edit_user_registration_path (GET /users/edit).
+func EditUserRegistration() string { return "/users/edit" }
+
+// UserRegistration is user_registration_path (POST/PUT/PATCH/DELETE /users).
+func UserRegistration() string { return "/users" }
+
+// NewUser is new_user_path (GET /users/new).
+func NewUser() string { return "/users/new" }
+
+// CreateUser is create_user_path (PUT/PATCH/POST /users/create).
+func CreateUser() string { return "/users/create" }
+
+// EditSelectUser is edit_select_user_path (GET /users/edit_select).
+func EditSelectUser() string { return "/users/edit_select" }
+
+// EditUser is edit_user_path (GET /users/edit/:id).
+func EditUser(id int64) string { return "/users/edit/" + strconv.FormatInt(id, 10) }
+
+// UpdateUser is update_user_path (PUT/PATCH/POST /users/update/:id).
+func UpdateUser(id int64) string { return "/users/update/" + strconv.FormatInt(id, 10) }
+
+// ---------------------------------------------------------------------------
+// AccountController
+// ---------------------------------------------------------------------------
+
+// AccountIndex is account_index_path (GET /account).
+func AccountIndex() string { return "/account" }
+
+// ListAllAccount is list_all_account_path (GET /account/list_all).
+func ListAllAccount() string { return "/account/list_all" }
+
+// ListOrgAccount is list_org_account_path (GET /account/list_org).
+func ListOrgAccount() string { return "/account/list_org" }
+
+// ShowCurrentAccount is show_current_account_path (GET /account/show_current).
+func ShowCurrentAccount() string { return "/account/show_current" }
+
+// ShowSelectAccount is show_select_account_path (GET /account/show_select).
+func ShowSelectAccount() string { return "/account/show_select" }
+
+// ShowAccount is show_account_path (GET /account/show/(:id)).
+func ShowAccount(id string) string { return withID("/account/show", id) }
+
+// NewAccount is new_account_path (GET /account/new).
+func NewAccount() string { return "/account/new" }
+
+// CreateAccount is create_account_path (PUT/PATCH/POST /account/create).
+func CreateAccount() string { return "/account/create" }
+
+// EditCurrentAccount is edit_current_account_path (GET /account/edit_current).
+func EditCurrentAccount() string { return "/account/edit_current" }
+
+// EditSelectAccount is edit_select_account_path (GET /account/edit_select).
+func EditSelectAccount() string { return "/account/edit_select" }
+
+// EditAccount is edit_account_path (GET /account/edit/(:id)).
+func EditAccount(id string) string { return withID("/account/edit", id) }
+
+// UpdateAccount is update_account_path (PUT/PATCH /account/update/:id).
+func UpdateAccount(id string) string { return withID("/account/update", id) }
+
+// DeleteSelectAccount is delete_select_account_path (GET /account/delete_select).
+func DeleteSelectAccount() string { return "/account/delete_select" }
+
+// DeleteAccount is delete_account_path (GET /account/delete/(:id)).
+func DeleteAccount(id string) string { return withID("/account/delete", id) }
+
+// DestroyAccount is destroy_account_path (DELETE /account/destroy/:id).
+func DestroyAccount(id string) string { return withID("/account/destroy", id) }
+
+func withID(base, id string) string {
+	if id == "" {
+		return base
+	}
+	return base + "/" + url.PathEscape(id)
+}

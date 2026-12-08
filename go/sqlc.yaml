@@ -1,0 +1,39 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    # The EMMA tables (db/schema.rb); River and scs tables are not queried.
+    schema: "migrations/000001_create_emma_tables.up.sql"
+    queries: "internal/data/queries"
+    gen:
+      go:
+        package: "dbgen"
+        out: "internal/data/dbgen"
+        sql_package: "pgx/v5"
+        emit_pointers_for_null_types: true
+        emit_json_tags: false
+        overrides:
+          - db_type: "pg_catalog.timestamp"
+            go_type: "time.Time"
+          - db_type: "pg_catalog.timestamp"
+            nullable: true
+            go_type:
+              type: "time.Time"
+              pointer: true
+          - db_type: "json"
+            go_type:
+              type: "[]byte"
+          - db_type: "json"
+            nullable: true
+            go_type:
+              type: "[]byte"
+          # Array elements may be NULL (e.g. fixture labels in orgs.contact).
+          - column: "orgs.contact"
+            go_type:
+              type: "int64"
+              pointer: true
+              slice: true
+          - column: "orgs.ip_domain"
+            go_type:
+              type: "string"
+              pointer: true
+              slice: true

@@ -174,6 +174,16 @@ func (b *XMLBuilder) Tag(name string, value any) {
 	b.buf.WriteString("<" + name + ">" + xmlTextEscaper.Replace(fmt.Sprint(value)) + "</" + name + ">\n")
 }
 
+// Raw appends unindented markup (Builder's `xml << string`).
+func (b *XMLBuilder) Raw(s string) {
+	b.buf.WriteString(s)
+}
+
+// XMLText escapes text content as Builder does.
+func XMLText(s string) string {
+	return xmlTextEscaper.Replace(s)
+}
+
 // xmlTextEscaper escapes text content as Builder does (&, <, >).
 var xmlTextEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 

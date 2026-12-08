@@ -8,7 +8,7 @@ checks listed for that slice.
 |---|---|---|
 | 1 | Foundation | done |
 | 1a | EMMA Unified Index | done |
-| 2 | Auth | not started |
+| 2 | Auth | built, validation pending |
 | 3 | Orgs and enrollment | not started |
 | 4 | Search | not started |
 | 5 | Uploads | not started |
@@ -313,3 +313,220 @@ locale enumerations, ingestion validation, record/title ids),
 Maintainer validation, slice 1a (2026-12-04): build, vet and tests pass
 (-count=1); Rails contract script 21/21; recordDeletes answers 202 for
 not-found identifiers (definition v0.7, section 4d).
+
+---
+
+## Slice 2: Auth
+
+- **Status:** built, validation pending
+- **Date:** 2026-12-04
+
+### Rails files translated
+
+- Routes: `config/routes.rb` authentication section (`GET /users`,
+  `devise_for :users` sessions/passwords/registrations, the devise_scope
+  `sign_in_local`, `sign_in_as` and `/users/{new,create,edit_select,edit/:id,update/:id}`
+  routes) and every `/account/*` route.
+- Controllers: `account_controller.rb`, `user/sessions_controller.rb`,
+  `user/passwords_controller.rb`, `user/registrations_controller.rb`,
+  `user/omniauth_callbacks_controller.rb` (as OpenID Connect); concerns
+  `auth_concern.rb`, `session_concern.rb` (session_check, session_update,
+  status messages, auth success/failure redirects, access-denied/fallback
+  handlers), `user_concern.rb` (authenticate_user!, check_inactive,
+  authentication_failure), `account_concern.rb`, the `model_concern.rb` /
+  `response_concern.rb` parts AccountController uses (identifier lists,
+  find/new/create/edit/update/delete/destroy records, authorized_* checks,
+  invalid_attr, post_response, error_response, failure_status,
+  post_redirect), `mail_concern.rb` flags, `params_concern.rb`
+  `set_current_path` / `cleanup_parameters`.
+- Devise behavior from `config/initializers/devise.rb` (stretches 11,
+  case-insensitive stripped email, paranoid, reset within 6 hours,
+  remember 2 weeks with expire-on-sign-out, sign-out via DELETE,
+  FailureApp redirect/401 bodies, recall on invalid sign-in) and the
+  trackable/rememberable/recoverable/database_authenticatable modules.
+- Models: `user.rb`, `user/assignable.rb` (status_date), `ability.rb`,
+  `ability/role.rb`, `concerns/id_methods.rb#normalize_id_keys`; the Org
+  reads they need (`Org#managers`, `Org.instance_for`, `Org.none`).
+- Views/decorators: `account/{index,show,new,edit,delete,*_select}`,
+  `_details`, `_selected`, `_menu`, `layouts/_menu_page`,
+  `account/{index,show,_details}.{json.jbuilder,xml.builder}`,
+  `user/sessions/{new,sign_in_local,_local,_synthetic,_omniauth}`,
+  `user/passwords/{new,edit,_reset}`, `user/registrations/{new,edit}`,
+  `user/_fallback`, `devise/shared/_error_messages`,
+  `devise/mailer/reset_password_instructions`, `layouts/mailer`,
+  `layouts/_page_controls` (`layout_helper/page_controls.rb`), and the
+  AccountDecorator / AccountsDecorator / UserDecorator / BaseDecorator
+  parts these render (model_form, details, model table, control icons,
+  action_list, select menus, delete form).
+- Locales: `cancan.en.yml` (unauthorized messages), `devise.en.yml`,
+  `type/ability.en.yml`, `type/account.en.yml`, `record/account.en.yml`,
+  page/term sections for account, user, user_sessions, user_passwords,
+  user_registrations, user_omniauth_callbacks.
+- Tests: `test/controllers/account_controller_test.rb`,
+  `test/controllers/user_sessions_controller_test.rb`,
+  `test/models/user_test.rb` (assertions in `app/auth_test.go`,
+  `internal/data/users_test.go`); fixtures `users.yml`, `orgs.yml`
+  (loaded by `internal/testdb`).
+
+### Go packages added
+
+`internal/authz` (roles, ability rules, unauthorized messages),
+`internal/auth` (passwords, reset tokens, remember-me cookie, Warden
+session user, identity middleware, session_check/session_update, Devise
+failure app and guards), `internal/auth/oidc` (OpenID Connect relying
+party), `internal/auth/ratelimit`, `internal/mail`,
+`internal/data/{users,users_list,orgs}.go` with sqlc queries
+(`sqlc.yaml`, `internal/data/queries/*.sql`, generated
+`internal/data/dbgen`), `internal/views/account`, `internal/views/user`,
+`handler/{account,account_write,auth_support,user_sessions,user_passwords,user_registrations,user_omniauth}.go`,
+`app/admin.go` (`emma create-admin`), `internal/testdb` (test-only fixture
+loader), `docs/selectors/2.md`, `testdata/golden/2/`,
+`testdata/contract/{ability_matrix.rb,axe_slice2.js}`.
+
+### Edits to earlier slices
+
+- `internal/i18n`: `Store.Keys` (locale key order, for role/status menus
+  and page lists).
+- `internal/web`: lazy flash loading (a request that does not read the
+  flash, e.g. a redirect, leaves it for the next request, as Rails does;
+  found by the accounts system tests); `CSRFFailed`; `FlashLines`;
+  `CurrentPath` / `CleanupParameters` middleware; `XMLBuilder.Raw`,
+  `XMLText`.
+- `internal/views/layout`: page controls (`layouts/_page_controls`) with
+  the skip-nav entry, `Builder.HelpPopup`, `HelpPopupView`, `LinkView`.
+- `internal/data/models.go`: `Users`, `Orgs` models.
+- `internal/paths`: authentication and account helpers; `Welcome`, `Org`.
+- `handler/handler.go`: `Deps` embeds `*AuthDeps`.
+- `app/app.go`, `app/routes.go`: auth wiring, identity middleware,
+  `layout.Builder.CurrentUser`, account and Devise route groups;
+  HealthController pages now also record `app.current_path`.
+- `cmd/emma/main.go`: `create-admin` subcommand. `Makefile`: `sqlc`,
+  `create-admin`. `README.md`: accounts section.
+- `app/selectors_test.go`: quoted attribute values in selectors.
+- `internal/config/config_test.go`: production refusal of EMMA_TEST_SIGN_IN.
+- `go.mod`: golang.org/x/crypto v0.59.0, github.com/coreos/go-oidc/v3
+  v3.22.0, golang.org/x/oauth2 v0.38.0 (go-jose v4.1.8 indirect); CVE scan:
+  no known vulnerabilities.
+
+### Decisions and deliberate differences
+
+- Sessions keep the Rails keys (`warden.user.user.key` = `[[id], salt]`,
+  `omniauth.auth`, `app.devise.redirect`, `app.devise.failure.message`,
+  `app.last_op`, `app.current_path`, `user_return_to`); the session token
+  is renewed at sign-in and the session reset at sign-out.
+- Passwords: bcrypt cost 11; reset tokens are random, stored as an
+  HMAC-SHA256 digest keyed from `SECRET_KEY_BASE`, valid 6 hours; the
+  remember-me cookie `remember_user_token` is HMAC-signed, 2 weeks,
+  HttpOnly/SameSite=Lax (Secure outside local), and forgotten at sign-out.
+  As in Rails (no Devise validatable), password length and confirmation are
+  checked in the browser, not on the server; bcrypt's 72-byte limit is
+  reported as an error.
+- Security hardening beyond Rails: mass assignment is limited to the
+  user-editable account fields (Rails allowed every column, including
+  `encrypted_password`); the registration update cannot change role or
+  organization; `/users/edit/:id` shows another account only when the
+  user may edit it; account XML never exposes `encrypted_password` or
+  `reset_password_token` (always empty/nil); redirects only go to this
+  site; sort parameters never become raw SQL; search terms use bind
+  parameters; a sign-in or password reset whose authenticity token fails
+  never signs in (login CSRF; Rails reset the session and still signed
+  in).
+- Additions beyond Rails (requested): failed sign-in / reset attempts are
+  rate limited per client IP and per account (10 per 5 minutes; 429 with
+  Retry-After; accounts are never locked).
+- OIDC (`OIDC_ENABLED=false` by default): routes `GET /users/auth/oidc`
+  and `/users/auth/oidc/callback` exist only when enabled; code flow with
+  PKCE S256, state and nonce in the session; account = lowercased `eppn`
+  matched to `users.email` (never created), blank names filled, provider
+  `oidc`; affiliations from the `affiliation` claim or `member@<scope>`;
+  missing eppn shows a reworded `shibboleth_failure_html` text kept in
+  `handler/user_omniauth.go` (locale files are verbatim). No Shibboleth
+  route exists.
+- Test sign-in: `/users/sign_in_as` and the "Sign in as" links only with
+  `EMMA_TEST_SIGN_IN=true` (refused unless `DEPLOYMENT=local`).
+- Email: the password reset email is sent by SMTP (`SMTP_DOMAIN`,
+  `SMTP_PORT`, `MAILER_SENDER`) and only logged with `DEPLOYMENT=local`.
+  The AccountMailer welcome emails (`welcome=` flags) are computed and
+  logged; sending them belongs to slice 3 (mailers).
+- Account show: the uploads and manifests sections (`upload/table`,
+  `manifest/table`) belong to slices 5/6 and are not rendered yet. The
+  dashboard (sign-in landing) and welcome (sign-out landing) pages are
+  slice 8 and answer 404 until then.
+- The organization cell shows the short name like Rails, but
+  `data-raw-value` is the org id (Rails printed a Ruby object inspect).
+  The account JSON's nested `org` leaves out `ids_school_id` /
+  `ids_library_id`.
+- `session_check` signs out only when the server started after the last
+  operation (strictly later second); Rails also signed out within the same
+  second.
+- `app.current_path` is stored uncompressed.
+- For JSON/XML, a Record::SubmitError escaping update answers 504 with no
+  body and other errors 404 `{"ERROR": ...}` (Rails rescue_from handlers);
+  HTML create failures without a `redirect` parameter go back to the
+  referrer with the alert.
+
+### Checks passed (run during the transformation)
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with `DB_URL`
+  (scratch schemas in emma_go_test, fixtures loaded) and without it.
+- Authorization: `Ability#can?` recorded from Rails for every fixture user,
+  44 actions and every user/org record (13,468 checks,
+  `testdata/golden/2/ability_matrix.json`) equals `authz.Can`.
+- Golden JSON/XML recorded from the Rails app (test env, :3999):
+  `/account/list_all.{json,xml}` signed out (401) and as test_adm,
+  `/account/show_current.{json,xml}`, `/account/list_org.json` as
+  test_man_1 — byte-equal after normalizing timestamps, sign-in tracking
+  values and host (`TestGoldenAccount`).
+- Status codes and redirects of 38 account/session/password requests for
+  anonymous, test_adm, test_man_1 and test_dso_1 match the Rails server.
+- Controller/model test translations: `TestAccountController`,
+  `TestAccountWrites`, `TestUserSessions`, `TestUserValidation`; plus
+  local sign-in/trackable/remember-me/rate limit, CSRF reset sign-out,
+  password reset, create-admin, OIDC flow against a fake issuer, test
+  sign-in and OIDC route gating, no Shibboleth routes.
+- Selectors: every selector block of `docs/selectors/2.md` matches the Go
+  pages (`TestSelectors2`).
+- axe-core 4.x (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa): 0 violations
+  on 18 pages: sign-in, sign_in_local, password new/edit, registration
+  new/edit, account list_all/list_org/show/show_current/new/edit/
+  edit_current/show_select/edit_select/delete_select/delete, signed in as
+  administrator, manager and standard user (this also covers the
+  signed-in layout carried over from slice 1):
+  `NODE_PATH=<npx cache>/node_modules CHROMEDRIVER=<chromedriver> node testdata/contract/axe_slice2.js http://localhost:8098 336732200 220024780`.
+- Rails system tests against Go (`APP_HOST=http://localhost:8098
+  DBNAME=emma_go_test bin/rails test test/system/accounts_test.rb`):
+  17 of 44 pass (index, list_all/list_org for permitted users, show_select
+  /edit_select/delete_select anonymous, edit_current/edit/new/delete
+  anonymous paths, ...). The failures are listed under pending checks.
+
+### Checks pending
+
+1. **Rails system tests, port-dependent assertions**: with `APP_HOST`
+   on a non-80 port, `wait_for_page` / `check_page_select_menu` compare a
+   URL without the port with an expected URL that has it (`Browser on page
+   "http://localhost/account/edit_current" and not on expected page
+   "http://localhost:8098/..."`; 9 tests: show/edit/delete_select for
+   member/manager/admin, edit_current x3). Procedure: serve Go on port 80
+   (e.g. `sudo setcap cap_net_bind_service=+ep ./emma` and `SERVERPORT=80`)
+   and rerun `APP_HOST=http://localhost DBNAME=emma_go_test bin/rails test test/system/accounts_test.rb`.
+2. **Rails system tests needing later slices**: tests that sign in from a
+   fresh session land on `/home/dashboard` (slice 8), tests that start on
+   `/org` (slice 3, new/edit/delete flows), and show/show_current check
+   `.uploads-section` / `.manifests-section` (slices 5/6);
+   `test/system/user_sessions_test.rb` starts on `/` (slice 8). Rerun both
+   files after those slices.
+3. **Keyboard-only pass** (manual): Tab / Shift+Tab / Enter / Space /
+   Escape through the sign-in page (inline form toggles, remember-me,
+   reset form, test sign-in links), sign_in_local, password pages, the
+   account list (table, row icons, page controls, skip-nav to page
+   controls), select menus (Select2), account form (field-group filter,
+   menus, password fields, submit/cancel), delete page, and sign-out.
+4. **Campus sign-in with a real issuer**: only exercised against a fake
+   issuer; needs CILogon (or SATOSA) client registration (`OIDC_*`).
+5. **Password reset email delivery**: SMTP not exercised (local mode logs
+   the message); needs IDS SMTP relay settings.
+
+### TODO markers for section 9 questions
+
+- `TODO(Q6)` in `internal/auth/oidc/oidc.go` (CILogon vs SATOSA) and in
+  `handler/user_omniauth.go` (campus sign-in failure wording).

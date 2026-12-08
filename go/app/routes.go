@@ -12,7 +12,10 @@ import (
 
 	"github.com/idsproject/emma/handler"
 	"github.com/idsproject/emma/internal/assets"
+	"github.com/idsproject/emma/internal/auth"
 	"github.com/idsproject/emma/internal/gateway"
+	"github.com/idsproject/emma/internal/paths"
+	"github.com/idsproject/emma/internal/runstate"
 	"github.com/idsproject/emma/internal/views/layout"
 	"github.com/idsproject/emma/internal/web"
 )
@@ -94,17 +97,28 @@ func (app *Application) deps() *handler.Deps {
 		Models:   app.Models,
 		RunState: app.RunState,
 		Layout: &layout.Builder{
-			Store:    app.Store,
-			Config:   app.Config,
-			Assets:   app.Assets,
-			CSRF:     web.CSRF{Sessions: app.Sessions},
-			Sessions: app.Sessions,
-			RunState: app.RunState,
+			Store:       app.Store,
+			Config:      app.Config,
+			Assets:      app.Assets,
+			CSRF:        web.CSRF{Sessions: app.Sessions},
+			Sessions:    app.Sessions,
+			RunState:    app.RunState,
+			CurrentUser: viewer,
 		},
 		Metrics:    app.Metrics,
 		Redirector: redirector,
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
+		AuthDeps:   app.Auth,
 	}
+}
+
+// viewer supplies the layout with the signed-in user.
+func viewer(r *http.Request) *layout.Viewer {
+	id := auth.IdentityOf(r)
+	if id == nil {
+		return nil
+	}
+	return &layout.Viewer{Name: id.Account(), Administrator: id.Administrator(), Developer: id.Developer()}
 }
 
 func (app *Application) routes() http.Handler {
@@ -133,6 +147,7 @@ func (app *Application) routes() http.Handler {
 		r.Use(web.CSRF{Sessions: app.Sessions}.Middleware)
 		r.Use(web.FlashMiddleware(app.Sessions))
 		r.Use(web.Turbolinks(app.Sessions))
+		r.Use(app.Auth.Auth.Middleware)
 
 		// HealthController: includes ParamsConcern and RunStateConcern (but
 		// is exempt from run-state redirection); after_action :no_cache on GET.
@@ -141,6 +156,7 @@ func (app *Application) routes() http.Handler {
 				web.WithRoute("health", action),
 				web.NoCacheOnGet,
 				web.DevParams(app.Sessions, app.Config.Deployed),
+				web.CurrentPath(app.Sessions),
 			).Handler
 		}
 		handler.NewHealthHandler(deps).Routes(r, healthPage)
@@ -156,6 +172,38 @@ func (app *Application) routes() http.Handler {
 			return web.WithRoute("application", action)
 		}
 		(&handler.ApplicationHandler{Deps: deps}).Routes(r, appPage)
+
+		// AccountController: UserConcern, ParamsConcern, SessionConcern,
+		// RunStateConcern (session_check, cleanup_parameters,
+		// set_current_path, session_update).
+		accountPage := func(action string) func(http.Handler) http.Handler {
+			return chi.Chain(
+				web.WithRoute("account", action),
+				runstate.CheckAvailability(app.RunState, app.Exemption, deps.Redirector, paths.SystemUnavailable()),
+				app.Auth.Auth.SessionCheck,
+				web.DevParams(app.Sessions, app.Config.Deployed),
+				web.CleanupParameters(deps.Redirector),
+				web.CurrentPath(app.Sessions),
+				app.Auth.Auth.SessionUpdate,
+			).Handler
+		}
+		(&handler.AccountHandler{Deps: deps}).Routes(r, accountPage)
+
+		// Devise controllers (User::*): RunStateConcern; SessionConcern's
+		// session_check and session_update do not apply to Devise controllers.
+		devisePage := func(ctrl string) func(action string) func(http.Handler) http.Handler {
+			return func(action string) func(http.Handler) http.Handler {
+				return chi.Chain(
+					web.WithRoute(ctrl, action),
+					runstate.CheckAvailability(app.RunState, app.Exemption, deps.Redirector, paths.SystemUnavailable()),
+					web.NoCacheOnGet,
+				).Handler
+			}
+		}
+		(&handler.UserSessionsHandler{Deps: deps}).Routes(r, devisePage("user_sessions"))
+		(&handler.UserPasswordsHandler{Deps: deps}).Routes(r, devisePage("user_passwords"))
+		(&handler.UserRegistrationsHandler{Deps: deps}).Routes(r, devisePage("user_registrations"))
+		(&handler.UserOmniauthHandler{Deps: deps}).Routes(r, devisePage("user_omniauth_callbacks"))
 	})
 
 	return router
