@@ -8,7 +8,7 @@ checks listed for that slice.
 |---|---|---|
 | 1 | Foundation | done |
 | 1a | EMMA Unified Index | done |
-| 2 | Auth | built, validation pending |
+| 2 | Auth | done |
 | 3 | Orgs and enrollment | not started |
 | 4 | Search | not started |
 | 5 | Uploads | not started |
@@ -530,3 +530,10 @@ loader), `docs/selectors/2.md`, `testdata/golden/2/`,
 
 - `TODO(Q6)` in `internal/auth/oidc/oidc.go` (CILogon vs SATOSA) and in
   `handler/user_omniauth.go` (campus sign-in failure wording).
+
+Maintainer validation, slice 2 (2026-12-08): build, vet and tests pass;
+admin created with create-admin; sign-in checked in the browser.
+Carried forward: keyboard-only pass of the slice 2 pages, to be done
+together with slice 3. Deferred: Rails system tests needing port 80 or
+later slices (rerun after slice 8); real OIDC issuer (Q6); SMTP delivery
+(deployment).
