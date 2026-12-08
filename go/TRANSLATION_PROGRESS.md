@@ -159,6 +159,85 @@ None (first slice).
 
 Status changed to `done` by the maintainer.
 
+### Slice 1: rework (2026-12-08)
+
+Reopened by the maintainer (`built, validation pending`) after the slice 3
+zoom pass. Only layout CSS, the layout template and tests changed; the
+compiled Rails CSS/JS, the slice 2/3 views and handlers are untouched.
+
+Changes:
+
+- New Go layout stylesheet `internal/views/layout/layout.css`, embedded by
+  `internal/views/layout/style.go` and emitted by `layout.templ` `head()` as
+  `<style id="layout-css">` right after the `application.css` link (full and
+  modal layouts; `layout_templ.go` regenerated). Kept out of `static/assets`
+  so `make assets` does not remove it.
+
+Problems and fixes:
+
+- **(a) Tagline overlaps the deployment banner at 200% zoom.** Cause: at
+  medium width (420-1290 CSS px) the Rails CSS puts `.notice-area.bottom` at
+  `position: absolute; top: 0.5rem; min-width: 100%` over the logo, tagline,
+  user name, help and sign-in; it also stuck out 8-12 px (horizontal scroll at
+  640 and 960 px). Fix: the notice is in normal flow on its own full-width
+  row; the banner and logo area wrap, the tagline and notice text may wrap.
+  Also found: wrapped nav bar rows overlapped by the 3px raised border of the
+  active link ("Bulk Uploads" / "Account" at 640 px); fixed with a row gap.
+- **(b) Floating scroll button covers table cells, inputs and the focused
+  element.** Fix: the button has a fixed size (2.75rem; 2.25rem at narrow
+  widths, above the 24x24 target minimum) and position, and a right-hand
+  gutter as wide as the button offset + size + a small gap is reserved on
+  the banner, nav bar, page controls, inline flash, `<main>` and footer
+  sections on pages with the button. No content lies under the button at any
+  scroll position, so it cannot cover the focused element. The header stays
+  non-sticky; popups and the floating flash keep their higher z-index.
+  Trade-off: content is about 3.5-4.5rem narrower on the right.
+- **(c) 320 CSS px (400% zoom).** Header: no overlap (the tagline stays
+  hidden at narrow widths, as in Rails). Horizontal scrolling found and fixed:
+  floating flash 100vw wide (includes the scroll bar) now limited to the
+  layout width; select2 boxes (inline pixel width) and the model-form grid
+  tracks (`1fr` grew to the select2 width) now shrink (`max-width: 100%`,
+  `minmax(0, 1fr)`); sign-in page label column (`max-content`, long test
+  e-mail addresses) shrinks and long strings wrap; local sign-in / password
+  forms stack label above input; truncated select2 placeholders wrap. Wide
+  data tables still scroll in their own box.
+
+Problems not fixed: none.
+
+Tests added:
+
+- `testdata/contract/reflow_check.js`: (a) header parts overlap, (b) the
+  scroll button covering a link, button, form control, label or table cell
+  at top/middle/bottom scroll positions (hit-tested with `elementFromPoint`,
+  clipped by scrolling boxes) and covering the focused element on a full Tab
+  pass, (c) horizontal page scrolling or content past the right edge outside
+  self-scrolling boxes; 44 slice 1, 2 and 3 pages (signed out, test_adm,
+  test_man_1, test_dso_1) at 1280x1024 (100%), 960x540 and 640x512 (200%),
+  320x256 (400%).
+- `app/reflow_test.go`: `TestLayoutStylesheet` (always runs) and
+  `TestReflow` (runs the script against a fixture-loaded test server when
+  `REFLOW_CHECK=true`, `DB_URL`, `CHROMEDRIVER`, `NODE_PATH` are set).
+
+Checks rerun:
+
+- Reflow check before the fix: 1778 problems on 39 of the 132 page/viewport
+  runs at 200%/400%. After: `REFLOW_CHECK=true DB_URL=... go test ./app -run
+  TestReflow`: TOTAL 0 on all 176 runs (passed).
+- `cd go && go build ./... && go vet ./... && go test ./...` with and without
+  `DB_URL`: passed (selector tests for slices 1-3 included).
+- axe-core (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa): 0 violations on
+  the slice 1 URLs, `axe_slice2.js` (18 pages) and `axe_slice3.js`
+  (22 pages).
+
+Pending (maintainer):
+
+1. Keyboard-only pass at 200% and 400% browser zoom in a real browser (not
+   headless emulation) on the slice 1-3 pages listed in the slice 3 keyboard
+   checklist, including the scroll-to-top button itself.
+2. Visual review of the desktop layout with the scroll-button gutter.
+3. Rails system tests are unaffected (no selector or markup change except the
+   added `<style>`); rerun HealthTest/MetricsTest if desired.
+
 ---
 
 ## Slice 1a: EMMA Unified Index

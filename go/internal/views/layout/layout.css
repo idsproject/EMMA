@@ -1,0 +1,185 @@
+/*
+ * Go layout stylesheet, emitted after application.css (the compiled Rails
+ * CSS, which is copied unmodified). It corrects the layout for reflow at
+ * 200% and 400% zoom (WCAG 2.2 1.4.10) and keeps the floating
+ * scroll-to-top button clear of page content (2.4.11 Focus Not Obscured).
+ * Checked by testdata/contract/reflow_check.js.
+ *
+ * Widths follow app/assets/stylesheets/shared/_variables.scss: narrow
+ * <= 420px, medium 420px-1290px, wide >= 1290px (CSS px).
+ */
+
+/* ==========================================================================
+ * Scroll-to-top button: fixed size and position, in a gutter of its own.
+ * ========================================================================== */
+
+:root {
+    --scroll-button-size:   2.75rem;
+    --scroll-button-right:  2vw;
+    --scroll-button-bottom: 4vh;
+    --scroll-button-gap:    0.5rem;
+    --scroll-gutter: calc(var(--scroll-button-right) + var(--scroll-button-size) + var(--scroll-button-gap));
+}
+
+@media screen and (max-width: 420px) {
+    :root {
+        --scroll-button-size:   2.25rem;
+        --scroll-button-right:  1.5vw;
+        --scroll-button-bottom: 3vh;
+        --scroll-button-gap:    0.25rem;
+    }
+}
+
+.scroll-to-top {
+    box-sizing:      border-box;
+    width:           var(--scroll-button-size);
+    height:          var(--scroll-button-size);
+    padding:         0;
+    align-items:     center;
+    justify-content: center;
+    font-size:       calc(var(--scroll-button-size) * 0.6);
+}
+
+.scroll-to-top:not(.hidden) {
+    display:         flex;
+    --button-bottom: var(--scroll-button-bottom);
+    --button-right:  var(--scroll-button-right);
+}
+
+/*
+ * The right-hand gutter: no page content lies under the button at any scroll
+ * position, so it can never cover the focused element, a table cell or a
+ * form control. Backgrounds still reach the right edge.
+ */
+body:has(> .scroll-to-top) .layout-banner,
+body:has(> .scroll-to-top) .layout-navbar,
+body:has(> .scroll-to-top) .layout-header > .layout-section.page.controls,
+body:has(> .scroll-to-top) .footer-section {
+    padding-right: var(--scroll-gutter);
+}
+
+body:has(> .scroll-to-top) > .layout-content,
+body:has(> .scroll-to-top) > .flash-messages.inline {
+    margin-right: var(--scroll-gutter);
+}
+
+/* ==========================================================================
+ * Header: parts wrap and stack instead of overlapping.
+ * ========================================================================== */
+
+.layout-banner {
+    flex-wrap: wrap;
+}
+
+.layout-banner .logo-area {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.layout-banner .tagline {
+    min-width:     0;
+    overflow-wrap: anywhere;
+}
+
+/* The Rails CSS lays the deployment notice over the logo, tagline and
+   controls at medium width (position: absolute); put it in its own row. */
+@media screen and (min-width: 420px) and (max-width: 1290px) {
+    .layout-banner .notice-area.bottom {
+        position:  static;
+        min-width: 0;
+        flex:      1 1 100%;
+    }
+}
+
+.layout-banner .notice-area > * {
+    overflow-wrap: anywhere;
+}
+
+/* Wrapped nav bar rows: leave room for the 3px raised border of the active
+   link so it does not overlap the row above. */
+.layout-navbar .links {
+    row-gap: 0.375rem;
+}
+
+/* ==========================================================================
+ * Reflow: no horizontal page scrolling outside self-scrolling boxes.
+ * ========================================================================== */
+
+/* Floating flash messages: at most the width of the layout viewport (the
+   Rails width is in vw, which includes the vertical scroll bar). */
+.flash-messages.floating {
+    --flash-width: min(max(var(--popup-max-width, 90vw), min(20em, 100vw)), 100% - 2 * var(--page-padding-x, 0px));
+    width:     var(--flash-width);
+    min-width: var(--flash-width);
+    max-width: var(--flash-width);
+    left:      calc((100% - var(--flash-width)) / 2);
+}
+
+/* Select2 sets an inline pixel width on its container from the width of the
+   original <select>; never let it exceed the available width. */
+.layout-content .select2-container {
+    max-width: 100%;
+}
+
+.layout-content .select-menu,
+.layout-content .select-menu > *,
+.layout-content .model-form,
+.layout-content .model-form > *,
+.layout-content .form-fields > * {
+    min-width: 0;
+}
+
+.layout-content .model-form .form-fields {
+    max-width: 100%;
+}
+
+/* Grid tracks shrink to the available width: a plain 1fr track grows to the
+   inline pixel width of a select2 container. */
+@media screen and (min-width: 420px) {
+    .layout-content .form-fields {
+        grid-template-columns: [label] auto [input] minmax(0, 1fr);
+    }
+}
+
+@media screen and (max-width: 420px) {
+    .layout-content .form-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Sign-in page: the label column is max-content in the Rails CSS, which is
+   wider than the viewport at 320px for long e-mail addresses. */
+@media screen and (max-width: 420px) {
+    .layout-content .sign-in-links {
+        grid-template-columns: [label] minmax(0, max-content) [other] auto;
+    }
+
+    /* Local sign-in and password forms: one column (label above input). */
+    .layout-content .sign-in-form:not(.inline) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    .layout-content .sign-in-form:not(.inline) .field .value {
+        box-sizing: border-box;
+    }
+
+    /* Select2 truncates a long placeholder or selection with an ellipsis;
+       let it wrap instead. */
+    .layout-content .select2-container .select2-selection--single {
+        height: auto;
+    }
+
+    .layout-content .select2-container .select2-selection--single .select2-selection__rendered {
+        white-space:   normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Long unbreakable strings (e-mail addresses) wrap. */
+.layout-content label,
+.layout-content .label,
+.layout-content .sign-in-link,
+.layout-content .form-label {
+    overflow-wrap: anywhere;
+}
