@@ -54,3 +54,17 @@ start without `INGEST_API_KEY`, and outside `DEPLOYMENT=local` without
 `SERVICE_SEARCH_{PRODUCTION,STAGING,TEST}` and
 `SERVICE_INGEST_{PRODUCTION,STAGING,TEST}` (and the same `INGEST_API_KEY`);
 `testdata/contract/index_contract.rb` checks the Rails clients against it.
+
+## Layout reflow check
+
+`internal/views/layout/layout.css` (emitted after `application.css`) holds
+the Go layout fixes for 200%/400% zoom and the scroll-to-top button gutter.
+`testdata/contract/reflow_check.js` checks the slice 1-3 pages for header
+overlap, the scroll button covering content or the focused element, and
+horizontal page scrolling at 1280x1024 (100%), 960x540 and 640x512 (200%) and
+320x256 (400%):
+
+```sh
+REFLOW_CHECK=true DB_URL=postgres://... CHROMEDRIVER=/path/to/chromedriver \
+NODE_PATH=/path/to/node_modules go test ./app -run TestReflow -timeout 40m
+```
