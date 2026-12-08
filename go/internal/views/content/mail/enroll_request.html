@@ -1,0 +1,17 @@
+{{/* app/views/enrollment_mailer/_request.html.erb: a new EMMA enrollment
+     request ticket. */}}
+<h1>{{.Heading}}</h1>
+
+<p>
+  An enrollment request for {{.Org}} has been made by {{.Name}}.
+</p>
+<p>
+  You may access this request at {{.Show}} or view all enrollment requests
+  at {{.List}}.
+</p>
+<p>
+  Requester comments:
+</p>
+{{.Comments}}
+
+{{.TestBody}}

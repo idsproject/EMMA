@@ -37,3 +37,8 @@ sql:
               type: "string"
               pointer: true
               slice: true
+          - column: "enrollments.ip_domain"
+            go_type:
+              type: "string"
+              pointer: true
+              slice: true

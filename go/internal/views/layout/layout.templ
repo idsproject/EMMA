@@ -67,6 +67,9 @@ templ head(p *Page) {
 	<link rel="stylesheet" href={ p.Head.AppCSS } media="all" data-turbolinks-track="reload"/>
 	@templ.Raw(`<script type="text/javascript">` + p.Head.AssetsScript + `</script>`)
 	<script src={ p.Head.AppJS } data-turbolinks-track="reload"></script>
+	for _, src := range p.Head.Scripts {
+		<script src={ src } async defer></script>
+	}
 	if p.Analytics != nil {
 		@matomo(p.Analytics)
 	}

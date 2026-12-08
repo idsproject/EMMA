@@ -35,7 +35,7 @@ type Enrollment struct {
 	ID           int64
 	ShortName    *string
 	LongName     *string
-	IpDomain     []string
+	IpDomain     []*string
 	OrgUsers     []byte
 	RequestNotes *string
 	AdminNotes   *string

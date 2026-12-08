@@ -109,6 +109,7 @@ func (app *Application) deps() *handler.Deps {
 		Redirector: redirector,
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 		AuthDeps:   app.Auth,
+		OrgDeps:    app.Orgs,
 	}
 }
 
@@ -125,6 +126,9 @@ func (app *Application) routes() http.Handler {
 	deps := app.deps()
 
 	router := chi.NewRouter()
+	// Rails has no 405: a path whose route exists only for other methods is
+	// an ActionController::RoutingError (404), like any unknown path.
+	router.MethodNotAllowed(http.NotFound)
 	router.Use(middleware.RequestID)
 	router.Use(gateway.RequestLogger(app.Logger))
 	router.Use(app.Gateway.Middleware)
@@ -188,6 +192,25 @@ func (app *Application) routes() http.Handler {
 			).Handler
 		}
 		(&handler.AccountHandler{Deps: deps}).Routes(r, accountPage)
+
+		// OrgController and EnrollmentController: the same concerns as
+		// AccountController (UserConcern, ParamsConcern, SessionConcern,
+		// RunStateConcern).
+		modelPage := func(ctrl string) func(action string) func(http.Handler) http.Handler {
+			return func(action string) func(http.Handler) http.Handler {
+				return chi.Chain(
+					web.WithRoute(ctrl, action),
+					runstate.CheckAvailability(app.RunState, app.Exemption, deps.Redirector, paths.SystemUnavailable()),
+					app.Auth.Auth.SessionCheck,
+					web.DevParams(app.Sessions, app.Config.Deployed),
+					web.CleanupParameters(deps.Redirector),
+					web.CurrentPath(app.Sessions),
+					app.Auth.Auth.SessionUpdate,
+				).Handler
+			}
+		}
+		handler.NewOrgHandler(deps).Routes(r, modelPage("org"))
+		handler.NewEnrollmentHandler(deps).Routes(r, modelPage("enrollment"))
 
 		// Devise controllers (User::*): RunStateConcern; SessionConcern's
 		// session_check and session_update do not apply to Devise controllers.

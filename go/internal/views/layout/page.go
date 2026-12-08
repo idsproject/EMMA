@@ -162,6 +162,8 @@ type Head struct {
 	AppCSS       string
 	AppJS        string
 	AssetsScript string
+	// Scripts are additional external scripts (async, deferred).
+	Scripts []string
 }
 
 // Page is the complete view model of a laid-out page.

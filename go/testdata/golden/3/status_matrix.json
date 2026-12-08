@@ -1,0 +1,2774 @@
+[
+ {
+  "user": "anonymous",
+  "path": "/org",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_current",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/CURRENT",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/new",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit_current",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/980190962.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_current.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_current.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/99999.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/new.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit_select.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/new",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/980190962.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/99999.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment?id=980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enroll",
+  "accept": "text/html",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/new.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/index",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_current",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/298486374",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/show/CURRENT",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/new",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit_current",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/298486374",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/edit/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/298486374",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/index",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/show/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/new",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/edit/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enrollment?id=980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/enroll",
+  "accept": "application/json",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "anonymous",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "anonymous",
+  "path": "/org?long_name=Two+University",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/list_all"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/list_all"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_current",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/298486374",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/CURRENT",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/new",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit_current",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/298486374",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/220024780",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/298486374",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/980190962.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_current.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_current.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all.xml",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/99999.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/new.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit_select.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/index",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/show_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/new",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit/980190962",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete/220024780",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment.xml",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/980190962.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/99999.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment?id=980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/enrollment/show"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enroll",
+  "accept": "text/html",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/new.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org?long_name=Two+University",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/list_all.json"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/index",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/list_all.json"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_current",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/980190962",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/298486374",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/show/CURRENT",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/new",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit_current",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/980190962",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/edit/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/220024780",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/980190962",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/delete/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/980190962",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/index",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/enrollment/show_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/980190962",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/show/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/new",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/enrollment/edit_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit/980190962",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/edit/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/enrollment/delete_select"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete/220024780",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment/delete/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/enrollment?id=980190962",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/enrollment/show"
+ },
+ {
+  "user": "test_adm",
+  "path": "/enroll",
+  "accept": "application/json",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_adm",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_adm",
+  "path": "/org?long_name=Two+University",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_current",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/home/welcome"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_select"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/CURRENT",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/new",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit_current",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/home/welcome"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_select"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/home/welcome"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/980190962.json",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current.json"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_current.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_current.xml",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/99999.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/new.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit_select.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/new",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/980190962.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/99999.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment?id=980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enroll",
+  "accept": "text/html",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/new.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962?long_name=Two+University"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/index",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_current",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/980190962",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/show/CURRENT",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/new",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit_current",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/980190962",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/edit/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/980190962",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/edit_current"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/index",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/show/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/new",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/edit/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enrollment?id=980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/enroll",
+  "accept": "application/json",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_man_1",
+  "path": "/org?long_name=Two+University",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json?long_name=Two+University"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_current",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_select",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/home/welcome"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/home/welcome"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/CURRENT",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/new",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit_current",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/298486374",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/980190962.json",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show_current.json"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_current.json",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_current.xml",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/99999.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/new.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit_select.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/index",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/new",
+  "accept": "text/html",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit/980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete_select",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete/220024780",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete/99999",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment.xml",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/980190962.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/99999.json",
+  "accept": "text/html",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment?id=980190962",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/users/sign_in"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enroll",
+  "accept": "text/html",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/new.json",
+  "accept": "text/html",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org?long_name=Two+University",
+  "accept": "text/html",
+  "status": 302,
+  "location": "/org/show/980190962?long_name=Two+University"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/index",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_current",
+  "accept": "application/json",
+  "status": 200,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show_select",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/980190962",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/298486374",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/99999",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/show/CURRENT",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show_current"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/new",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit_current",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/298486374",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/edit/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/298486374",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/index",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/show/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/new",
+  "accept": "application/json",
+  "status": 404,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit/980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/edit/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete_select",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete/220024780",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment/delete/99999",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enrollment?id=980190962",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/enroll",
+  "accept": "application/json",
+  "status": 301,
+  "location": "/enrollment/new"
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org/list_all?long_name=Two+University",
+  "accept": "application/json",
+  "status": 401,
+  "location": ""
+ },
+ {
+  "user": "test_dso_1",
+  "path": "/org?long_name=Two+University",
+  "accept": "application/json",
+  "status": 302,
+  "location": "/org/show/980190962.json?long_name=Two+University"
+ }
+]

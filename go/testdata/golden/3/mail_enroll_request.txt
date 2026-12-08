@@ -1,0 +1,17 @@
+Subject: TESTING - ENROLLMENT REQUEST - University of One
+To: emmahelp@virginia.edu
+
+TESTING - EMMA Enrollment Request
+
+An enrollment request for "University of One" has been made by
+user@one_university.edu (Guy Caballero).
+
+You may access this request at http://localhost/enrollment/show/980190962 or
+view all enrollment requests at http://localhost/enrollment.
+
+Requester comments:
+
+line_1; line_2; line_3
+
+(NOTE: This is a test, not an actual request.)
+

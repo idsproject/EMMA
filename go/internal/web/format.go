@@ -229,3 +229,14 @@ func Format(r *http.Request) string {
 	}
 	return FormatHTML
 }
+
+// ExplicitFormat returns the format given by a path suffix or the "format"
+// parameter (as Rails keeps it in params[:format]); false when the format
+// was negotiated from the Accept header.
+func ExplicitFormat(r *http.Request) (string, bool) {
+	rf, _ := r.Context().Value(formatKey).(requestFormat)
+	if !rf.explicit || len(rf.formats) == 0 {
+		return "", false
+	}
+	return rf.formats[0], true
+}

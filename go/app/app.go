@@ -15,8 +15,10 @@ import (
 	"time"
 
 	"github.com/alexedwards/scs/v2"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/riverqueue/river"
 
 	"github.com/idsproject/emma/handler"
 	"github.com/idsproject/emma/internal/assets"
@@ -28,11 +30,15 @@ import (
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/gateway"
 	"github.com/idsproject/emma/internal/i18n"
+	"github.com/idsproject/emma/internal/jobs"
 	"github.com/idsproject/emma/internal/mail"
 	"github.com/idsproject/emma/internal/metrics"
+	"github.com/idsproject/emma/internal/recaptcha"
 	"github.com/idsproject/emma/internal/runstate"
 	"github.com/idsproject/emma/internal/session"
 	"github.com/idsproject/emma/internal/views/account"
+	"github.com/idsproject/emma/internal/views/enrollment"
+	"github.com/idsproject/emma/internal/views/org"
 	"github.com/idsproject/emma/internal/web"
 	"github.com/idsproject/emma/locales"
 	"github.com/idsproject/emma/static"
@@ -55,7 +61,10 @@ type Application struct {
 	Exemption runstate.Exemptions
 	Gateway   *gateway.Gateway
 	Auth      *handler.AuthDeps
-	Wg        sync.WaitGroup
+	Orgs      *handler.OrgDeps
+	// River works the job queues (MailerJob); nil without a database.
+	River *river.Client[pgx.Tx]
+	Wg    sync.WaitGroup
 }
 
 // GetLogger returns the application logger.
@@ -110,7 +119,45 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 		logger.Warn("EMMA_TEST_SIGN_IN is enabled (DEPLOYMENT=local)")
 	}
 	app.Auth = app.newAuthDeps(time.Now())
+	if app.Orgs, err = app.newOrgDeps(pool); err != nil {
+		return nil, err
+	}
 	return app, nil
+}
+
+// newOrgDeps builds the Orgs and enrollment slice dependencies: the org and
+// enrollment page builders, the mailers with the MailerJob queue (River;
+// direct delivery without a database), reCAPTCHA and the enrollment rate
+// limiter.
+func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error) {
+	cfg := app.Config
+	mailer, err := mail.NewMailer(app.Store, !cfg.IsProduction(), cfg.ContactEmail, cfg.EnrollEmail)
+	if err != nil {
+		return nil, err
+	}
+	var deliver jobs.Deliverer = jobs.DirectDeliverer{Sender: app.Auth.Mailer}
+	if pool != nil {
+		client, err := jobs.NewClient(pool, app.Auth.Mailer, app.Logger)
+		if err != nil {
+			return nil, err
+		}
+		app.River = client
+		deliver = jobs.RiverDeliverer{Client: client}
+	}
+	captcha := recaptcha.New(cfg.RecaptchaSiteKey, cfg.RecaptchaSecretKey)
+	if !captcha.Configured() {
+		app.Logger.Warn("reCAPTCHA is not configured: the enrollment form is not verified (DEPLOYMENT=local)")
+	}
+	return &handler.OrgDeps{
+		Orgs:             org.NewBuilder(app.Store),
+		Enrollments:      enrollment.NewBuilder(app.Store),
+		Mails:            mailer,
+		Deliver:          deliver,
+		Recaptcha:        captcha,
+		EnrollLimiter:    ratelimit.New(signInLimit, signInWindow),
+		MailingListEmail: lookupString(app.Store, "emma.mailing_list.email"),
+		MailingListSite:  lookupString(app.Store, "emma.mailing_list.site"),
+	}, nil
 }
 
 // newAuthDeps builds the Auth slice dependencies: roles, authenticator,
@@ -238,4 +285,11 @@ func RunMigrations() error {
 // Handler returns the application's root HTTP handler.
 func (app *Application) Handler() http.Handler {
 	return app.routes()
+}
+
+// lookupString returns a string locale value ("" if missing).
+func lookupString(store *i18n.Store, key string) string {
+	v, _ := store.Lookup(key)
+	s, _ := v.(string)
+	return s
 }

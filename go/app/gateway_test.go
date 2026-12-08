@@ -15,8 +15,15 @@ import (
 
 const secret = "test-gateway-secret"
 
+// deployedSettings are the other settings a deployed instance must have
+// (slice 3: contact addresses and reCAPTCHA keys).
+var deployedSettings = []string{
+	"CONTACT_EMAIL=contact@example.org", "ENROLL_EMAIL=enroll@example.org",
+	"RECAPTCHA_SITE_KEY=site", "RECAPTCHA_SECRET_KEY=secret",
+}
+
 func gatewayApp(t *testing.T) http.Handler {
-	return newApp(t, []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=" + secret}, false).Handler()
+	return newApp(t, append([]string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=" + secret}, deployedSettings...), false).Handler()
 }
 
 // TestGatewaySecret covers section 4b.1/4b.2.

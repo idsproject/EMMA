@@ -52,6 +52,9 @@ type Options struct {
 	// PageControls are the controller/action page controls
 	// (layouts/_page_controls), if any.
 	PageControls *PageControls
+	// Scripts are external scripts added to <head> (async, deferred), as
+	// HeadHelper#append_page_javascripts does (the reCAPTCHA API script).
+	Scripts []string
 }
 
 // Build returns the page model for content rendered within the layout.
@@ -140,6 +143,7 @@ func (b *Builder) head(r *http.Request, opt Options, user *Viewer) Head {
 		h.CSRFToken = b.CSRF.Token(r)
 	}
 	h.AssetsScript = b.assetOverrides(r, user, opt.Modal)
+	h.Scripts = opt.Scripts
 	return h
 }
 

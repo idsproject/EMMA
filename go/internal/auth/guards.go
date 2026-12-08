@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/idsproject/emma/internal/authz"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/i18n"
 	"github.com/idsproject/emma/internal/paths"
@@ -81,6 +82,28 @@ func (g Guards) AuthenticateUser(w http.ResponseWriter, r *http.Request) *Identi
 		return nil
 	}
 	return id
+}
+
+// AuthenticateAdmin is UserConcern#authenticate_admin!: authenticate_user!
+// then, for a user without the administrator role, an authentication
+// failure (UserConcern#role_failure) that returns to the dashboard after
+// sign-in. It returns nil when a response has been sent.
+func (g Guards) AuthenticateAdmin(w http.ResponseWriter, r *http.Request, action string) *Identity {
+	id := g.AuthenticateUser(w, r)
+	if id == nil || id.Administrator() {
+		return id
+	}
+	msg := g.Store.ConfigTerm(map[string]any{"role": authz.RoleAdministrator, "Role": "Administrator"}, "user", "privileged")
+	if msg == "" {
+		msg = g.Store.ConfigTerm(nil, "user", "role_failure")
+	} else {
+		msg = strings.ToUpper(msg[:1]) + strings.ToLower(msg[1:])
+	}
+	if action != "" {
+		msg = action + ": " + msg
+	}
+	g.authenticationFailure(w, r, msg, paths.Dashboard())
+	return nil
 }
 
 // authenticationFailure is UserConcern#authentication_failure.

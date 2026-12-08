@@ -1,0 +1,4 @@
+# Built binaries (go build ./cmd/...)
+/emma
+/emma-index
+*.test

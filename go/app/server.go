@@ -23,6 +23,12 @@ func (app *Application) serve() error {
 		WriteTimeout:      5 * time.Minute,
 	}
 
+	if app.River != nil {
+		if err := app.River.Start(context.Background()); err != nil {
+			return err
+		}
+	}
+
 	shutdownError := make(chan error)
 
 	go func() {
@@ -38,6 +44,11 @@ func (app *Application) serve() error {
 		err := srv.Shutdown(ctx)
 		if err != nil {
 			shutdownError <- err
+		}
+		if app.River != nil {
+			if err := app.River.Stop(ctx); err != nil {
+				app.Logger.Error("stop job queue", "err", err)
+			}
 		}
 
 		app.Logger.Info("completed background tasks", "addr", srv.Addr)

@@ -19,18 +19,20 @@ import (
 // Models aggregates every data-access model, giving handlers a single value
 // through which to reach the database.
 type Models struct {
-	DB    *pgxpool.Pool
-	Users UserModel
-	Orgs  OrgModel
+	DB          *pgxpool.Pool
+	Users       UserModel
+	Orgs        OrgModel
+	Enrollments EnrollmentModel
 }
 
 // NewModels returns a [Models] whose every model shares the given connection
 // pool.
 func NewModels(db *pgxpool.Pool) Models {
 	return Models{
-		DB:    db,
-		Users: UserModel{DB: db},
-		Orgs:  OrgModel{DB: db},
+		DB:          db,
+		Users:       UserModel{DB: db},
+		Orgs:        OrgModel{DB: db},
+		Enrollments: EnrollmentModel{DB: db},
 	}
 }
 

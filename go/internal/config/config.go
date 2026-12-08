@@ -26,6 +26,15 @@ var ErrConfig = errors.New("invalid configuration")
 // development without the gateway shared secret (section 4b.1).
 var ErrNoGatewaySecret = fmt.Errorf("%w: GATEWAY_SHARED_SECRET must be set unless DEPLOYMENT=local", ErrConfig)
 
+// ErrNoContactEmail is returned when CONTACT_EMAIL or ENROLL_EMAIL is unset
+// outside local development: the Rails defaults were UVA addresses
+// (config/locales/project.en.yml), which IDS Network must not use.
+var ErrNoContactEmail = fmt.Errorf("%w: CONTACT_EMAIL and ENROLL_EMAIL must be set unless DEPLOYMENT=local", ErrConfig)
+
+// ErrNoRecaptcha is returned when the reCAPTCHA keys are unset outside
+// local development (the public enrollment form requires verification).
+var ErrNoRecaptcha = fmt.Errorf("%w: RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY must be set unless DEPLOYMENT=local", ErrConfig)
+
 // ErrTestSignIn is returned when EMMA_TEST_SIGN_IN is enabled outside local
 // development (section 8).
 var ErrTestSignIn = fmt.Errorf("%w: EMMA_TEST_SIGN_IN=true is only allowed with DEPLOYMENT=local", ErrConfig)
@@ -46,6 +55,10 @@ const (
 	DefaultMigrationsDir = "migrations"
 	DefaultOIDCIssuerURL = "https://cilogon.org"
 	UnknownBuildVersion  = "unknown"
+	// LocalContactEmail and LocalEnrollEmail are the DEPLOYMENT=local
+	// placeholders for CONTACT_EMAIL and ENROLL_EMAIL.
+	LocalContactEmail = "emma-contact@example.org"
+	LocalEnrollEmail  = "emma-enroll@example.org"
 )
 
 // NewVariables lists the environment variables introduced by the Go service,
@@ -53,10 +66,12 @@ const (
 var NewVariables = map[string]string{
 	"ACE_ENABLED":           "false",
 	"BV_ENABLED":            "false",
+	"CONTACT_EMAIL":         "", // replaces en.emma.contact.email (and HELP_EMAIL)
 	"CROSSREF_ENABLED":      "false",
 	"DB_URL":                "",
 	"EMMA_INDEX_URL":        "",
 	"EMMA_TEST_SIGN_IN":     "false",
+	"ENROLL_EMAIL":          "", // replaces en.emma.enroll.email
 	"GATEWAY_SHARED_SECRET": "",
 	"GOOGLE_ENABLED":        "false",
 	"IA_ENABLED":            "false", // replaces IA_DOWNLOADS_SUPPORTED
@@ -110,6 +125,18 @@ type Config struct {
 
 	EmmaTestSignIn bool
 	EmmaIndexURL   string
+
+	// ContactEmail is CONTACT_EMAIL (Emma::Project CONTACT_EMAIL and
+	// HELP_EMAIL); EnrollEmail is ENROLL_EMAIL (ENROLL_EMAIL). With
+	// DEPLOYMENT=local they default to example.org placeholders.
+	ContactEmail string
+	EnrollEmail  string
+
+	// RecaptchaSiteKey and RecaptchaSecretKey are RECAPTCHA_SITE_KEY and
+	// RECAPTCHA_SECRET_KEY; RecaptchaVersion is RECAPTCHA_VERSION.
+	RecaptchaSiteKey   string
+	RecaptchaSecretKey string
+	RecaptchaVersion   int
 
 	// ServiceUnavailable is SERVICE_UNAVAILABLE: start with RunState
 	// unavailable.
@@ -172,6 +199,19 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		EmmaTestSignIn:      flag("EMMA_TEST_SIGN_IN"),
 		EmmaIndexURL:        strings.TrimSuffix(str("EMMA_INDEX_URL"), "/"),
 		ServiceUnavailable:  ev.Bool("SERVICE_UNAVAILABLE", false),
+		ContactEmail:        str("CONTACT_EMAIL"),
+		EnrollEmail:         str("ENROLL_EMAIL"),
+		RecaptchaSiteKey:    envMap["RECAPTCHA_SITE_KEY"],
+		RecaptchaSecretKey:  envMap["RECAPTCHA_SECRET_KEY"],
+		RecaptchaVersion:    ev.Int("RECAPTCHA_VERSION", 0),
+	}
+	if cfg.Deployment == Local {
+		if cfg.ContactEmail == "" {
+			cfg.ContactEmail = LocalContactEmail
+		}
+		if cfg.EnrollEmail == "" {
+			cfg.EnrollEmail = LocalEnrollEmail
+		}
 	}
 	if cfg.BuildVersion == "" {
 		cfg.BuildVersion = BuildVersionFromTags(".")
@@ -203,6 +243,12 @@ func (cfg *Config) Validate() error {
 	}
 	if cfg.EmmaTestSignIn && !cfg.IsLocal() {
 		return ErrTestSignIn
+	}
+	if !cfg.IsLocal() && (cfg.ContactEmail == "" || cfg.EnrollEmail == "") {
+		return ErrNoContactEmail
+	}
+	if !cfg.IsLocal() && (cfg.RecaptchaSiteKey == "" || cfg.RecaptchaSecretKey == "") {
+		return ErrNoRecaptcha
 	}
 	return nil
 }

@@ -1,0 +1,12 @@
+package org
+
+import "github.com/idsproject/emma/internal/views/account"
+
+// UsersSection is the users section of app/views/org/_details.html.erb
+// (app/views/org/_users.html.erb: the organization's accounts).
+templ UsersSection(t account.Table) {
+	<div class="org-section users-section">
+		<h2>Users</h2>
+		@account.TableView(t)
+	</div>
+}

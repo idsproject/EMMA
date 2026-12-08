@@ -203,3 +203,98 @@ func withID(base, id string) string {
 	}
 	return base + "/" + url.PathEscape(id)
 }
+
+// ---------------------------------------------------------------------------
+// Organizations (OrgController)
+// ---------------------------------------------------------------------------
+
+// OrgIndex is org_index_path (GET /org).
+func OrgIndex() string { return "/org" }
+
+// ListAllOrg is list_all_org_path (GET /org/list_all).
+func ListAllOrg() string { return "/org/list_all" }
+
+// ShowCurrentOrg is show_current_org_path (GET /org/show_current).
+func ShowCurrentOrg() string { return "/org/show_current" }
+
+// ShowSelectOrg is show_select_org_path (GET /org/show_select).
+func ShowSelectOrg() string { return "/org/show_select" }
+
+// ShowOrg is show_org_path (GET /org/show/(:id)).
+func ShowOrg(id string) string { return withID("/org/show", id) }
+
+// NewOrg is new_org_path (GET /org/new).
+func NewOrg() string { return "/org/new" }
+
+// CreateOrg is create_org_path (POST|PUT|PATCH /org/create).
+func CreateOrg() string { return "/org/create" }
+
+// EditCurrentOrg is edit_current_org_path (GET /org/edit_current).
+func EditCurrentOrg() string { return "/org/edit_current" }
+
+// EditSelectOrg is edit_select_org_path (GET /org/edit_select).
+func EditSelectOrg() string { return "/org/edit_select" }
+
+// EditOrg is edit_org_path (GET /org/edit/(:id)).
+func EditOrg(id string) string { return withID("/org/edit", id) }
+
+// UpdateOrg is update_org_path (POST|PUT|PATCH /org/update/:id).
+func UpdateOrg(id string) string { return withID("/org/update", id) }
+
+// DeleteSelectOrg is delete_select_org_path (GET /org/delete_select).
+func DeleteSelectOrg() string { return "/org/delete_select" }
+
+// DeleteOrg is delete_org_path (GET /org/delete/(:id)).
+func DeleteOrg(id string) string { return withID("/org/delete", id) }
+
+// DestroyOrg is destroy_org_path (DELETE /org/destroy/:id).
+func DestroyOrg(id string) string { return withID("/org/destroy", id) }
+
+// ---------------------------------------------------------------------------
+// EMMA membership enrollment (EnrollmentController)
+// ---------------------------------------------------------------------------
+
+// EnrollmentIndex is enrollment_index_path (GET /enrollment).
+func EnrollmentIndex() string { return "/enrollment" }
+
+// ShowSelectEnrollment is show_select_enrollment_path.
+func ShowSelectEnrollment() string { return "/enrollment/show_select" }
+
+// ShowEnrollment is show_enrollment_path (GET /enrollment/show/(:id)).
+func ShowEnrollment(id string) string { return withID("/enrollment/show", id) }
+
+// NewEnrollment is new_enrollment_path (GET /enrollment/new).
+func NewEnrollment() string { return "/enrollment/new" }
+
+// CreateEnrollment is create_enrollment_path (POST|PUT|PATCH /enrollment/create).
+func CreateEnrollment() string { return "/enrollment/create" }
+
+// EditSelectEnrollment is edit_select_enrollment_path.
+func EditSelectEnrollment() string { return "/enrollment/edit_select" }
+
+// EditEnrollment is edit_enrollment_path (GET /enrollment/edit/(:id)).
+func EditEnrollment(id string) string { return withID("/enrollment/edit", id) }
+
+// UpdateEnrollment is update_enrollment_path (POST|PUT|PATCH /enrollment/update/:id).
+func UpdateEnrollment(id string) string { return withID("/enrollment/update", id) }
+
+// DeleteSelectEnrollment is delete_select_enrollment_path.
+func DeleteSelectEnrollment() string { return "/enrollment/delete_select" }
+
+// DeleteEnrollment is delete_enrollment_path (GET /enrollment/delete/(:id)).
+func DeleteEnrollment(id string) string { return withID("/enrollment/delete", id) }
+
+// DestroyEnrollment is destroy_enrollment_path (DELETE /enrollment/destroy/:id).
+func DestroyEnrollment(id string) string { return withID("/enrollment/destroy", id) }
+
+// FinalizeEnrollment is finalize_enrollment_path (POST /enrollment/finalize)
+// with its query parameters (id and the AccountMailer URL parameters).
+func FinalizeEnrollment(query url.Values) string {
+	if enc := query.Encode(); enc != "" {
+		return "/enrollment/finalize?" + enc
+	}
+	return "/enrollment/finalize"
+}
+
+// Enroll is the GET /enroll redirect to new_enrollment_path.
+func Enroll() string { return "/enroll" }

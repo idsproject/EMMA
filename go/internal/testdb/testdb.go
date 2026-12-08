@@ -8,6 +8,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"hash/crc32"
 	"net/url"
@@ -182,6 +183,40 @@ func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
 	if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('users','id'), 2000000000)"); err != nil {
 		t.Fatal(err)
 	}
+	enrollments := readFixtures(t, "enrollments.yml")
+	for i, label := range fileOrder(t, "enrollments.yml") {
+		// Rows are inserted in file order, as the Rails fixture loader
+		// does; created_at grows with it so that the implicit order of the
+		// model (created_at) is the file order.
+		created := now.Add(time.Duration(i) * time.Microsecond)
+		e := enrollments[label]
+		var domains []*string
+		if list, ok := e["ip_domain"].([]any); ok {
+			for _, d := range list {
+				s := fmt.Sprint(d)
+				domains = append(domains, &s)
+			}
+		}
+		var users []byte
+		if v, ok := e["org_users"]; ok && v != nil {
+			b, err := json.Marshal(v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			users = b
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO enrollments (id, short_name, long_name, ip_domain, org_users,
+			request_notes, admin_notes, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)`,
+			Identify(label), str(e["short_name"]), str(e["long_name"]), domains, users,
+			str(e["request_notes"]), str(e["admin_notes"]), created); err != nil {
+			t.Fatalf("enrollment %s: %v", label, err)
+		}
+	}
+	for _, table := range []string{"orgs", "enrollments"} {
+		if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('"+table+"','id'), 2000000000)"); err != nil {
+			t.Fatal(err)
+		}
+	}
 }
 
 // SetPassword gives a fixture user a bcrypt password (cost 4 for speed).
@@ -190,4 +225,25 @@ func SetPassword(t *testing.T, pool *pgxpool.Pool, email, hash string) {
 	if _, err := pool.Exec(context.Background(), "UPDATE users SET encrypted_password = $2 WHERE email = $1", email, hash); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// fileOrder returns the fixture labels of a file in file order.
+func fileOrder(t *testing.T, name string) []string {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join(root(t), "..", "test", "fixtures", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(src, &doc); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	var out []string
+	if len(doc.Content) > 0 {
+		m := doc.Content[0]
+		for i := 0; i+1 < len(m.Content); i += 2 {
+			out = append(out, m.Content[i].Value)
+		}
+	}
+	return out
 }

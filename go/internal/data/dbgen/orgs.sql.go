@@ -7,16 +7,141 @@ package dbgen
 
 import (
 	"context"
+	"time"
 )
+
+const countOrgManifests = `-- name: CountOrgManifests :one
+SELECT count(*) FROM manifests INNER JOIN users ON manifests.user_id = users.id
+WHERE users.org_id = $1
+`
+
+// Org#manifest_count (manifests through users)
+func (q *Queries) CountOrgManifests(ctx context.Context, orgID *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrgManifests, orgID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrgUploads = `-- name: CountOrgUploads :one
+SELECT count(*) FROM uploads INNER JOIN users ON uploads.user_id = users.id
+WHERE users.org_id = $1
+`
+
+// Org#upload_count (uploads through users)
+func (q *Queries) CountOrgUploads(ctx context.Context, orgID *int64) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrgUploads, orgID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrgsByLongName = `-- name: CountOrgsByLongName :one
+SELECT count(*) FROM orgs WHERE long_name = $1
+`
+
+func (q *Queries) CountOrgsByLongName(ctx context.Context, longName *string) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrgsByLongName, longName)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOrgsByShortName = `-- name: CountOrgsByShortName :one
+SELECT count(*) FROM orgs WHERE short_name = $1
+`
+
+func (q *Queries) CountOrgsByShortName(ctx context.Context, shortName *string) (int64, error) {
+	row := q.db.QueryRow(ctx, countOrgsByShortName, shortName)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const createOrg = `-- name: CreateOrg :one
+INSERT INTO orgs (
+    short_name, long_name, ip_domain, provider, contact, start_date, status,
+    status_date, info, history, ids_school_id, ids_library_id, created_at,
+    updated_at
+) VALUES (
+    $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+)
+RETURNING id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id
+`
+
+type CreateOrgParams struct {
+	ShortName    *string
+	LongName     *string
+	IpDomain     []*string
+	Provider     *string
+	Contact      []*int64
+	StartDate    *time.Time
+	Status       *string
+	StatusDate   *time.Time
+	Info         []byte
+	History      []byte
+	IdsSchoolID  *string
+	IdsLibraryID *string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+}
+
+func (q *Queries) CreateOrg(ctx context.Context, arg CreateOrgParams) (Org, error) {
+	row := q.db.QueryRow(ctx, createOrg,
+		arg.ShortName,
+		arg.LongName,
+		arg.IpDomain,
+		arg.Provider,
+		arg.Contact,
+		arg.StartDate,
+		arg.Status,
+		arg.StatusDate,
+		arg.Info,
+		arg.History,
+		arg.IdsSchoolID,
+		arg.IdsLibraryID,
+		arg.CreatedAt,
+		arg.UpdatedAt,
+	)
+	var i Org
+	err := row.Scan(
+		&i.ID,
+		&i.ShortName,
+		&i.LongName,
+		&i.IpDomain,
+		&i.Provider,
+		&i.Contact,
+		&i.StartDate,
+		&i.Status,
+		&i.StatusDate,
+		&i.Info,
+		&i.History,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IdsSchoolID,
+		&i.IdsLibraryID,
+	)
+	return i, err
+}
+
+const deleteOrg = `-- name: DeleteOrg :execrows
+DELETE FROM orgs WHERE id = $1
+`
+
+func (q *Queries) DeleteOrg(ctx context.Context, id int64) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOrg, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
 
 const getOrg = `-- name: GetOrg :one
 
 SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs WHERE id = $1
 `
 
-// Read-only queries for the "orgs" table needed by the Auth slice
-// (authorization, inactive-account checks, account form menus). Org
-// maintenance is translated with the Orgs slice.
+// Queries for the "orgs" table (app/models/org.rb).
 func (q *Queries) GetOrg(ctx context.Context, id int64) (Org, error) {
 	row := q.db.QueryRow(ctx, getOrg, id)
 	var i Org
@@ -38,6 +163,62 @@ func (q *Queries) GetOrg(ctx context.Context, id int64) (Org, error) {
 		&i.IdsLibraryID,
 	)
 	return i, err
+}
+
+const getOrgByName = `-- name: GetOrgByName :one
+SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs
+WHERE short_name = $1::text OR long_name = $1::text
+ORDER BY long_name, id
+LIMIT 1
+`
+
+// Org.instance_for(String): where(short_name: v).or(where(long_name: v)).first
+func (q *Queries) GetOrgByName(ctx context.Context, name string) (Org, error) {
+	row := q.db.QueryRow(ctx, getOrgByName, name)
+	var i Org
+	err := row.Scan(
+		&i.ID,
+		&i.ShortName,
+		&i.LongName,
+		&i.IpDomain,
+		&i.Provider,
+		&i.Contact,
+		&i.StartDate,
+		&i.Status,
+		&i.StatusDate,
+		&i.Info,
+		&i.History,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IdsSchoolID,
+		&i.IdsLibraryID,
+	)
+	return i, err
+}
+
+const listOrgUserIDs = `-- name: ListOrgUserIDs :many
+SELECT id FROM users WHERE org_id = $1 ORDER BY id
+`
+
+// Org#user_ids
+func (q *Queries) ListOrgUserIDs(ctx context.Context, orgID *int64) ([]int64, error) {
+	rows, err := q.db.Query(ctx, listOrgUserIDs, orgID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listOrgs = `-- name: ListOrgs :many
@@ -78,4 +259,272 @@ func (q *Queries) ListOrgs(ctx context.Context) ([]Org, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const listOrgsByIDs = `-- name: ListOrgsByIDs :many
+SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs WHERE id = ANY($1::bigint[]) ORDER BY long_name, id
+`
+
+func (q *Queries) ListOrgsByIDs(ctx context.Context, ids []int64) ([]Org, error) {
+	rows, err := q.db.Query(ctx, listOrgsByIDs, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Org
+	for rows.Next() {
+		var i Org
+		if err := rows.Scan(
+			&i.ID,
+			&i.ShortName,
+			&i.LongName,
+			&i.IpDomain,
+			&i.Provider,
+			&i.Contact,
+			&i.StartDate,
+			&i.Status,
+			&i.StatusDate,
+			&i.Info,
+			&i.History,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.IdsSchoolID,
+			&i.IdsLibraryID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOrgsByName = `-- name: ListOrgsByName :many
+SELECT id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id FROM orgs ORDER BY long_name, id
+`
+
+// Org.implicit_order_column = :long_name
+func (q *Queries) ListOrgsByName(ctx context.Context) ([]Org, error) {
+	rows, err := q.db.Query(ctx, listOrgsByName)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Org
+	for rows.Next() {
+		var i Org
+		if err := rows.Scan(
+			&i.ID,
+			&i.ShortName,
+			&i.LongName,
+			&i.IpDomain,
+			&i.Provider,
+			&i.Contact,
+			&i.StartDate,
+			&i.Status,
+			&i.StatusDate,
+			&i.Info,
+			&i.History,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.IdsSchoolID,
+			&i.IdsLibraryID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listUsersByIDs = `-- name: ListUsersByIDs :many
+SELECT id, email, encrypted_password, reset_password_token, reset_password_sent_at, remember_created_at, created_at, updated_at, first_name, last_name, access_token, refresh_token, sign_in_count, current_sign_in_at, last_sign_in_at, current_sign_in_ip, last_sign_in_ip, effective_id, provider, preferred_email, phone, address, status, status_date, org_id, role FROM users WHERE id = ANY($1::bigint[]) ORDER BY id
+`
+
+// Org#contacts: User.where(id: contact)
+func (q *Queries) ListUsersByIDs(ctx context.Context, ids []int64) ([]User, error) {
+	rows, err := q.db.Query(ctx, listUsersByIDs, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.Email,
+			&i.EncryptedPassword,
+			&i.ResetPasswordToken,
+			&i.ResetPasswordSentAt,
+			&i.RememberCreatedAt,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.FirstName,
+			&i.LastName,
+			&i.AccessToken,
+			&i.RefreshToken,
+			&i.SignInCount,
+			&i.CurrentSignInAt,
+			&i.LastSignInAt,
+			&i.CurrentSignInIp,
+			&i.LastSignInIp,
+			&i.EffectiveID,
+			&i.Provider,
+			&i.PreferredEmail,
+			&i.Phone,
+			&i.Address,
+			&i.Status,
+			&i.StatusDate,
+			&i.OrgID,
+			&i.Role,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const maxOrgID = `-- name: MaxOrgID :one
+SELECT coalesce(max(id), 0)::bigint FROM orgs
+`
+
+func (q *Queries) MaxOrgID(ctx context.Context) (int64, error) {
+	row := q.db.QueryRow(ctx, maxOrgID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const resetOrgsSequence = `-- name: ResetOrgsSequence :exec
+SELECT setval(pg_get_serial_sequence('orgs', 'id'), coalesce(max(id), 0) + 1, false) FROM orgs
+`
+
+// conn.reset_pk_sequence!(Org.table_name)
+func (q *Queries) ResetOrgsSequence(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, resetOrgsSequence)
+	return err
+}
+
+const resetUsersSequence = `-- name: ResetUsersSequence :exec
+SELECT setval(pg_get_serial_sequence('users', 'id'), coalesce(max(id), 0) + 1, false) FROM users
+`
+
+// conn.reset_pk_sequence!(User.table_name)
+func (q *Queries) ResetUsersSequence(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, resetUsersSequence)
+	return err
+}
+
+const setOrgContact = `-- name: SetOrgContact :exec
+UPDATE orgs SET contact = $2 WHERE id = $1
+`
+
+type SetOrgContactParams struct {
+	ID      int64
+	Contact []*int64
+}
+
+// org.update_columns(contact: ...) (no callbacks, no timestamp change)
+func (q *Queries) SetOrgContact(ctx context.Context, arg SetOrgContactParams) error {
+	_, err := q.db.Exec(ctx, setOrgContact, arg.ID, arg.Contact)
+	return err
+}
+
+const setOrgUsersStatus = `-- name: SetOrgUsersStatus :exec
+UPDATE users SET status = $2 WHERE org_id = $1
+`
+
+type SetOrgUsersStatusParams struct {
+	OrgID  *int64
+	Status *string
+}
+
+// Org#update_users: users.each { _1.update_column(:status, new_status) }
+func (q *Queries) SetOrgUsersStatus(ctx context.Context, arg SetOrgUsersStatusParams) error {
+	_, err := q.db.Exec(ctx, setOrgUsersStatus, arg.OrgID, arg.Status)
+	return err
+}
+
+const updateOrg = `-- name: UpdateOrg :one
+UPDATE orgs SET
+    short_name     = $2,
+    long_name      = $3,
+    ip_domain      = $4,
+    provider       = $5,
+    contact        = $6,
+    start_date     = $7,
+    status         = $8,
+    status_date    = $9,
+    info           = $10,
+    history        = $11,
+    ids_school_id  = $12,
+    ids_library_id = $13,
+    updated_at     = $14
+WHERE id = $1
+RETURNING id, short_name, long_name, ip_domain, provider, contact, start_date, status, status_date, info, history, created_at, updated_at, ids_school_id, ids_library_id
+`
+
+type UpdateOrgParams struct {
+	ID           int64
+	ShortName    *string
+	LongName     *string
+	IpDomain     []*string
+	Provider     *string
+	Contact      []*int64
+	StartDate    *time.Time
+	Status       *string
+	StatusDate   *time.Time
+	Info         []byte
+	History      []byte
+	IdsSchoolID  *string
+	IdsLibraryID *string
+	UpdatedAt    time.Time
+}
+
+func (q *Queries) UpdateOrg(ctx context.Context, arg UpdateOrgParams) (Org, error) {
+	row := q.db.QueryRow(ctx, updateOrg,
+		arg.ID,
+		arg.ShortName,
+		arg.LongName,
+		arg.IpDomain,
+		arg.Provider,
+		arg.Contact,
+		arg.StartDate,
+		arg.Status,
+		arg.StatusDate,
+		arg.Info,
+		arg.History,
+		arg.IdsSchoolID,
+		arg.IdsLibraryID,
+		arg.UpdatedAt,
+	)
+	var i Org
+	err := row.Scan(
+		&i.ID,
+		&i.ShortName,
+		&i.LongName,
+		&i.IpDomain,
+		&i.Provider,
+		&i.Contact,
+		&i.StartDate,
+		&i.Status,
+		&i.StatusDate,
+		&i.Info,
+		&i.History,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.IdsSchoolID,
+		&i.IdsLibraryID,
+	)
+	return i, err
 }

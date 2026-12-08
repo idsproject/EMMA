@@ -281,3 +281,15 @@ func TestNoDroppedRoutes(t *testing.T) {
 		}
 	}
 }
+
+// TestUpdateRoutesNoRawPost checks that the org and enrollment update routes
+// use VIA_UPDATE (PUT, PATCH): a raw POST without `_method` has no route,
+// as in Rails (ActionController::RoutingError).
+func TestUpdateRoutesNoRawPost(t *testing.T) {
+	h := localApp(t).Handler()
+	for _, p := range []string{"/org/update/1", "/enrollment/update/1"} {
+		if rec := do(t, h, http.MethodPost, p, nil); rec.Code != http.StatusNotFound {
+			t.Errorf("POST %s: status %d, want 404", p, rec.Code)
+		}
+	}
+}

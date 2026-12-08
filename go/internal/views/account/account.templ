@@ -71,9 +71,6 @@ templ TableView(t Table) {
 			</tr>
 		</thead>
 		<tbody role="rowgroup">
-			if len(t.Rows) == 0 {
-				<tr role="row" aria-rowindex="2"><td role="cell" colspan={ itoa(len(t.Columns)) }><div class="number empty">NONE FOUND</div></td></tr>
-			}
 			for r, row := range t.Rows {
 				<tr role="row" aria-rowindex={ itoa(r + 2) }>
 					for i, c := range row {

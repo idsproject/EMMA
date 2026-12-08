@@ -1,0 +1,20 @@
+{{/* Welcome message to the manager of a new organization (AccountMailer
+     new_org_email / new_man_email). The Rails application fetched this body
+     from https://emma.uvacreate.virginia.edu/jmu2m/welcome.new.manager.html
+     (en.emma.mail.new_org.body); section 4f: served locally instead. */}}
+{{/* TODO: IDS Network wording (placeholder). */}}
+<h1>{{.Heading}}</h1>
+
+<p>
+  An account has been created for you, and an organization has been created in
+  EMMA for your school.
+  As the person who initiated EMMA enrollment for your organization, you have
+  been made the local manager of EMMA accounts for your school.
+</p>
+<p>
+  Once signed in as a Manager, you can add accounts for other users at your
+  organization.
+  If you need assistance, please contact us at {{.HelpEmail}}.
+</p>
+
+{{.TestBody}}

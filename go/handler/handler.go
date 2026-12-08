@@ -31,6 +31,7 @@ type Deps struct {
 	Redirector web.Redirector
 	HTTPClient *http.Client
 	*AuthDeps
+	*OrgDeps
 }
 
 // logger returns the request-scoped logger.

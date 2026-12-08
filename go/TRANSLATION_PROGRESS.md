@@ -9,7 +9,7 @@ checks listed for that slice.
 | 1 | Foundation | done |
 | 1a | EMMA Unified Index | done |
 | 2 | Auth | done |
-| 3 | Orgs and enrollment | not started |
+| 3 | Orgs and enrollment | done |
 | 4 | Search | not started |
 | 5 | Uploads | not started |
 | 6 | Manifests and bulk | not started |
@@ -537,3 +537,267 @@ Carried forward: keyboard-only pass of the slice 2 pages, to be done
 together with slice 3. Deferred: Rails system tests needing port 80 or
 later slices (rerun after slice 8); real OIDC issuer (Q6); SMTP delivery
 (deployment).
+
+---
+
+## Slice 3: Orgs and enrollment
+
+- **Status:** built, validation pending
+- **Date:** 2026-12-08
+
+### Rails files translated
+
+- Routes: `config/routes.rb` organization section (`resources :org, only:
+  :index`, `/org/index`, `/org/list_all`, show/show_current/show_select,
+  new/create, edit/edit_current/edit_select/update, delete/delete_select/
+  destroy, `GET /org/:id` → edit with `id: CURRENT`) and enrollment section
+  (`/enrollment`, `/enrollment/index`, show/show_select, new/create,
+  edit/edit_select/update, delete/delete_select/destroy, `POST
+  /enrollment/finalize`, `GET /enroll` → 301 `/enrollment/new`).
+- Controllers: `org_controller.rb`, `enrollment_controller.rb`; concerns
+  `org_concern.rb` (current_id?, current_id, current_get/post_params,
+  find/new/create/edit/update/delete/destroy_record authorization,
+  check_unique, default_fallback_location), `enrollment_concern.rb`
+  (create_record with reCAPTCHA and contact check, check_unique against orgs
+  and enrollments, finalize_enrollment, new_users_email?),
+  `mail_concern.rb` (all generate_* methods, mail_parameter?), the
+  ModelConcern / ResponseConcern parts these use (post_redirect,
+  post_response, error_response, failure_status, redir_params, expand_ids),
+  `UserConcern#authenticate_admin!` / `#role_failure`.
+- Models: `org.rb` (instance_for, contacts, user_ids, upload/manifest
+  counts, normalize_names!, normalize_long/short_name, before_update
+  update_users), `org/assignable.rb` (normalize_attributes, abbreviate_org),
+  `org/paginator.rb` (not pageable), `enrollment.rb` (user_list,
+  requesting_user, prepare_user_list, complete_enrollment with sequence
+  reset and retry), `enrollment/assignable.rb` (normalize_users,
+  normalize_notes); Record::Assignable array/textarea splitting.
+- Decorators/helpers: `org_decorator.rb`, `orgs_decorator.rb`,
+  `enrollment_decorator.rb` (org_users subfields, finalize_button,
+  table_org_users_value, EMPTY_VALUE), `enrollments_decorator.rb`,
+  `enrollment_helper.rb` (production_enroll_link), `recaptcha_helper.rb`,
+  and the BaseDecorator / BaseCollectionDecorator parts (render_table,
+  details, list_row, model_form, form_hidden, status_marker, items_menu,
+  action_list, delete_form, page controls).
+- Views: `app/views/org/**` and `app/views/enrollment/**` (HTML, JSON,
+  XML), `app/views/account_mailer/**`, `app/views/enrollment_mailer/**`,
+  `layouts/mailer.{html,text}.erb`.
+- Mailers/jobs: `application_mailer.rb` (email_elements,
+  interpolate_message!, format_body, wrap_lines, as_text, join_addresses),
+  `account_mailer.rb`, `enrollment_mailer.rb`, `app/jobs/mailer_job.rb`.
+- Locales (read, verbatim): `record/org.en.yml`, `record/enrollment.en.yml`,
+  `page.en.yml` org/enrollment sections, `term.en.yml` org/enrollment,
+  `mail.en.yml`, `project.en.yml`, `type/account.en.yml` (MemberStatus).
+- Tests: `test/controllers/org_controller_test.rb`,
+  `test/controllers/enrollment_controller_test.rb`,
+  `test/models/org_test.rb`, `test/models/enrollment_test.rb`, the mailer
+  previews (assertions in `app/org_test.go`, `internal/data/orgs_test.go`,
+  `internal/mail/mail_test.go`); fixtures `orgs.yml`, `enrollments.yml`.
+
+### Go packages added
+
+`handler/{org,enrollment,model_support}.go`, `internal/views/model`
+(generic model pages: table, details, form, menus, delete page, page
+controls, action links), `internal/views/org`, `internal/views/enrollment`,
+`internal/views/content` (embedded mail templates, section 4f),
+`internal/mail/mailer.go` (ApplicationMailer, AccountMailer,
+EnrollmentMailer), `internal/jobs` (MailerJob River worker, deliverers),
+`internal/recaptcha`, `internal/data/{orgs,enrollments}.go` with sqlc
+queries `internal/data/queries/{orgs,enrollments}.sql`,
+`docs/selectors/3.md`, `testdata/golden/3/`,
+`testdata/contract/axe_slice3.js`.
+
+### Edits to earlier slices
+
+- `handler/account_write.go`: `welcomeEmails` now sends the AccountMailer
+  messages through MailConcern (slice 2 only logged them).
+- `handler/handler.go`: `Deps` embeds `*OrgDeps`.
+- `internal/auth/guards.go`: `Guards.AuthenticateAdmin`
+  (authenticate_admin! / role_failure).
+- `internal/mail/mail.go`: `Message` gains From, CC, BCC, Reply-To and a
+  text part (multipart/alternative); `Encode`; header-injection checks for
+  every header.
+- `internal/config`: `CONTACT_EMAIL`, `ENROLL_EMAIL`, `RECAPTCHA_*`
+  settings and the two new start-up refusals; `config_test.go` and
+  `app/gateway_test.go` give production-mode tests these settings.
+- `internal/data/models.go` (`Enrollments`), `internal/data/orgs.go`
+  (write queries and helpers; `queries/orgs.sql` replaced the read-only
+  file), `sqlc.yaml` (enrollments.ip_domain override), regenerated
+  `internal/data/dbgen`.
+- `internal/testdb`: loads `enrollments.yml` in file order.
+- `internal/views/layout`: `Options.Scripts` / `Head.Scripts` (async
+  external scripts in `<head>`, used for the reCAPTCHA API script).
+- `internal/views/account/account.templ`: an empty account table has an
+  empty `<tbody>` as in Rails (the "NONE FOUND" row broke
+  `check_item_table` on org pages without users).
+- `internal/web/format.go`: `ExplicitFormat` (redirects keep a `.json` /
+  `.xml` suffix only when the request gave one, as `params[:format]`).
+- `internal/paths`: org and enrollment helpers.
+- `app/app.go`, `app/routes.go`, `app/server.go`: OrgDeps wiring, River
+  client started with the server and stopped at shutdown, org/enrollment
+  route groups.
+- `go.mod`: github.com/riverqueue/river v0.51.2 and
+  riverdriver/riverpgxv5 v0.51.2 (same version as the River migrations
+  copied in slice 1) with riverdriver, rivershared, rivertype v0.51.2 and
+  tidwall gjson v1.20.0 / sjson v1.2.5 / match v1.2.0 / pretty v1.2.1;
+  CVE scan: no known vulnerabilities.
+- `app/routes.go` (post-validation fix): `router.MethodNotAllowed(http.NotFound)`.
+  Rails has no 405; a path routed only for other methods is a RoutingError
+  (404). This applies to every EMMA route, e.g. a raw `POST
+  /account/update/:id` is now 404 instead of chi's 405. emma-index keeps
+  its own router and is unchanged.
+- `go/.gitignore` (new): ignores the built binaries `/emma`, `/emma-index`
+  and `*.test`; the `go/emma` binary committed by mistake is removed from
+  the index (`git rm --cached`).
+
+### Decisions and deliberate differences
+
+- IDS member mapping (section 4b.7): `ids_school_id` / `ids_library_id`
+  are shown on the org form and details for administrators only and only
+  administrators can set them; labels are defined in Go
+  (`internal/views/org`) because the locale files stay verbatim. They are
+  left out of the org JSON/XML (byte parity with Rails).
+- Contact addresses: `CONTACT_EMAIL` (also HELP_EMAIL) and `ENROLL_EMAIL`
+  replace `en.emma.contact.email` / `en.emma.enroll.email` wherever pages
+  and emails use them. `DEPLOYMENT=local` defaults to
+  `emma-contact@example.org` / `emma-enroll@example.org`; staging and
+  production refuse to start without them. The mailing list address/site
+  still come from `project.en.yml` (UVA values; to be replaced when IDS
+  Network has a list).
+- reCAPTCHA (v2 invisible, as Rails): active for non-administrators when
+  `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` are set; staging and
+  production refuse to start without them; a local instance without keys
+  runs unverified (logged at start-up). Verification posts to the
+  recaptcha.net siteverify endpoint with a 3 s timeout.
+- Enrollment requests are rate limited per client IP (10 per 5 minutes,
+  the sign-in limits; 429 with Retry-After); administrators are exempt.
+- Mail: messages are rendered when queued and delivered by the River
+  MailerJob worker (queue `default`, 5 attempts); River keeps the result in
+  `river_job` (the Rails JobResult record is not written). Local instances
+  only log messages. Only administrators may override `to`, `from`, `cc`,
+  `bcc` and `subject` through URL/form parameters (Rails let anyone,
+  including the anonymous enrollment form, set them). The enrollment
+  ticket is sent from ENROLL_EMAIL with the requester as Reply-To (Rails
+  used the requester's address as From).
+- Mail content (section 4f): the new-organization / new-manager welcome
+  body, which Rails fetched from emma.uvacreate.virginia.edu, is a local
+  placeholder (`internal/views/content/mail/new_org.html`, TODO for IDS
+  Network wording); the new-user and enrollment-request bodies translate
+  the Rails partials (the new-user text still names UVA; TODO for IDS
+  wording). Text parts match Rails byte for byte.
+- Mass assignment is limited to the user-editable fields
+  (`data.OrgAssignableFields`, `data.EnrollmentAssignableFields`);
+  `admin_notes` only from administrators.
+- The org contact menu lists every account for administrators and only
+  the organization's own accounts for managers (Rails listed every account
+  to managers).
+- Rails bugs not reproduced: `Org.normalize_names!` called the instance
+  method `abbreviate_org` on the class, so creating an org or enrollment
+  without an abbreviation raised; Go derives the abbreviation. Rails answered
+  a manager asking for a nonexistent org with another org's name in the
+  message.
+- "Not found" messages use `emma.term._common.not_found` ("Record N not
+  found"); Rails picked the upload term ("Entry N not found").
+- Status markers interpolate the field label into the tooltip ("'Full
+  Name' is a required field"); Rails showed the raw "%{this}" placeholder.
+  Subfield labels of org_users carry no `data-field` / `data-required`
+  (model-form.js set `aria-required` on them, an axe violation); the name
+  attribute Rails put on those labels is dropped.
+- Org show pages do not have the uploads and manifests sections yet
+  (slices 5 and 6); their selectors are listed under "Deferred to later
+  slices" in `docs/selectors/3.md`, not as slice 3 fixed selectors.
+- `/org/update/:id` and `/enrollment/update/:id` accept PUT and PATCH only
+  (Rails `VIA_UPDATE`); a raw POST without `_method` is 404
+  (`TestUpdateRoutesNoRawPost`). Create routes keep PUT/PATCH/POST
+  (`VIA_CREATE`).
+- Empty model tables have an empty tbody (as Rails).
+
+### Checks passed (run during the transformation)
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with `DB_URL`
+  (scratch schemas, fixtures loaded) and without it.
+- Status codes and redirects: 396 GET requests (anonymous, test_adm,
+  test_man_1, test_dso_1; HTML and JSON Accept) recorded from the Rails
+  app (`testdata/golden/3/status_matrix.json`) are replayed by
+  `TestStatusMatrix3`; all match except one deliberate difference
+  (manager, nonexistent org). Write actions (org create/update/destroy,
+  enrollment create/update/destroy/finalize, error paths) compared
+  against Rails by hand: same statuses, redirects and flash messages.
+- Golden JSON/XML recorded from Rails (`/org/list_all`, `/org/show/:id`,
+  `/org/show_current`, `/enrollment`, `/enrollment/show/:id`, 401 for
+  anonymous) byte-equal after normalizing timestamps, host and the
+  upload/manifest counts (`TestGoldenOrgEnrollment`).
+- Mailer text parts byte-equal to the Rails messages
+  (`internal/mail/mail_test.go`, `testdata/golden/3/mail_*.txt`).
+- Element signatures (tag, id, classes, data-*, names) of the org and
+  enrollment pages compared with the Rails pages: equal except the
+  deliberate differences above.
+- Selectors: every block of `docs/selectors/3.md` matches the Go pages
+  (`TestSelectors3`).
+- axe-core 4.x (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa): 0 violations
+  on 22 pages (anonymous enrollment form; admin org list/show/menus/new/
+  edit/delete and enrollment index/show/menus/new/edit/delete; manager org
+  show_current/edit_current/show_select; member org show_current and
+  enrollment form):
+  `NODE_PATH=<npx cache>/node_modules CHROMEDRIVER=<chromedriver> node testdata/contract/axe_slice3.js http://localhost:8098 980190962 336732200 220024780`.
+- Rails system tests against Go (`APP_HOST=http://localhost:8098
+  DBNAME=emma_go_test bin/rails test test/system/orgs_test.rb
+  test/system/enrollments_test.rb`): orgs 15/41, enrollments 11/28 pass;
+  every failure is one of the pending causes below.
+
+### Checks pending
+
+1. **Rails system tests, port-dependent assertions** (select-menu action
+   and current-URL comparisons against `http://localhost:8098`): rerun with
+   Go on port 80: `sudo setcap cap_net_bind_service=+ep /tmp/emma-go`,
+   `SERVERPORT=80`, then
+   `APP_HOST=http://localhost DBNAME=emma_go_test bin/rails test test/system/orgs_test.rb test/system/enrollments_test.rb`.
+2. **Rails system tests needing later slices**: every test that signs in
+   from a fresh session lands on `/home/dashboard` (slice 8) and expects
+   its "Signed in" flash; the enrollment `new` tests end on `/home/welcome`
+   (slice 8); org `show` / `show_current` check `.uploads-section` and
+   `.manifests-section` (slices 5 and 6). Rerun both files after those
+   slices.
+3. **Keyboard-only pass** (manual; combined checklist for the slice 2
+   pages carried forward and the slice 3 pages), Tab / Shift+Tab / Enter /
+   Space / Escape on a Go server started with
+   `DEPLOYMENT=local EMMA_TEST_SIGN_IN=true SERVERPORT=8098`:
+   - signed out: `/users/sign_in` (inline form toggles, remember-me, reset
+     form, test sign-in links), `/users/sign_in_local`,
+     `/users/password/new`, `/enrollment/new` (all fields, org_users
+     subfields, comments, Send/Cancel, production-enroll link);
+   - as test_adm: `/account/list_all`, `/account/show_current`,
+     `/account/new`, `/account/edit/336732200`, `/account/show_select`
+     (Select2 menu), `/account/delete/220024780`, `/org/list_all` (table,
+     sort toggles, row icons, page controls, skip-nav), `/org/show/980190962`
+     (details, users table), `/org/show_select`, `/org/new` (field-group
+     filter, Contact and Status menus, IDS fields), `/org/edit/336732200`,
+     `/org/delete/220024780` (More toggle, Delete, Cancel), `/enrollment`,
+     `/enrollment/show/980190962` (Create New Organization button),
+     `/enrollment/edit/980190962`, `/enrollment/delete/220024780`;
+   - as test_man_1: `/account/list_org`, `/org/show_current`,
+     `/org/edit_current`;
+   - as test_dso_1: `/account/edit_current`, `/users/edit`, sign-out.
+4. **reCAPTCHA with real keys**: only exercised against a stub siteverify
+   service; needs IDS Network site/secret keys (`RECAPTCHA_SITE_KEY`,
+   `RECAPTCHA_SECRET_KEY`) and a browser pass of the enrollment form.
+5. **SMTP delivery** of the AccountMailer / EnrollmentMailer messages:
+   not exercised (local mode logs them); needs the IDS SMTP relay
+   (`SMTP_DOMAIN`, `SMTP_PORT`) and real `CONTACT_EMAIL` / `ENROLL_EMAIL`.
+6. **IDS Network wording** for the welcome emails
+   (`internal/views/content/mail/new_org.html`, `new_user.html`).
+
+### TODO markers for section 9 questions
+
+- `TODO(Q2)` in `internal/views/org/org.go` (keyed gateway routes that
+  will authorize against `orgs.ids_school_id` / `ids_library_id`).
+- Q6 (campus sign-in) is unchanged; the org `ip_domain` field still
+  describes Shibboleth hosts (locale text kept verbatim).
+
+Maintainer validation, slice 3 (2026-12-08): build, vet and tests pass;
+combined keyboard-only pass of slice 2 and slice 3 pages done. 200% zoom:
+forms reflow, header scrolls away, wide tables scroll horizontally; two
+layout defects found (header tagline overlaps the deployment banner; the
+floating scroll-down button covers content), moved to a slice 1 rework.
+Merged as a squash commit so the stray go/emma binary stays out of the
+history. Deferred: real reCAPTCHA keys, SMTP, IDS contact addresses and
+wording (deployment); Rails system tests needing port 80 or slices 5, 6, 8.

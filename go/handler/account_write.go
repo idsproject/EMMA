@@ -12,7 +12,6 @@ import (
 
 	"github.com/idsproject/emma/internal/auth"
 	"github.com/idsproject/emma/internal/authz"
-	"github.com/idsproject/emma/internal/config"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/gateway"
 	"github.com/idsproject/emma/internal/paths"
@@ -141,7 +140,7 @@ func (h *AccountHandler) Create(w http.ResponseWriter, r *http.Request) {
 		h.postError(w, r, err, "")
 		return
 	}
-	h.welcomeEmails(r, u, flags, true)
+	h.welcomeEmails(r, id, u, flags, true)
 	h.postSuccess(w, r, http.StatusCreated, "", u.Email)
 }
 
@@ -208,33 +207,21 @@ func (h *AccountHandler) createRecord(r *http.Request, id *auth.Identity, attr m
 	return created, f, nil
 }
 
-// welcomeEmails reports the AccountMailer welcome emails that MailConcern
-// would generate. Sending them belongs to the Orgs and enrollment slice
-// (mailers); this slice only logs them.
-func (h *AccountHandler) welcomeEmails(r *http.Request, u *data.User, f mailFlags, create bool) {
-	q := ""
-	if v := params(r, "")["welcome"]; len(v) > 0 {
-		q = v[len(v)-1]
-	}
-	send := config.IsTrue(q)
-	if h.Config.IsProduction() {
-		send = !config.IsFalse(q)
-	}
-	if !send {
+// welcomeEmails sends the AccountMailer welcome emails that MailConcern
+// generates after creating (create) or updating an account
+// (AccountController#create / #update).
+func (h *AccountHandler) welcomeEmails(r *http.Request, id *auth.Identity, u *data.User, f mailFlags, create bool) {
+	if !h.sendWelcomeEmail(r) {
 		return
 	}
-	var mails []string
 	if f.newOrgMan {
-		mails = append(mails, "new_org_email")
+		h.generateNewOrgEmail(r, id, u)
 	}
 	if f.newMan {
-		mails = append(mails, "new_man_email")
+		h.generateNewManEmail(r, id, u)
 	}
 	if create && f.newUser {
-		mails = append(mails, "new_user_email")
-	}
-	if len(mails) > 0 {
-		h.logger(r).Info("welcome email not sent (AccountMailer is translated with slice 3)", "user", u.Email, "mail", mails)
+		h.generateNewUserEmail(r, id, u)
 	}
 }
 
@@ -447,7 +434,7 @@ func (h *AccountHandler) Update(w http.ResponseWriter, r *http.Request) {
 		h.postError(w, r, err, redir)
 		return
 	}
-	h.welcomeEmails(r, u, flags, false)
+	h.welcomeEmails(r, id, u, flags, false)
 	h.postSuccess(w, r, http.StatusOK, redir, u.Email)
 }
 
