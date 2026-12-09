@@ -1,0 +1,526 @@
+{
+  "entries": [
+    {
+      "input": "isbn:9780756633905",
+      "type": "isbn",
+      "value": "9780756633905",
+      "to_s": "isbn:9780756633905",
+      "valid": true,
+      "cast": "isbn:9780756633905"
+    },
+    {
+      "input": "9780756633905",
+      "type": "isbn",
+      "value": "9780756633905",
+      "to_s": "isbn:9780756633905",
+      "valid": true,
+      "cast": "isbn:9780756633905"
+    },
+    {
+      "input": "isbn:9780756633900",
+      "type": "isbn",
+      "value": "9780756633900",
+      "to_s": "isbn:9780756633900",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "978-0-7566-3390-5",
+      "type": "isbn",
+      "value": "9780756633905",
+      "to_s": "isbn:9780756633905",
+      "valid": true,
+      "cast": "isbn:9780756633905"
+    },
+    {
+      "input": "ISBN 0-8018-1149-X",
+      "type": "isbn",
+      "value": "080181149X",
+      "to_s": "isbn:080181149X",
+      "valid": true,
+      "cast": "isbn:080181149X"
+    },
+    {
+      "input": "080181149X",
+      "type": "isbn",
+      "value": "080181149X",
+      "to_s": "isbn:080181149X",
+      "valid": true,
+      "cast": "isbn:080181149X"
+    },
+    {
+      "input": "080181149x",
+      "type": "isbn",
+      "value": "080181149x",
+      "to_s": "isbn:080181149x",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "isbn:080181149X",
+      "type": "isbn",
+      "value": "080181149X",
+      "to_s": "isbn:080181149X",
+      "valid": true,
+      "cast": "isbn:080181149X"
+    },
+    {
+      "input": "isbn:0801811490",
+      "type": "isbn",
+      "value": "0801811490",
+      "to_s": "isbn:0801811490",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "isbn:97807566339",
+      "type": "isbn",
+      "value": "97807566339",
+      "to_s": "isbn:97807566339",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "9780756633",
+      "type": "oclc",
+      "value": "9780756633",
+      "to_s": "oclc:9780756633",
+      "valid": true,
+      "cast": "oclc:9780756633"
+    },
+    {
+      "input": "lccn:2018012345",
+      "type": "lccn",
+      "value": "2018012345",
+      "to_s": "lccn:2018012345",
+      "valid": true,
+      "cast": "lccn:2018012345"
+    },
+    {
+      "input": "2018012345",
+      "type": "lccn",
+      "value": "2018012345",
+      "to_s": "lccn:2018012345",
+      "valid": true,
+      "cast": "lccn:2018012345"
+    },
+    {
+      "input": "lccn:2018012",
+      "type": "lccn",
+      "value": "2018012",
+      "to_s": "lccn:2018012",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "lccn:67012671",
+      "type": "lccn",
+      "value": "67012671",
+      "to_s": "lccn:67012671",
+      "valid": true,
+      "cast": "lccn:67012671"
+    },
+    {
+      "input": "67012671",
+      "type": "issn",
+      "value": "67012671",
+      "to_s": "issn:67012671",
+      "valid": true,
+      "cast": "issn:67012671"
+    },
+    {
+      "input": "lccn:n  79021164",
+      "type": "lccn",
+      "value": "n  79021164",
+      "to_s": "lccn:n  79021164",
+      "valid": true,
+      "cast": "lccn:n  79021164"
+    },
+    {
+      "input": "lccn:sh2001000147/xyz",
+      "type": "lccn",
+      "value": "sh2001000147/xyz",
+      "to_s": "lccn:sh2001000147/xyz",
+      "valid": true,
+      "cast": "lccn:sh2001000147/xyz"
+    },
+    {
+      "input": "oclc:3012345678",
+      "type": "oclc",
+      "value": "3012345678",
+      "to_s": "oclc:3012345678",
+      "valid": true,
+      "cast": "oclc:3012345678"
+    },
+    {
+      "input": "3012345678",
+      "type": "oclc",
+      "value": "3012345678",
+      "to_s": "oclc:3012345678",
+      "valid": true,
+      "cast": "oclc:3012345678"
+    },
+    {
+      "input": "oclc:301234567800",
+      "type": "oclc",
+      "value": "301234567800",
+      "to_s": "oclc:301234567800",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "oclc:355867",
+      "type": "oclc",
+      "value": "00355867",
+      "to_s": "oclc:00355867",
+      "valid": true,
+      "cast": "oclc:00355867"
+    },
+    {
+      "input": "355867",
+      "type": "oclc",
+      "value": "00355867",
+      "to_s": "oclc:00355867",
+      "valid": true,
+      "cast": "oclc:00355867"
+    },
+    {
+      "input": "ocm12345678",
+      "type": "oclc",
+      "value": "012345678",
+      "to_s": "oclc:012345678",
+      "valid": true,
+      "cast": "oclc:012345678"
+    },
+    {
+      "input": "ocn01234567",
+      "type": "oclc",
+      "value": "01234567",
+      "to_s": "oclc:01234567",
+      "valid": true,
+      "cast": "oclc:01234567"
+    },
+    {
+      "input": "on1234567890",
+      "type": "oclc",
+      "value": "1234567890",
+      "to_s": "oclc:1234567890",
+      "valid": true,
+      "cast": "oclc:1234567890"
+    },
+    {
+      "input": "(OCoLC)12345678",
+      "type": "oclc",
+      "value": "12345678",
+      "to_s": "oclc:12345678",
+      "valid": true,
+      "cast": "oclc:12345678"
+    },
+    {
+      "input": "OCoLC:1234",
+      "type": "oclc",
+      "value": "00001234",
+      "to_s": "oclc:00001234",
+      "valid": true,
+      "cast": "oclc:00001234"
+    },
+    {
+      "input": "oclc:0012345678",
+      "type": "oclc",
+      "value": "0012345678",
+      "to_s": "oclc:0012345678",
+      "valid": true,
+      "cast": "oclc:0012345678"
+    },
+    {
+      "input": "doi:10.26717/bjstr.2024.55.008734",
+      "type": "doi",
+      "value": "10.26717/bjstr.2024.55.008734",
+      "to_s": "doi:10.26717/bjstr.2024.55.008734",
+      "valid": true,
+      "cast": "doi:10.26717/bjstr.2024.55.008734"
+    },
+    {
+      "input": "10.26717/bjstr.2024.55.008734",
+      "type": "doi",
+      "value": "10.26717/bjstr.2024.55.008734",
+      "to_s": "doi:10.26717/bjstr.2024.55.008734",
+      "valid": true,
+      "cast": "doi:10.26717/bjstr.2024.55.008734"
+    },
+    {
+      "input": "https://doi.org/10.1000/xyz123",
+      "type": "doi",
+      "value": "10.1000/xyz123",
+      "to_s": "doi:10.1000/xyz123",
+      "valid": true,
+      "cast": "doi:10.1000/xyz123"
+    },
+    {
+      "input": "doi:11.1000/xyz",
+      "type": "doi",
+      "value": "11.1000/xyz",
+      "to_s": "doi:11.1000/xyz",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "10.1/x",
+      "type": "doi",
+      "value": "10.1/x",
+      "to_s": "doi:10.1/x",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "issn:0378-5955",
+      "type": "issn",
+      "value": "03785955",
+      "to_s": "issn:03785955",
+      "valid": true,
+      "cast": "issn:03785955"
+    },
+    {
+      "input": "issn:0378-5954",
+      "type": "issn",
+      "value": "03785954",
+      "to_s": "issn:03785954",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "0378-5955",
+      "type": "issn",
+      "value": "03785955",
+      "to_s": "issn:03785955",
+      "valid": true,
+      "cast": "issn:03785955"
+    },
+    {
+      "input": "03785955",
+      "type": "issn",
+      "value": "03785955",
+      "to_s": "issn:03785955",
+      "valid": true,
+      "cast": "issn:03785955"
+    },
+    {
+      "input": "issn:2434-561X",
+      "type": "issn",
+      "value": "2434561X",
+      "to_s": "issn:2434561X",
+      "valid": true,
+      "cast": "issn:2434561X"
+    },
+    {
+      "input": "upc:036000291452",
+      "type": "upc",
+      "value": "036000291452",
+      "to_s": "upc:036000291452",
+      "valid": true,
+      "cast": "upc:036000291452"
+    },
+    {
+      "input": "036000291452",
+      "type": "isbn",
+      "value": "036000291452",
+      "to_s": "isbn:036000291452",
+      "valid": true,
+      "cast": "isbn:036000291452"
+    },
+    {
+      "input": "upc:036000291453",
+      "type": "upc",
+      "value": "036000291453",
+      "to_s": "upc:036000291453",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "03600029145",
+      "type": "isbn",
+      "value": "03600029145",
+      "to_s": "isbn:03600029145",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "foo:bar",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "man",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "Title search term 1",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "Standard identifier 1",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "12",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "123",
+      "type": "oclc",
+      "value": "00000123",
+      "to_s": "oclc:00000123",
+      "valid": true,
+      "cast": "oclc:00000123"
+    },
+    {
+      "input": "1234567",
+      "type": "oclc",
+      "value": "01234567",
+      "to_s": "oclc:01234567",
+      "valid": true,
+      "cast": "oclc:01234567"
+    },
+    {
+      "input": "12345678",
+      "type": "oclc",
+      "value": "12345678",
+      "to_s": "oclc:12345678",
+      "valid": true,
+      "cast": "oclc:12345678"
+    },
+    {
+      "input": "123456789",
+      "type": "oclc",
+      "value": "123456789",
+      "to_s": "oclc:123456789",
+      "valid": true,
+      "cast": "oclc:123456789"
+    },
+    {
+      "input": "1234567890123",
+      "type": "isbn",
+      "value": "1234567890123",
+      "to_s": "isbn:1234567890123",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "12345678901234",
+      "type": "isbn",
+      "value": "12345678901234",
+      "to_s": "isbn:12345678901234",
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "X",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "   ",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "isbn:",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "isbn: 9780756633905 ",
+      "type": "isbn",
+      "value": "9780756633905",
+      "to_s": "isbn:9780756633905",
+      "valid": true,
+      "cast": "isbn:9780756633905"
+    },
+    {
+      "input": "abc:9780756633905",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "ab:2018012345",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    },
+    {
+      "input": "oclc:on1234567890",
+      "type": "oclc",
+      "value": "1234567890",
+      "to_s": "oclc:1234567890",
+      "valid": true,
+      "cast": "oclc:1234567890"
+    },
+    {
+      "input": "9780756633905, 080181149X",
+      "type": null,
+      "value": null,
+      "to_s": null,
+      "valid": false,
+      "cast": null
+    }
+  ],
+  "object_map": [
+    [
+      "isbn:9780756633905",
+      "isbn:9780756633905"
+    ],
+    [
+      "lccn:2018012",
+      "lccn:2018012"
+    ],
+    [
+      "xyz",
+      null
+    ],
+    [
+      "3012345678",
+      "oclc:3012345678"
+    ]
+  ]
+}

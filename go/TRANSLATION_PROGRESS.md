@@ -6,7 +6,7 @@ checks listed for that slice.
 
 | Slice | Name | Status |
 |---|---|---|
-| 1 | Foundation | built, validation pending |
+| 1 | Foundation | done |
 | 1a | EMMA Unified Index | done |
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
@@ -20,7 +20,7 @@ checks listed for that slice.
 
 ## Slice 1: Foundation
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-04
 
 ### Rails files translated
@@ -880,3 +880,10 @@ floating scroll-down button covers content), moved to a slice 1 rework.
 Merged as a squash commit so the stray go/emma binary stays out of the
 history. Deferred: real reCAPTCHA keys, SMTP, IDS contact addresses and
 wording (deployment); Rails system tests needing port 80 or slices 5, 6, 8.
+
+Maintainer validation, slice 1 rework (2026-12-08): header tagline no
+longer overlaps the banner at 200%; the scroll button has its own strip
+and does not cover content or focus; no page-level horizontal scrolling
+at 400%; reflow check (REFLOW_CHECK=true) reports 0 problems on 44 pages.
+Slice 1 set back to done. Rails system tests remain in the full rerun
+after slice 8.
