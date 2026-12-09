@@ -298,3 +298,31 @@ func FinalizeEnrollment(query url.Values) string {
 
 // Enroll is the GET /enroll redirect to new_enrollment_path.
 func Enroll() string { return "/enroll" }
+
+// ===========================================================================
+// SearchController and SearchCallController (config/routes.rb)
+// ===========================================================================
+
+// SearchIndex is search_index_path.
+func SearchIndex() string { return "/search" }
+
+// Search is search_path(id).
+func Search(id string) string { return "/search/" + url.PathEscape(id) }
+
+// AdvancedSearch is advanced_search_path.
+func AdvancedSearch() string { return "/search/advanced" }
+
+// SearchDirect is search_direct_path.
+func SearchDirect() string { return "/search/direct" }
+
+// SearchAPI is search_api_path.
+func SearchAPI() string { return "/search/api" }
+
+// SearchValidate is search_validate_path.
+func SearchValidate() string { return "/search/validate" }
+
+// SearchCallIndex is search_call_index_path.
+func SearchCallIndex() string { return "/search_call" }
+
+// SearchCall is search_call_path(id).
+func SearchCall(id string) string { return "/search_call/" + url.PathEscape(id) }

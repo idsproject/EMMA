@@ -23,6 +23,7 @@ type Models struct {
 	Users       UserModel
 	Orgs        OrgModel
 	Enrollments EnrollmentModel
+	SearchCalls SearchCallModel
 }
 
 // NewModels returns a [Models] whose every model shares the given connection
@@ -33,6 +34,7 @@ func NewModels(db *pgxpool.Pool) Models {
 		Users:       UserModel{DB: db},
 		Orgs:        OrgModel{DB: db},
 		Enrollments: EnrollmentModel{DB: db},
+		SearchCalls: SearchCallModel{DB: db},
 	}
 }
 

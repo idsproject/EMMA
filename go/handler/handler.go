@@ -32,6 +32,7 @@ type Deps struct {
 	HTTPClient *http.Client
 	*AuthDeps
 	*OrgDeps
+	Search *SearchDeps
 }
 
 // logger returns the request-scoped logger.

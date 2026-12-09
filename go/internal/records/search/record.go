@@ -146,6 +146,23 @@ func NewRecord() *Record {
 	return r
 }
 
+// NewEmptyRecord is a MetadataRecord built from no data
+// (Search::Message::SearchRecord.new(nil)): collections are nil and
+// rem_complete is false.
+func NewEmptyRecord() *Record {
+	r := &Record{vals: make([]Value, len(Schema))}
+	for i, f := range Schema {
+		if f.Kind == KindString {
+			r.vals[i] = ""
+		}
+	}
+	r.Set("emma_repository", nil)
+	r.Set("emma_retrievalLink", nil)
+	r.Set("emma_webPageLink", nil)
+	r.Set("rem_complete", false)
+	return r
+}
+
 // Clone returns a copy (`rec.dup`).
 func (r *Record) Clone() *Record {
 	c := &Record{vals: make([]Value, len(r.vals))}

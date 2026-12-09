@@ -187,7 +187,11 @@ func MakeXML(item any) string {
 		}
 		return escapeHTML.Replace(x)
 	case bool:
-		return strconv.FormatBool(x)
+		// make_xml uses value.presence: false is blank.
+		if !x {
+			return ""
+		}
+		return "true"
 	case int:
 		return strconv.Itoa(x)
 	}

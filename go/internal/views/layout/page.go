@@ -183,6 +183,7 @@ type Page struct {
 	ScrollTitle    string
 	ScrollSymbol   string
 	SkipNav        SkipNav
+	Search         template.HTML
 	Analytics      *Analytics
 	Content        templ.Component
 }
