@@ -311,3 +311,34 @@ func TestSearchIndexUnavailable(t *testing.T) {
 		t.Errorf("unreachable index json: %d %s", s, jbody)
 	}
 }
+
+// TestSearchPartnerFlags checks section 4c: with the partner flags off,
+// partner records, repository filter entries and links do not appear.
+func TestSearchPartnerFlags(t *testing.T) {
+	body, err := os.ReadFile(golden4 + "records/index_title_man.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fi := &fakeIndex{body: body}
+	idx := httptest.NewServer(fi)
+	t.Cleanup(idx.Close)
+	srv, _ := authServer(t, "EMMA_INDEX_URL="+idx.URL, "INGEST_API_KEY=test-key",
+		"IA_ENABLED=false", "ACE_ENABLED=false", "BV_ENABLED=false")
+	c := newClient(t, srv)
+	for _, path := range []string{"/search?title=man", "/search/direct?title=man"} {
+		s, _, page := c.get(path)
+		if s != http.StatusOK {
+			t.Fatalf("%s: %d", path, s)
+		}
+		for _, partner := range []string{"internetArchive", "ace", "biblioVault"} {
+			for _, marker := range []string{`value="` + partner + `"`, `data-dl-src="` + partner + `"`, `class="repository logo ` + partner + `"`} {
+				if strings.Contains(page, marker) {
+					t.Errorf("%s: %s shown with its flag off (%s)", path, partner, marker)
+				}
+			}
+		}
+		if !strings.Contains(page, `data-dl-src="emma"`) {
+			t.Errorf("%s: EMMA records missing", path)
+		}
+	}
+}

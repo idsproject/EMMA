@@ -55,11 +55,31 @@ start without `INGEST_API_KEY`, and outside `DEPLOYMENT=local` without
 `SERVICE_INGEST_{PRODUCTION,STAGING,TEST}` (and the same `INGEST_API_KEY`);
 `testdata/contract/index_contract.rb` checks the Rails clients against it.
 
+## Search (slice 4)
+
+The EMMA service calls the emma-index Search API server to server:
+
+| Variable | Use |
+|---|---|
+| `EMMA_INDEX_URL` | emma-index base URL (the only search engine; the `engine` URL parameter is ignored) |
+| `INGEST_API_KEY` | sent as `X-API-Key` |
+| `GATEWAY_SHARED_SECRET` | sent as `X-Gateway-Auth` |
+| `IA_ENABLED`, `ACE_ENABLED`, `BV_ENABLED` | partner records, filters and links (hidden when off) |
+| `SEARCH_SAVE_SEARCHES` | `true` records each search in `search_calls` (default off; see TRANSLATION_PROGRESS) |
+
+Seed a local emma-index with the 338 parity records
+(`testdata/golden/4/index_seed.json`, built by
+`testdata/contract/make_index_seed.rb`):
+
+```sh
+INDEX_URL=http://localhost:8082 INGEST_API_KEY=... testdata/contract/seed_index.sh
+```
+
 ## Layout reflow check
 
 `internal/views/layout/layout.css` (emitted after `application.css`) holds
 the Go layout fixes for 200%/400% zoom and the scroll-to-top button gutter.
-`testdata/contract/reflow_check.js` checks the slice 1-3 pages for header
+`testdata/contract/reflow_check.js` checks the slice 1-4 pages for header
 overlap, the scroll button covering content or the focused element, and
 horizontal page scrolling at 1280x1024 (100%), 960x540 and 640x512 (200%) and
 320x256 (400%):
