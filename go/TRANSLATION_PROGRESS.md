@@ -10,7 +10,7 @@ checks listed for that slice.
 | 1a | EMMA Unified Index | done |
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
-| 4 | Search | built, validation pending |
+| 4 | Search | done |
 | 5 | Uploads | not started |
 | 6 | Manifests and bulk | not started |
 | 7 | Downloads and partners | not started |
@@ -892,7 +892,7 @@ after slice 8.
 
 ## Slice 4: Search
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-09
 
 ### Rails files translated
@@ -1122,3 +1122,11 @@ seed_index.sh,pubid_record.rb,axe_slice4.js}`.
   called server to server with `X-API-Key` and `X-Gateway-Auth`; its
   gateway definition and other callers are open.
 - Q3/Q4 (partners) unchanged: partner records stay behind their flags.
+
+Maintainer validation, slice 4 (2026-12-09): emma-index seeded with
+seed_index.sh; search, advanced search, direct search, search_call pages
+checked in the browser; keyboard-only pass done; 200%/400% spot checks
+passed. Header issue found (account controls should stay upper right at
+all widths), fixed in slice 5 as an earlier-slice edit. Deferred: port-80
+system tests and signed-in download tests (after slice 8), partner
+retrieval (slice 7), full reflow run, SEARCH_SAVE_SEARCHES policy (go-live).
