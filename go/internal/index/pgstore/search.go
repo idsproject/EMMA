@@ -27,10 +27,29 @@ var groupColumn = map[string]string{
 	search.GroupRepositoryRecordID: "repository_record_id",
 }
 
+// simpleConfig is the fallback text search configuration for a term made
+// only of English stop words ("the", "to be or not to be"): the 'english'
+// query for it is empty and would match nothing, where the Elasticsearch
+// service the Rails application used matched such terms.
+const simpleConfig = "'simple'::regconfig"
+
+// simpleSource is the text a tsvector column is built from, for matching a
+// stop-word-only term with the 'simple' configuration.
+var simpleSource = map[string]string{
+	"tsv_all":       "concat_ws(' ', title, creators, subjects, publisher, description)",
+	"tsv_title":     "title",
+	"tsv_creator":   "creators",
+	"tsv_publisher": "publisher",
+}
+
 type builder struct {
 	args  []any
 	where []string
 	ranks []string
+	// simpleRanks are the rank expressions of stop-word-only terms.
+	simpleRanks []string
+	// stopOnly marks the terms whose 'english' query is empty.
+	stopOnly map[string]bool
 }
 
 func (b *builder) arg(v any) string {
@@ -44,6 +63,14 @@ func (b *builder) cond(format string, v any) {
 
 func (b *builder) text(column, terms string) {
 	if terms == "" {
+		return
+	}
+	if b.stopOnly[terms] {
+		tsq := "websearch_to_tsquery(" + simpleConfig + ", " + b.arg(terms) + ")"
+		vec := "to_tsvector(" + simpleConfig + ", " + simpleSource[column] + ")"
+		b.where = append(b.where, vec+" @@ "+tsq)
+		all := "to_tsvector(" + simpleConfig + ", " + simpleSource["tsv_all"] + ")"
+		b.simpleRanks = append(b.simpleRanks, "ts_rank("+all+", "+tsq+")")
 		return
 	}
 	tsq := "websearch_to_tsquery(" + textConfig + ", " + b.arg(terms) + ")"
@@ -106,10 +133,15 @@ func (b *builder) filters(q *search.Query) {
 // rank is the relevance expression: the rank of the record's combined text
 // against all of the query's full-text terms.
 func (b *builder) rank() string {
-	if len(b.ranks) == 0 {
+	var parts []string
+	if len(b.ranks) > 0 {
+		parts = append(parts, "ts_rank(tsv_all, "+strings.Join(b.ranks, " || ")+")")
+	}
+	parts = append(parts, b.simpleRanks...)
+	if len(parts) == 0 {
 		return "0::real"
 	}
-	return "ts_rank(tsv_all, " + strings.Join(b.ranks, " || ") + ")"
+	return strings.Join(parts, " + ")
 }
 
 // order returns the ORDER BY clause for the sort and adds the keyset
@@ -152,7 +184,11 @@ func (s *Store) Search(ctx context.Context, q *search.Query) ([]schema.Record, e
 	if s.pool == nil {
 		return nil, ErrNoPool
 	}
-	b := &builder{}
+	stop, err := s.stopOnlyTerms(ctx, q.Q, q.Title, q.Creator, q.Publisher)
+	if err != nil {
+		return nil, fmt.Errorf("search records: %w", err)
+	}
+	b := &builder{stopOnly: stop}
 	b.filters(q)
 	var sql string
 	if q.Group != "" {
@@ -168,6 +204,36 @@ func (s *Store) Search(ctx context.Context, q *search.Query) ([]schema.Record, e
 		return nil, fmt.Errorf("search records: %w", err)
 	}
 	return recs, nil
+}
+
+// stopOnlyTerms reports which full-text terms reduce to an empty 'english'
+// query (only stop words).
+func (s *Store) stopOnlyTerms(ctx context.Context, terms ...string) (map[string]bool, error) {
+	var list []string
+	for _, t := range terms {
+		if t != "" {
+			list = append(list, t)
+		}
+	}
+	out := map[string]bool{}
+	if len(list) == 0 {
+		return out, nil
+	}
+	rows, err := s.pool.Query(ctx, `SELECT t, numnode(websearch_to_tsquery(`+textConfig+`, t)) = 0
+		FROM unnest($1::text[]) AS t`, list)
+	if err != nil {
+		return nil, fmt.Errorf("stop words: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var t string
+		var empty bool
+		if err := rows.Scan(&t, &empty); err != nil {
+			return nil, fmt.Errorf("stop words: %w", err)
+		}
+		out[t] = empty
+	}
+	return out, rows.Err()
 }
 
 // groupSQL returns the grouped search: a page of at most [search.MaxGroups]

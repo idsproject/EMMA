@@ -6,11 +6,11 @@ checks listed for that slice.
 
 | Slice | Name | Status |
 |---|---|---|
-| 1 | Foundation | built, validation pending |
+| 1 | Foundation | done |
 | 1a | EMMA Unified Index | done |
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
-| 4 | Search | not started |
+| 4 | Search | built, validation pending |
 | 5 | Uploads | not started |
 | 6 | Manifests and bulk | not started |
 | 7 | Downloads and partners | not started |
@@ -20,7 +20,7 @@ checks listed for that slice.
 
 ## Slice 1: Foundation
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-04
 
 ### Rails files translated
@@ -880,3 +880,245 @@ floating scroll-down button covers content), moved to a slice 1 rework.
 Merged as a squash commit so the stray go/emma binary stays out of the
 history. Deferred: real reCAPTCHA keys, SMTP, IDS contact addresses and
 wording (deployment); Rails system tests needing port 80 or slices 5, 6, 8.
+
+Maintainer validation, slice 1 rework (2026-12-08): header tagline no
+longer overlaps the banner at 200%; the scroll button has its own strip
+and does not cover content or focus; no page-level horizontal scrolling
+at 400%; reflow check (REFLOW_CHECK=true) reports 0 problems on 44 pages.
+Slice 1 set back to done. Rails system tests remain in the full rerun
+after slice 8.
+
+---
+
+## Slice 4: Search
+
+- **Status:** built, validation pending
+- **Date:** 2026-12-09
+
+### Rails files translated
+
+- Routes: `config/routes.rb` search section (`GET /search/advanced`,
+  `/search/api` and `/search/direct` → direct, `/search/validate`,
+  `resources :search, only: %i[index show]`) and `resources :search_call,
+  only: %i[index show]`. `/search/image` is not routed (deliberate, below).
+- Controllers: `search_controller.rb` (index, show, advanced, direct,
+  validate and the before_action chain identifier_alias_redirect,
+  invalid_identifier_redirect, identifier_keyword_redirect,
+  set_immediate_search, set_search_engine, set_search_results,
+  set_search_style), `search_call_controller.rb`; concerns
+  `search_concern.rb` (index_search, save_search, index/show values,
+  set_search_feature), `search_call_concern.rb`, `engine_concern.rb`
+  (one engine), `pagination_concern.rb` (cleanup_pagination),
+  SerializationConcern index/show values for these controllers.
+- Services: `search_service.rb`, `search_service/{common,definition,
+  error,properties,status,action/records}.rb` and the ApiService parts they
+  use (get_parameters, aliases, encode/quote, error classes and messages).
+- Records: `app/records/search/**` (MetadataRecord, SearchRecordList,
+  SearchTitleList / TitleRecord hierarchy), `app/models/search_call.rb`,
+  `search_result.rb` (read; no Go model, see below), PublicationIdentifier
+  (`lib/emma/...` / `app/models/publication_identifier/**`: Isbn, Issn,
+  Doi, Oclc, Lccn, Upc), `search_term.rb`, `paginator.rb` /
+  `search_paginator.rb`.
+- Decorators/helpers: `search_decorator.rb`, `searches_decorator.rb`,
+  `search_title_decorator.rb`, `search_record_decorator.rb`,
+  `search_call_decorator.rb`, `search_calls_decorator.rb`, BaseDecorator
+  `list`, `fields`, `hierarchy`, `retrieval`, `pagination`;
+  `search_terms_helper.rb`, `search_modes_helper.rb`,
+  `layout_helper/{search_bar,search_filters}.rb`, `repository_helper.rb`,
+  `logo_helper.rb`, `tree_helper.rb`, `layout_helper/dev_controls.rb`
+  (search debug toggle).
+- Views: `app/views/search/{index,advanced,show,_*}.html.erb`, JSON/XML
+  builders, `app/views/search_call/{index,show,_details}`,
+  `layouts/_search*.html.erb`.
+- Locales (read, verbatim): `record/search.en.yml`,
+  `record/search_call.en.yml`, `type/search.en.yml`, `page.en.yml` search
+  and search_call sections, `term.en.yml` search/list/hierarchy/repository,
+  `repository.en.yml`.
+- Tests: `test/controllers/search_controller_test.rb`,
+  `test/controllers/search_call_controller_test.rb`,
+  `test/models/search_call_test.rb` (assertions in `app/search_test.go`);
+  fixtures `search_calls.yml`; system tests `search_test.rb`,
+  `search_calls_test.rb`.
+
+### Go packages added
+
+`internal/records/pubid` (PublicationIdentifier), `internal/records/search`
+(MetadataRecord schema, repositories and partner flags, normalization,
+TitleRecord, field hierarchy, JSON/XML serialization),
+`internal/services/transport` (shared client: timeout, X-Request-Id,
+GET retries), `internal/services/search` (Search API client),
+`internal/views/htmlx` (escaping HTML fragment builder),
+`internal/views/search` (fields, enumerations, ISO 639 table, result
+lists, title hierarchy, retrieval and record links, pagination, header
+search bar and filters, pages), `internal/views/searchcall`,
+`internal/web/ordered.go` (ordered parameters, make_path),
+`internal/data/search_calls.go` with `queries/search_calls.sql` (sqlc),
+`handler/search.go`, `handler/search_call.go`, `docs/selectors/4.md`,
+`testdata/golden/4/` (pubid, records, search_fields, index_seed,
+index_requests.tsv, status_matrix.tsv), `testdata/contract/{make_index_seed.rb,
+seed_index.sh,pubid_record.rb,axe_slice4.js}`.
+
+### Edits to earlier slices
+
+- `app/app.go`, `app/routes.go`: Search deps (`newSearchDeps`), routes for
+  SearchController and SearchCallController, `layoutBuilder()`.
+- `handler/handler.go`: `Deps.Search`.
+- `internal/config`: `IngestAPIKey` (`INGEST_API_KEY`) and
+  `SearchSaveSearches` (`SEARCH_SAVE_SEARCHES`, default false in Go).
+- `internal/data/models.go`: `SearchCalls`; `internal/testdb` loads
+  `search_calls.yml` (JSON columns in fixture key order).
+- `internal/paths`: search and search_call helpers.
+- `internal/views/layout`: `Options.Search` (header search section),
+  `Options.SkipNav` (skip-nav entry for the search form),
+  `Options.BodyClasses` (`title_results` / `file_results`); the
+  "Search debug" dev control (ParamsConcern::SPECIAL_DEBUG_CONTROLLERS);
+  `layout.css` rules for the search pages (24px targets for the search
+  bar clear/add/remove controls, result grid and dev controls at narrow
+  widths, the scroll-button gutter for the header search section, long
+  values that grow instead of scrolling at 400%).
+- `internal/i18n/yaml.go`: key order with several `<<` merges follows the
+  final value of each key (Hash#merge!); the search types were listed with
+  `q` first instead of last.
+- `internal/index/pgstore/search.go` (slice 1a defect exposed by slice 4,
+  maintainer decision): a term made only of English stop words ("the",
+  "It", "To be or not to be") is matched with the `simple` text search
+  configuration; every other term keeps `english`. The Rails download
+  system tests search `title=the`, which matched nothing before.
+- `app/selectors_test.go`: `[attr*=value]` selectors.
+
+### Decisions and deliberate differences
+
+- **One engine**: emma-index (`EMMA_INDEX_URL`) is the only search engine.
+  The `engine` parameter is removed with a redirect, as in Rails, but never
+  selects another host; the session engine key is cleared.
+- **Partner records**: records of repositories whose flag is off
+  (`IA_ENABLED`, `ACE_ENABLED`, `BV_ENABLED`) are dropped after the index
+  call; the next-page link uses the unfiltered record count, so paging is
+  unchanged. Their filter menu entries are hidden.
+- **`/search/image`** is not routed (no Go code for the image search).
+- **Title-mode JSON**: Rails dumps Ruby internals for each record
+  (`serializer_type`, `exception`, `serializer`, `field_definitions`,
+  `field_names`); Go writes each record as `/search/direct.json` does
+  (fields sorted). No client code reads those keys.
+- **SearchCall** (maintainer decision): `SEARCH_SAVE_SEARCHES` defaults to
+  false in Go, so no `search_calls` rows are written and the search_call
+  pages list only existing rows. When true, each search is stored with the
+  intended `SearchCall::PARAMETER_MAP` mapping (query terms under `query`,
+  filters under `filter`, `sort.order`, `page.number`/`limit`,
+  `result.total`) and the user id; Rails' `map_parameters` wrote nearly
+  empty rows. `as_search_parameters` (show JSON/XML) reads the stored
+  string keys. **Before enabling it**, IDS Network must decide on enabling,
+  a retention period, and whether to keep the link to the user: the rows
+  hold search terms linked to the account that searched.
+- **search_call list JSON/XML**: Rails answers 404 (`String does not have
+  #dig method`); Go answers `{"search_calls":{"properties":{"total":N},
+  "list":[...]}}`. The `like` parameter is a case-insensitive substring
+  match on the JSON columns (bind parameter); `expand` (raw SQL extended
+  table) is not supported.
+- **Search errors**: the HTML page shows the error in the flash (Rails
+  rendered an empty flash container); the XML error body is the message
+  (Rails wrote `#<ExecReport:0x...>`). JSON keeps the ExecReport shape.
+  A failed direct search page answers 204 with no body, as Rails does.
+- **Spurious self-redirect not reproduced**: Rails'
+  `cleanup_pagination` calls `will_redirect` after `conditional_redirect`
+  has run, so the flag stays in the session and the next request of a
+  signed-in session is redirected to itself. Go does not do this.
+- **Missing-template bodies** (`/search.json` without terms, 400;
+  `/search/advanced.json`, 404) omit Rails' "Searched in" view paths.
+- **Markup** (section 4a): `role="search"` landmark and the search bar
+  group have an accessible name; invalid `disabled`/`default` attributes on
+  the page-size label are dropped; table caption and `scope="col"` on the
+  search_call table (as the slice 3 tables); help popups follow the slice 1
+  markup. JavaScript hooks are kept (`docs/selectors/4.md`), including the
+  plain `path` attribute on the retrieval probe the system test uses.
+- **Dev controls**: the "Suppress"/"Debug"/"Search debug" links keep the
+  slice 1 parameter handling (the page `limit` is not carried, and
+  `/search/direct` links stay on `/search/direct`).
+
+### Checks passed (run during the transformation)
+
+- Build: `cd go && go build ./... && go vet ./... && go test ./...`
+  (DB_URL set; PostgreSQL 16).
+- Rails parity, reference app on :3999 against the seeded emma-index
+  (338 records, `testdata/golden/4/index_seed.json`): normalized outlines
+  of `#main` are identical for `/search?title=man` (pages 1 to 3, with
+  filters, sort and limit), `/search/direct?title=man` (pages, limit,
+  signed out, test_dso_1, test_staff_1), `/search/advanced`, `/search`,
+  `/search_call/392175493` (except the fixture load timestamp); the header search bar and filters differ only
+  by the deliberate accessible names and dropped label attributes.
+- JSON/XML: `/search.json`, `/search.xml`, `/search/direct.json|.xml`,
+  `/search/:id.json|.xml`, `/search/validate`, error bodies equal to Rails
+  (title-mode internals removed); byte goldens in
+  `internal/records/search/golden_test.go` and `pubid_test.go`.
+- Index requests: `TestSearchIndexRequests` replays the 38 emma-index
+  requests the Rails app made (`index_requests.tsv`); `TestStatusMatrix4`
+  replays 120 status/redirect cases for anonymous, test_adm and test_dso_1.
+- Partner flags off (`TestSearchPartnerFlags`): no partner records,
+  repository filter entries, logos or retrieval links.
+- Injection: search terms reach emma-index only as encoded query values;
+  only allow-listed parameter names are sent (`TestSearchInjection`,
+  `TestQuery`); the search_call `like` filter is a bind parameter with
+  LIKE wildcards escaped.
+- Selectors: every block of `docs/selectors/4.md` matches
+  (`TestSelectors4`).
+- axe-core 4.x (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa): 0 violations
+  on 12 pages at 100%, 200% and 400% (search results title/file, page 2,
+  advanced, no terms, index error, empty results, test_dso_1,
+  test_staff_1, search_call list and show):
+  `NODE_PATH=<npx cache>/node_modules CHROMEDRIVER=<chromedriver> node testdata/contract/axe_slice4.js http://localhost:8099 787258272`.
+- Reflow: `reflow_check.js` with `REFLOW_PAGES=search` reports 0 problems
+  on the 7 slice 4 pages at 1280x1024, 960x540, 640x512 and 320x256.
+- Rails system tests against Go (`APP_HOST=http://localhost:8099
+  DBNAME=emma_go_test bin/rails test test/system/search_test.rb
+  test/system/search_calls_test.rb`): 5 of 13 pass; the 8 failures are
+  the pending causes 1 and 2 below. The same files against Rails: 8 of 13 pass
+  (IA/ACE downloads fail with archive.org 500, OpenAlex has no retrieval
+  link, index/direct title search fail on a file count).
+
+### Checks pending
+
+1. **Rails system tests, port-dependent assertions**: `search - index -
+   title search` and `search - direct - title search` compare
+   `http://localhost/search?title=man` with `http://localhost:8099/...`.
+   Serve Go on port 80 (`sudo setcap cap_net_bind_service=+ep ./emma`,
+   `SERVERPORT=80`) and rerun
+   `APP_HOST=http://localhost DBNAME=emma_go_test bin/rails test test/system/search_test.rb test/system/search_calls_test.rb`.
+2. **Rails system tests needing slice 8**: the six signed-in download
+   tests sign in from a fresh session, land on `/home/dashboard` and expect
+   its "Signed in" flash. Rerun after slice 8.
+3. **Partner downloads** (IA, ACE, BiblioVault retrieval) are slice 7; the
+   links and probes are rendered, the retrieval routes are not served yet.
+4. **Full reflow run** (`REFLOW_CHECK=true ... go test ./app -run TestReflow
+   -timeout 40m`) over all slice 1 to 4 pages; only the slice 4 pages were
+   run here.
+5. **Keyboard-only pass** (manual): Tab / Shift+Tab / Enter / Space /
+   Escape on a Go server started with
+   `DEPLOYMENT=local EMMA_TEST_SIGN_IN=true SERVERPORT=8099 IA_ENABLED=true ACE_ENABLED=true BV_ENABLED=true EMMA_INDEX_URL=http://localhost:8082 INGEST_API_KEY=seed-key`
+   and emma-index seeded with `testdata/contract/seed_index.sh`:
+   - signed out: `http://localhost:8099/search/advanced` (skip-nav to the
+     search form, search type menus, add/remove row controls, clear
+     buttons, Search button enabled after typing, More/Less filters
+     toggle, every Select2 filter menu, Reset);
+     `http://localhost:8099/search?title=man` (item toggles in the number
+     column, part/format/file section toggles, record popups (Escape
+     closes), help popups, results-mode menu, NEXT/PREV/FIRST links,
+     previous/next record buttons); `http://localhost:8099/search?title=man&page=2`;
+     `http://localhost:8099/search/direct?title=man` (retrieval links
+     announce "You must sign in"); `http://localhost:8099/search?title=man&repository=bogus`
+     (error flash reached and dismissed);
+   - as test_dso_1 (`/users/sign_in_as?id=test_dso_1@one_university.edu`):
+     `http://localhost:8099/search/direct?title=man` (EMMA link, ACE probe
+     and Download button, BiblioVault link);
+   - as test_staff_1: `http://localhost:8099/search/direct?title=man`
+     (role-failure message);
+   - as test_adm: `http://localhost:8099/search_call` (table, sort toggles)
+     and `http://localhost:8099/search_call/787258272`.
+6. **SEARCH_SAVE_SEARCHES policy**: IDS Network decision on enabling,
+   retention and the user link (above) before setting it to true.
+
+### TODO markers for section 9 questions
+
+- `TODO(Q1)/TODO(Q2)` in `app/app.go` (`newSearchDeps`): emma-index is
+  called server to server with `X-API-Key` and `X-Gateway-Auth`; its
+  gateway definition and other callers are open.
+- Q3/Q4 (partners) unchanged: partner records stay behind their flags.

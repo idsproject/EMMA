@@ -118,6 +118,9 @@ templ header(p *Page) {
 		if p.PageControls != nil {
 			@pageControls(p.PageControls)
 		}
+		if p.Search != "" {
+			@templ.Raw(string(p.Search))
+		}
 	</header>
 }
 

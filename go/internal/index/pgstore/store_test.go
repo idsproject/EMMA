@@ -143,6 +143,10 @@ func TestStore(t *testing.T) {
 		  "dc_description":"An account of arctic whaling.","emma_publicationDate":"1820-01-01"}`,
 		`{"emma_repository":"emma","emma_repositoryRecordId":"u3","dc_title":"A Treatise on Algebra","dc_format":"brf",
 		  "dc_creator":["Peacock, George"],"dc_subject":["Mathematics"],"rem_remediationDate":"2023-06-30"}`,
+		`{"emma_repository":"internetArchive","emma_repositoryRecordId":"it1","dc_title":"It","dc_format":"daisy",
+		  "dc_creator":["King, Stephen"]}`,
+		`{"emma_repository":"internetArchive","emma_repositoryRecordId":"ham1","dc_title":"Hamlet","dc_format":"daisy",
+		  "dc_creator":["Shakespeare, William"],"dc_description":"To be, or not to be: that is the question."}`,
 	)
 	if err := s.Upsert(ctx, recs); err != nil {
 		t.Fatal(err)
@@ -183,6 +187,12 @@ func TestStore(t *testing.T) {
 		{"group page offset", "q=whale&group=emma_titleId&size=1&from=1", []string{"emma-u1-epub", "emma-u1-pdf"}},
 		{"group by repository record id", "format=pdf&format=epub&group=emma_repositoryRecordId&size=1", []string{"ace-a7-pdf-1.7"}},
 		{"no match", "q=zebra", nil},
+		// Terms made only of English stop words fall back to the 'simple'
+		// configuration; other terms keep the 'english' configuration.
+		{"stop word title", "title=the&sort=title", []string{"emma-u1-epub", "emma-u1-pdf"}},
+		{"stop word title it", "title=It", []string{"internetArchive-it1-daisy"}},
+		{"stop word phrase", "q=To+be+or+not+to+be", []string{"internetArchive-ham1-daisy"}},
+		{"stop words plus content", "q=the+hamlet", []string{"internetArchive-ham1-daisy"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -55,6 +55,14 @@ type Options struct {
 	// Scripts are external scripts added to <head> (async, deferred), as
 	// HeadHelper#append_page_javascripts does (the reCAPTCHA API script).
 	Scripts []string
+	// Search is the header search bar and filters (layouts/_search).
+	Search template.HTML
+	// SkipNav are entries appended to the skip-navigation menu
+	// (LayoutHelper::SkipNav#skip_nav_append).
+	SkipNav []Link
+	// BodyClasses are classes appended to the page classes
+	// (LayoutHelper::PageClasses#append_page_classes).
+	BodyClasses []string
 }
 
 // Build returns the page model for content rendered within the layout.
@@ -75,7 +83,7 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 	if debug && !opt.Modal {
 		extra = append(extra, "debug")
 	}
-	page.BodyClasses = PageClasses(rt, opt.Modal, extra...)
+	page.BodyClasses = PageClasses(rt, opt.Modal, append(opt.BodyClasses, extra...)...)
 	page.Head = b.head(r, opt, user)
 	page.Flash = b.flash(r, opt.Modal)
 	if opt.Modal {
@@ -110,6 +118,8 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 			Label: page.PageControls.Label, Href: "#" + page.PageControls.Anchor, Classes: "skip-nav-link",
 		})
 	}
+	page.SkipNav.Links = append(page.SkipNav.Links, opt.SkipNav...)
+	page.Search = opt.Search
 	page.Analytics = b.analytics()
 	return page
 }
@@ -404,6 +414,16 @@ func (b *Builder) showDevControls(r *http.Request, user *Viewer) bool {
 	return !ok || v
 }
 
+// controllerDebug is SessionDebugHelper#session_debug?(controller)
+// ("app.<controller>.debug", off by default).
+func (b *Builder) controllerDebug(r *http.Request, ctrl string) bool {
+	if b.Sessions == nil {
+		return false
+	}
+	v, _ := b.Sessions.Get(r.Context(), "app."+ctrl+".debug").(bool)
+	return v
+}
+
 // sessionDebug is SessionDebugHelper#session_debug? (debugging off by
 // default).
 func (b *Builder) sessionDebug(r *http.Request, user *Viewer) bool {
@@ -436,13 +456,31 @@ func (b *Builder) devControls(r *http.Request, rt web.Route, debug bool) *DevCon
 	toggleLabel := s.ConfigTerm(map[string]any{"state": state}, "dev", "toggle_debug", "label")
 	toggleTip := s.ConfigTerm(map[string]any{"state": next}, "dev", "toggle_debug", "tooltip")
 
+	controls := []Link{
+		{Label: hideLabel, Title: hideTip, Href: withQuery(r, "dev_controls", "false"), Classes: "control"},
+		{Label: toggleLabel, Title: toggleTip, Href: withQuery(r, "app.debug", strconv.FormatBool(!debug)), Classes: "control"},
+	}
+	// LayoutHelper::DevControls#dev_toggle_controller_debug
+	// (ParamsConcern::SPECIAL_DEBUG_CONTROLLERS).
+	if rt.Controller == "search" {
+		param := "app.search.debug"
+		cdebug := b.controllerDebug(r, rt.Controller)
+		state, next := strings.ToUpper(off), on
+		if cdebug {
+			state, next = strings.ToUpper(on), off
+		}
+		args := map[string]any{"state": state, "ctrlr": "Search"}
+		controls = append(controls, Link{
+			Label:   s.ConfigTerm(args, "dev", "toggle_debug", "ctrlr_label"),
+			Title:   s.ConfigTerm(map[string]any{"state": next, "ctrlr": "Search"}, "dev", "toggle_debug", "tooltip"),
+			Href:    withQuery(r, param, strconv.FormatBool(!cdebug)),
+			Classes: "control",
+		})
+	}
 	return &DevControls{
-		LabelID: randomID("dev-controls"),
-		Label:   label,
-		Controls: []Link{
-			{Label: hideLabel, Title: hideTip, Href: withQuery(r, "dev_controls", "false"), Classes: "control"},
-			{Label: toggleLabel, Title: toggleTip, Href: withQuery(r, "app.debug", strconv.FormatBool(!debug)), Classes: "control"},
-		},
+		LabelID:  randomID("dev-controls"),
+		Label:    label,
+		Controls: controls,
 	}
 }
 

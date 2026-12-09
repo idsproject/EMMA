@@ -216,6 +216,17 @@ func walkKeyOrder(n *yaml.Node, path string, order map[string][]string, depth in
 		}
 		order[path] = append(order[path], k)
 	}
+	// The final value of each key (later merges and explicit keys replace
+	// earlier values, as Hash#merge! does) determines the order of its
+	// nested keys; the key keeps the position of its first appearance.
+	var keys []string
+	final := map[string]*yaml.Node{}
+	set := func(k string, v *yaml.Node) {
+		if _, ok := final[k]; !ok {
+			keys = append(keys, k)
+		}
+		final[k] = v
+	}
 	for i := 0; i+1 < len(n.Content); i += 2 {
 		k, vn := n.Content[i], n.Content[i+1]
 		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
@@ -224,24 +235,63 @@ func walkKeyOrder(n *yaml.Node, path string, order map[string][]string, depth in
 				targets = vn.Content
 			}
 			for _, t := range targets {
-				if t.Kind == yaml.AliasNode {
-					t = t.Alias
-				}
-				if t != nil && t.Kind == yaml.MappingNode {
-					for j := 0; j+1 < len(t.Content); j += 2 {
-						add(keyString(convertScalar(t.Content[j])))
-					}
-					walkKeyOrder(t, path, order, depth+1)
+				for _, e := range mergedEntries(t, depth) {
+					set(e.key, e.node)
 				}
 			}
 			continue
 		}
-		key := keyString(convertScalar(k))
+		set(keyString(convertScalar(k)), vn)
+	}
+	for _, key := range keys {
 		add(key)
 		child := key
 		if path != "" {
 			child = path + "." + key
 		}
-		walkKeyOrder(vn, child, order, depth+1)
+		walkKeyOrder(final[key], child, order, depth+1)
 	}
+}
+
+type mergedEntry struct {
+	key  string
+	node *yaml.Node
+}
+
+// mergedEntries returns the effective entries of a merged mapping (its own
+// merges applied first, in order).
+func mergedEntries(t *yaml.Node, depth int) []mergedEntry {
+	if t.Kind == yaml.AliasNode {
+		t = t.Alias
+	}
+	if t == nil || t.Kind != yaml.MappingNode || depth > 64 {
+		return nil
+	}
+	var out []mergedEntry
+	index := map[string]int{}
+	put := func(k string, v *yaml.Node) {
+		if i, ok := index[k]; ok {
+			out[i].node = v
+			return
+		}
+		index[k] = len(out)
+		out = append(out, mergedEntry{k, v})
+	}
+	for j := 0; j+1 < len(t.Content); j += 2 {
+		k, vn := t.Content[j], t.Content[j+1]
+		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
+			targets := []*yaml.Node{vn}
+			if vn.Kind == yaml.SequenceNode {
+				targets = vn.Content
+			}
+			for _, tt := range targets {
+				for _, e := range mergedEntries(tt, depth+1) {
+					put(e.key, e.node)
+				}
+			}
+			continue
+		}
+		put(keyString(convertScalar(k)), vn)
+	}
+	return out
 }

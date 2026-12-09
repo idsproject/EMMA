@@ -1,0 +1,1103 @@
+{
+  "index": {
+    "dc_title": {
+      "label": "Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "Title of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_format": {
+      "label": "Format",
+      "type": "DublinCoreFormat",
+      "array": false,
+      "tooltip": "The file format (or variant) of the remediated content file",
+      "ignored": false
+    },
+    "emma_version": {
+      "label": "Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": false
+    },
+    "bib_version": {
+      "label": "Version.",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": true
+    },
+    "bib_series": {
+      "label": "Series Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article or paper, the name of the journal or periodical in which it published; for book content, the name of the series to which the book belongs.",
+      "ignored": false
+    },
+    "bib_seriesPosition": {
+      "label": "Part",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article, the volume/issue/number of the journal or periodical; for book content, the volume number or other description of position within a series of books.",
+      "ignored": false
+    },
+    "dc_creator": {
+      "label": "Author/Creator",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Author/editor/creator of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_publisher": {
+      "label": "Publisher",
+      "type": "text",
+      "array": false,
+      "tooltip": "Publisher/producer of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateCopyright": {
+      "label": "Copyright Year",
+      "type": "text",
+      "array": false,
+      "tooltip": "The year of copyright of the creative work represented by the remediated content file (typically for books)",
+      "ignored": false
+    },
+    "emma_publicationDate": {
+      "label": "Publication Date",
+      "type": "date",
+      "array": false,
+      "tooltip": "The date of publication of the creative work represented by the remediated content file (typically for journal articles)",
+      "ignored": false
+    },
+    "bib_seriesType": {
+      "label": "Series Type",
+      "type": "SeriesType",
+      "array": false,
+      "tooltip": "The type of publication from which the content was extracted",
+      "ignored": false
+    },
+    "dc_language": {
+      "label": "Language",
+      "type": "LanguageType",
+      "array": true,
+      "tooltip": "Language(s) of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_type": {
+      "label": "Type",
+      "type": "DcmiType",
+      "array": false,
+      "tooltip": "Original type of creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_description": {
+      "label": "Description",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description/synopsis/abstract of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_subject": {
+      "label": "Subject",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Subject/keyword characterizing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_identifier": {
+      "label": "Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_relation": {
+      "label": "Related Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) of a related edition of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_rights": {
+      "label": "Rights",
+      "type": "Rights",
+      "array": false,
+      "tooltip": "Reproduction rights for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_formatVersion": {
+      "label": "Format Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "Format version of remediated content file",
+      "ignored": true
+    },
+    "emma_formatFeature": {
+      "label": "Format Features",
+      "type": "FormatFeature",
+      "array": true,
+      "tooltip": "Format-specific attributes which are exhibited by the remediated content file",
+      "ignored": false
+    },
+    "rem_status": {
+      "label": "Remediation Status",
+      "type": "RemediationStatus",
+      "array": false,
+      "tooltip": "The remediation status of submitted file",
+      "ignored": false
+    },
+    "rem_complete": {
+      "label": "Completely Remediated?",
+      "type": "TrueFalse",
+      "array": false,
+      "tooltip": "True if the submission is a presentation of the entire original work; false if the submission only covers certain sections or chapters, or contains gaps or omissions.",
+      "ignored": false
+    },
+    "rem_coverage": {
+      "label": "Part(s) Remediated",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "For a submission which does not present the entire original work, describe the part(s) which are covered by the submission",
+      "ignored": false
+    },
+    "rem_comments": {
+      "label": "Remediation Comments",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": false
+    },
+    "rem_remediationComments": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "emma_lastRemediationNote": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "rem_remediatedAspects": {
+      "label": "Remediated Aspects",
+      "type": "RemediatedAspects",
+      "array": true,
+      "tooltip": "One or more terms which characterize the remediations that are provided in this submission",
+      "ignored": false
+    },
+    "rem_remediation": {
+      "label": "Remediated Aspects.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "A description of the remediations that are provided in this submission",
+      "ignored": true
+    },
+    "rem_textQuality": {
+      "label": "Text Quality",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": false
+    },
+    "rem_quality": {
+      "label": "Text Quality.",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": true
+    },
+    "rem_source": {
+      "label": "Source of Content",
+      "type": "SourceType",
+      "array": false,
+      "tooltip": "The source of the original content from which the remediated file was scanned or copied",
+      "ignored": false
+    },
+    "rem_metadataSource": {
+      "label": "Source of Metadata",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the metadata for the original creative work on which the remediated file was based",
+      "ignored": false
+    },
+    "rem_remediatedBy": {
+      "label": "Remediated By",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the remediations provided in the submitted file",
+      "ignored": false
+    },
+    "rem_remediationDate": {
+      "label": "Date Remediated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": false
+    },
+    "emma_lastRemediationDate": {
+      "label": "Date Remediated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": true
+    },
+    "s_accessibilityFeature": {
+      "label": "Accessibility Features",
+      "type": "A11yFeature",
+      "array": true,
+      "tooltip": "Accessibility features of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityControl": {
+      "label": "Accessibility Controls",
+      "type": "A11yControl",
+      "array": true,
+      "tooltip": "Accessibility controls of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityHazard": {
+      "label": "Accessibility Hazards",
+      "type": "A11yHazard",
+      "array": true,
+      "tooltip": "Accessibility hazards of the remediated content",
+      "ignored": false
+    },
+    "s_accessMode": {
+      "label": "Access Mode",
+      "type": "A11yAccessMode",
+      "array": true,
+      "tooltip": "Access mode for the remediated content",
+      "ignored": false
+    },
+    "s_accessModeSufficient": {
+      "label": "Sufficient Mode",
+      "type": "A11ySufficient",
+      "array": true,
+      "tooltip": "Access mode sufficient for the remediated content",
+      "ignored": false
+    },
+    "s_accessibilitySummary": {
+      "label": "Accessibility Summary",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Accessibility summary for the remediated content",
+      "ignored": false
+    },
+    "emma_repository": {
+      "label": "Source Repository",
+      "type": "EmmaRepository",
+      "array": false,
+      "tooltip": "The source repository entry associated with the remediated content file. Select \"EMMA\" if the file was not based on content from any of the other listed repositories.",
+      "help": [
+        "upload",
+        "repository"
+      ],
+      "ignored": false
+    },
+    "emma_collection": {
+      "label": "Collection",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source repository collection of the entry associated with the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateAccepted": {
+      "label": "Entry Created",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date in which the remediated content file was added to its repository",
+      "ignored": false
+    },
+    "emma_repositoryUpdateDate": {
+      "label": "Entry Updated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": false
+    },
+    "emma_repositoryMetadataUpdateDate": {
+      "label": "Entry Updated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": true
+    },
+    "emma_recordId": {
+      "label": "EMMA Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "Identifier generated for the specific submission",
+      "ignored": false
+    },
+    "emma_titleId": {
+      "label": "EMMA Title ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "An identifier assigned by the EMMA Unified Index to associate file-level search result entries with the title-level repository item to which they belong",
+      "ignored": false
+    },
+    "emma_webPageLink": {
+      "label": "Details Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "The source repository web page describing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_repositoryRecordId": {
+      "label": "Repository Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "The source repository identifier for the entry associated with the remediated content file. For EMMA repository entries, this is equivalent to the \"Submission ID\".",
+      "ignored": false
+    },
+    "emma_retrievalLink": {
+      "label": "Retrieval Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "Source repository URL for retrieving a copy of the remediated content file",
+      "help": [
+        "download",
+        "emma"
+      ],
+      "ignored": false
+    }
+  },
+  "show": {
+    "dc_title": {
+      "label": "Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "Title of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_format": {
+      "label": "Format",
+      "type": "DublinCoreFormat",
+      "array": false,
+      "tooltip": "The file format (or variant) of the remediated content file",
+      "ignored": false
+    },
+    "emma_version": {
+      "label": "Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": false
+    },
+    "bib_version": {
+      "label": "Version.",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": true
+    },
+    "bib_series": {
+      "label": "Series Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article or paper, the name of the journal or periodical in which it published; for book content, the name of the series to which the book belongs.",
+      "ignored": false
+    },
+    "bib_seriesPosition": {
+      "label": "Part",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article, the volume/issue/number of the journal or periodical; for book content, the volume number or other description of position within a series of books.",
+      "ignored": false
+    },
+    "dc_creator": {
+      "label": "Author/Creator",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Author/editor/creator of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_publisher": {
+      "label": "Publisher",
+      "type": "text",
+      "array": false,
+      "tooltip": "Publisher/producer of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateCopyright": {
+      "label": "Copyright Year",
+      "type": "text",
+      "array": false,
+      "tooltip": "The year of copyright of the creative work represented by the remediated content file (typically for books)",
+      "ignored": false
+    },
+    "emma_publicationDate": {
+      "label": "Publication Date",
+      "type": "date",
+      "array": false,
+      "tooltip": "The date of publication of the creative work represented by the remediated content file (typically for journal articles)",
+      "ignored": false
+    },
+    "bib_seriesType": {
+      "label": "Series Type",
+      "type": "SeriesType",
+      "array": false,
+      "tooltip": "The type of publication from which the content was extracted",
+      "ignored": false
+    },
+    "dc_language": {
+      "label": "Language",
+      "type": "LanguageType",
+      "array": true,
+      "tooltip": "Language(s) of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_type": {
+      "label": "Type",
+      "type": "DcmiType",
+      "array": false,
+      "tooltip": "Original type of creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_description": {
+      "label": "Description",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description/synopsis/abstract of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_subject": {
+      "label": "Subject",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Subject/keyword characterizing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_identifier": {
+      "label": "Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_relation": {
+      "label": "Related Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) of a related edition of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_rights": {
+      "label": "Rights",
+      "type": "Rights",
+      "array": false,
+      "tooltip": "Reproduction rights for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_formatVersion": {
+      "label": "Format Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "Format version of remediated content file",
+      "ignored": true
+    },
+    "emma_formatFeature": {
+      "label": "Format Features",
+      "type": "FormatFeature",
+      "array": true,
+      "tooltip": "Format-specific attributes which are exhibited by the remediated content file",
+      "ignored": false
+    },
+    "rem_status": {
+      "label": "Remediation Status",
+      "type": "RemediationStatus",
+      "array": false,
+      "tooltip": "The remediation status of submitted file",
+      "ignored": false
+    },
+    "rem_complete": {
+      "label": "Completely Remediated?",
+      "type": "TrueFalse",
+      "array": false,
+      "tooltip": "True if the submission is a presentation of the entire original work; false if the submission only covers certain sections or chapters, or contains gaps or omissions.",
+      "ignored": false
+    },
+    "rem_coverage": {
+      "label": "Part(s) Remediated",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "For a submission which does not present the entire original work, describe the part(s) which are covered by the submission",
+      "ignored": false
+    },
+    "rem_comments": {
+      "label": "Remediation Comments",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": false
+    },
+    "rem_remediationComments": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "emma_lastRemediationNote": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "rem_remediatedAspects": {
+      "label": "Remediated Aspects",
+      "type": "RemediatedAspects",
+      "array": true,
+      "tooltip": "One or more terms which characterize the remediations that are provided in this submission",
+      "ignored": false
+    },
+    "rem_remediation": {
+      "label": "Remediated Aspects.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "A description of the remediations that are provided in this submission",
+      "ignored": true
+    },
+    "rem_textQuality": {
+      "label": "Text Quality",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": false
+    },
+    "rem_quality": {
+      "label": "Text Quality.",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": true
+    },
+    "rem_source": {
+      "label": "Source of Content",
+      "type": "SourceType",
+      "array": false,
+      "tooltip": "The source of the original content from which the remediated file was scanned or copied",
+      "ignored": false
+    },
+    "rem_metadataSource": {
+      "label": "Source of Metadata",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the metadata for the original creative work on which the remediated file was based",
+      "ignored": false
+    },
+    "rem_remediatedBy": {
+      "label": "Remediated By",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the remediations provided in the submitted file",
+      "ignored": false
+    },
+    "rem_remediationDate": {
+      "label": "Date Remediated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": false
+    },
+    "emma_lastRemediationDate": {
+      "label": "Date Remediated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": true
+    },
+    "s_accessibilityFeature": {
+      "label": "Accessibility Features",
+      "type": "A11yFeature",
+      "array": true,
+      "tooltip": "Accessibility features of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityControl": {
+      "label": "Accessibility Controls",
+      "type": "A11yControl",
+      "array": true,
+      "tooltip": "Accessibility controls of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityHazard": {
+      "label": "Accessibility Hazards",
+      "type": "A11yHazard",
+      "array": true,
+      "tooltip": "Accessibility hazards of the remediated content",
+      "ignored": false
+    },
+    "s_accessMode": {
+      "label": "Access Mode",
+      "type": "A11yAccessMode",
+      "array": true,
+      "tooltip": "Access mode for the remediated content",
+      "ignored": false
+    },
+    "s_accessModeSufficient": {
+      "label": "Sufficient Mode",
+      "type": "A11ySufficient",
+      "array": true,
+      "tooltip": "Access mode sufficient for the remediated content",
+      "ignored": false
+    },
+    "s_accessibilitySummary": {
+      "label": "Accessibility Summary",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Accessibility summary for the remediated content",
+      "ignored": false
+    },
+    "emma_repository": {
+      "label": "Source Repository",
+      "type": "EmmaRepository",
+      "array": false,
+      "tooltip": "The source repository entry associated with the remediated content file. Select \"EMMA\" if the file was not based on content from any of the other listed repositories.",
+      "help": [
+        "upload",
+        "repository"
+      ],
+      "ignored": false
+    },
+    "emma_collection": {
+      "label": "Collection",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source repository collection of the entry associated with the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateAccepted": {
+      "label": "Entry Created",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date in which the remediated content file was added to its repository",
+      "ignored": false
+    },
+    "emma_repositoryUpdateDate": {
+      "label": "Entry Updated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": false
+    },
+    "emma_repositoryMetadataUpdateDate": {
+      "label": "Entry Updated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": true
+    },
+    "emma_recordId": {
+      "label": "EMMA Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "Identifier generated for the specific submission",
+      "ignored": false
+    },
+    "emma_titleId": {
+      "label": "EMMA Title ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "An identifier assigned by the EMMA Unified Index to associate file-level search result entries with the title-level repository item to which they belong",
+      "ignored": false
+    },
+    "emma_webPageLink": {
+      "label": "Details Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "The source repository web page describing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_repositoryRecordId": {
+      "label": "Repository Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "The source repository identifier for the entry associated with the remediated content file. For EMMA repository entries, this is equivalent to the \"Submission ID\".",
+      "ignored": false
+    },
+    "emma_retrievalLink": {
+      "label": "Retrieval Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "Source repository URL for retrieving a copy of the remediated content file",
+      "help": [
+        "download",
+        "emma"
+      ],
+      "ignored": false
+    }
+  },
+  "direct": {
+    "dc_title": {
+      "label": "Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "Title of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_format": {
+      "label": "Format",
+      "type": "DublinCoreFormat",
+      "array": false,
+      "tooltip": "The file format (or variant) of the remediated content file",
+      "ignored": false
+    },
+    "emma_version": {
+      "label": "Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": false
+    },
+    "bib_version": {
+      "label": "Version.",
+      "type": "text",
+      "array": false,
+      "tooltip": "For book content, the edition or version of the book",
+      "ignored": true
+    },
+    "bib_series": {
+      "label": "Series Title",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article or paper, the name of the journal or periodical in which it published; for book content, the name of the series to which the book belongs.",
+      "ignored": false
+    },
+    "bib_seriesPosition": {
+      "label": "Part",
+      "type": "text",
+      "array": false,
+      "tooltip": "For an article, the volume/issue/number of the journal or periodical; for book content, the volume number or other description of position within a series of books.",
+      "ignored": false
+    },
+    "dc_creator": {
+      "label": "Author/Creator",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Author/editor/creator of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_publisher": {
+      "label": "Publisher",
+      "type": "text",
+      "array": false,
+      "tooltip": "Publisher/producer of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateCopyright": {
+      "label": "Copyright Year",
+      "type": "text",
+      "array": false,
+      "tooltip": "The year of copyright of the creative work represented by the remediated content file (typically for books)",
+      "ignored": false
+    },
+    "emma_publicationDate": {
+      "label": "Publication Date",
+      "type": "date",
+      "array": false,
+      "tooltip": "The date of publication of the creative work represented by the remediated content file (typically for journal articles)",
+      "ignored": false
+    },
+    "bib_seriesType": {
+      "label": "Series Type",
+      "type": "SeriesType",
+      "array": false,
+      "tooltip": "The type of publication from which the content was extracted",
+      "ignored": false
+    },
+    "dc_language": {
+      "label": "Language",
+      "type": "LanguageType",
+      "array": true,
+      "tooltip": "Language(s) of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_type": {
+      "label": "Type",
+      "type": "DcmiType",
+      "array": false,
+      "tooltip": "Original type of creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_description": {
+      "label": "Description",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description/synopsis/abstract of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_subject": {
+      "label": "Subject",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Subject/keyword characterizing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_identifier": {
+      "label": "Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_relation": {
+      "label": "Related Identifiers",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "Standard identifier (e.g., ISBN, OCN [OCLC Number], etc.) of a related edition of the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "dc_rights": {
+      "label": "Rights",
+      "type": "Rights",
+      "array": false,
+      "tooltip": "Reproduction rights for the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_formatVersion": {
+      "label": "Format Version",
+      "type": "text",
+      "array": false,
+      "tooltip": "Format version of remediated content file",
+      "ignored": true
+    },
+    "emma_formatFeature": {
+      "label": "Format Features",
+      "type": "FormatFeature",
+      "array": true,
+      "tooltip": "Format-specific attributes which are exhibited by the remediated content file",
+      "ignored": false
+    },
+    "rem_status": {
+      "label": "Remediation Status",
+      "type": "RemediationStatus",
+      "array": false,
+      "tooltip": "The remediation status of submitted file",
+      "ignored": false
+    },
+    "rem_complete": {
+      "label": "Completely Remediated?",
+      "type": "TrueFalse",
+      "array": false,
+      "tooltip": "True if the submission is a presentation of the entire original work; false if the submission only covers certain sections or chapters, or contains gaps or omissions.",
+      "ignored": false
+    },
+    "rem_coverage": {
+      "label": "Part(s) Remediated",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "For a submission which does not present the entire original work, describe the part(s) which are covered by the submission",
+      "ignored": false
+    },
+    "rem_comments": {
+      "label": "Remediation Comments",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": false
+    },
+    "rem_remediationComments": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "emma_lastRemediationNote": {
+      "label": "Remediation Comments.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Description of remediation(s) for this file",
+      "ignored": true
+    },
+    "rem_remediatedAspects": {
+      "label": "Remediated Aspects",
+      "type": "RemediatedAspects",
+      "array": true,
+      "tooltip": "One or more terms which characterize the remediations that are provided in this submission",
+      "ignored": false
+    },
+    "rem_remediation": {
+      "label": "Remediated Aspects.",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "A description of the remediations that are provided in this submission",
+      "ignored": true
+    },
+    "rem_textQuality": {
+      "label": "Text Quality",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": false
+    },
+    "rem_quality": {
+      "label": "Text Quality.",
+      "type": "TextQuality",
+      "array": false,
+      "tooltip": "One or more indicators of the quality of the original scan on which the submission was based",
+      "ignored": true
+    },
+    "rem_source": {
+      "label": "Source of Content",
+      "type": "SourceType",
+      "array": false,
+      "tooltip": "The source of the original content from which the remediated file was scanned or copied",
+      "ignored": false
+    },
+    "rem_metadataSource": {
+      "label": "Source of Metadata",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the metadata for the original creative work on which the remediated file was based",
+      "ignored": false
+    },
+    "rem_remediatedBy": {
+      "label": "Remediated By",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source of the remediations provided in the submitted file",
+      "ignored": false
+    },
+    "rem_remediationDate": {
+      "label": "Date Remediated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": false
+    },
+    "emma_lastRemediationDate": {
+      "label": "Date Remediated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the remediated content file",
+      "ignored": true
+    },
+    "s_accessibilityFeature": {
+      "label": "Accessibility Features",
+      "type": "A11yFeature",
+      "array": true,
+      "tooltip": "Accessibility features of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityControl": {
+      "label": "Accessibility Controls",
+      "type": "A11yControl",
+      "array": true,
+      "tooltip": "Accessibility controls of the remediated content",
+      "ignored": false
+    },
+    "s_accessibilityHazard": {
+      "label": "Accessibility Hazards",
+      "type": "A11yHazard",
+      "array": true,
+      "tooltip": "Accessibility hazards of the remediated content",
+      "ignored": false
+    },
+    "s_accessMode": {
+      "label": "Access Mode",
+      "type": "A11yAccessMode",
+      "array": true,
+      "tooltip": "Access mode for the remediated content",
+      "ignored": false
+    },
+    "s_accessModeSufficient": {
+      "label": "Sufficient Mode",
+      "type": "A11ySufficient",
+      "array": true,
+      "tooltip": "Access mode sufficient for the remediated content",
+      "ignored": false
+    },
+    "s_accessibilitySummary": {
+      "label": "Accessibility Summary",
+      "type": "textarea",
+      "array": false,
+      "tooltip": "Accessibility summary for the remediated content",
+      "ignored": false
+    },
+    "emma_repository": {
+      "label": "Source Repository",
+      "type": "EmmaRepository",
+      "array": false,
+      "tooltip": "The source repository entry associated with the remediated content file. Select \"EMMA\" if the file was not based on content from any of the other listed repositories.",
+      "help": [
+        "upload",
+        "repository"
+      ],
+      "ignored": false
+    },
+    "emma_collection": {
+      "label": "Collection",
+      "type": "textarea",
+      "array": true,
+      "tooltip": "The source repository collection of the entry associated with the remediated content file",
+      "ignored": false
+    },
+    "dcterms_dateAccepted": {
+      "label": "Entry Created",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date in which the remediated content file was added to its repository",
+      "ignored": false
+    },
+    "emma_repositoryUpdateDate": {
+      "label": "Entry Updated",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": false
+    },
+    "emma_repositoryMetadataUpdateDate": {
+      "label": "Entry Updated.",
+      "type": "date",
+      "array": false,
+      "tooltip": "Date of the most recent change to the source repository entry for the item",
+      "ignored": true
+    },
+    "emma_recordId": {
+      "label": "EMMA Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "Identifier generated for the specific submission",
+      "ignored": false
+    },
+    "emma_titleId": {
+      "label": "EMMA Title ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "An identifier assigned by the EMMA Unified Index to associate file-level search result entries with the title-level repository item to which they belong",
+      "ignored": false
+    },
+    "emma_webPageLink": {
+      "label": "Details Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "The source repository web page describing the creative work represented by the remediated content file",
+      "ignored": false
+    },
+    "emma_repositoryRecordId": {
+      "label": "Repository Record ID",
+      "type": "text",
+      "array": false,
+      "tooltip": "The source repository identifier for the entry associated with the remediated content file. For EMMA repository entries, this is equivalent to the \"Submission ID\".",
+      "ignored": false
+    },
+    "emma_retrievalLink": {
+      "label": "Retrieval Link",
+      "type": "url",
+      "array": false,
+      "tooltip": "Source repository URL for retrieving a copy of the remediated content file",
+      "help": [
+        "download",
+        "emma"
+      ],
+      "ignored": false
+    }
+  }
+}

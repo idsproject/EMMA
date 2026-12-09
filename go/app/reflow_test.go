@@ -35,8 +35,9 @@ func TestLayoutStylesheet(t *testing.T) {
 
 // TestReflow runs testdata/contract/reflow_check.js (header overlap, scroll
 // button covering content or the focused element, horizontal scrolling at
-// 100%, 200% and 400% zoom) on the slice 1, 2 and 3 pages of a test server
-// loaded with the Rails fixtures. It needs a browser, so it runs only with
+// 100%, 200% and 400% zoom) on the slice 1 to 4 pages of a test server
+// loaded with the Rails fixtures (searches answered by the fake index of
+// search_test.go). It needs a browser, so it runs only with
 // REFLOW_CHECK=true, DB_URL, CHROMEDRIVER and NODE_PATH (a node_modules
 // directory with selenium-webdriver) set.
 func TestReflow(t *testing.T) {
@@ -50,7 +51,7 @@ func TestReflow(t *testing.T) {
 	if err != nil {
 		t.Skip("node not found")
 	}
-	srv, _ := authServer(t)
+	srv, _, _ := searchServer(t)
 	script, err := filepath.Abs("../testdata/contract/reflow_check.js")
 	if err != nil {
 		t.Fatal(err)

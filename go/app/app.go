@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"sync"
 	"time"
@@ -34,11 +35,14 @@ import (
 	"github.com/idsproject/emma/internal/mail"
 	"github.com/idsproject/emma/internal/metrics"
 	"github.com/idsproject/emma/internal/recaptcha"
+	records "github.com/idsproject/emma/internal/records/search"
 	"github.com/idsproject/emma/internal/runstate"
+	searchsvc "github.com/idsproject/emma/internal/services/search"
 	"github.com/idsproject/emma/internal/session"
 	"github.com/idsproject/emma/internal/views/account"
 	"github.com/idsproject/emma/internal/views/enrollment"
 	"github.com/idsproject/emma/internal/views/org"
+	searchview "github.com/idsproject/emma/internal/views/search"
 	"github.com/idsproject/emma/internal/web"
 	"github.com/idsproject/emma/locales"
 	"github.com/idsproject/emma/static"
@@ -62,6 +66,7 @@ type Application struct {
 	Gateway   *gateway.Gateway
 	Auth      *handler.AuthDeps
 	Orgs      *handler.OrgDeps
+	Search    *handler.SearchDeps
 	// River works the job queues (MailerJob); nil without a database.
 	River *river.Client[pgx.Tx]
 	Wg    sync.WaitGroup
@@ -122,6 +127,7 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 	if app.Orgs, err = app.newOrgDeps(pool); err != nil {
 		return nil, err
 	}
+	app.Search = app.newSearchDeps()
 	return app, nil
 }
 
@@ -158,6 +164,27 @@ func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error)
 		MailingListEmail: lookupString(app.Store, "emma.mailing_list.email"),
 		MailingListSite:  lookupString(app.Store, "emma.mailing_list.site"),
 	}, nil
+}
+
+// newSearchDeps builds the Search slice dependencies: the active
+// repositories (partner flags), the search page builder and the emma-index
+// Search API client.
+func (app *Application) newSearchDeps() *handler.SearchDeps {
+	cfg := app.Config
+	repos := records.LoadRepositories(app.Store, records.PartnerFlags{IA: cfg.IAEnabled, ACE: cfg.ACEEnabled, BV: cfg.BVEnabled})
+	lb := app.layoutBuilder()
+	b := searchview.NewBuilder(app.Store, lb, app.Assets, repos, cfg.EmmaTestSignIn, !cfg.Deployed)
+	if cfg.EmmaIndexURL == "" {
+		app.Logger.Warn("EMMA_INDEX_URL is not configured: searches fail")
+	}
+	// TODO(Q1)/TODO(Q2): emma-index has no public gateway route; EMMA
+	// calls it server to server with X-API-Key and X-Gateway-Auth.
+	client := searchsvc.New(cfg.EmmaIndexURL, cfg.IngestAPIKey, cfg.GatewaySharedSecret, repos, b.Enums.Values("DublinCoreFormat"))
+	host := ""
+	if u, err := url.Parse(cfg.ProductionURL); err == nil {
+		host = u.Host
+	}
+	return &handler.SearchDeps{Search: b, Client: client, ProductionHost: host}
 }
 
 // newAuthDeps builds the Auth slice dependencies: roles, authenticator,

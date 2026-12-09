@@ -88,28 +88,34 @@ func (app *Application) publicFiles(next http.Handler) http.Handler {
 	})
 }
 
+// layoutBuilder returns the page layout builder.
+func (app *Application) layoutBuilder() *layout.Builder {
+	return &layout.Builder{
+		Store:       app.Store,
+		Config:      app.Config,
+		Assets:      app.Assets,
+		CSRF:        web.CSRF{Sessions: app.Sessions},
+		Sessions:    app.Sessions,
+		RunState:    app.RunState,
+		CurrentUser: viewer,
+	}
+}
+
 func (app *Application) deps() *handler.Deps {
 	redirector := web.Redirector{Sessions: app.Sessions}
 	return &handler.Deps{
-		Logger:   app.Logger,
-		Config:   app.Config,
-		Store:    app.Store,
-		Models:   app.Models,
-		RunState: app.RunState,
-		Layout: &layout.Builder{
-			Store:       app.Store,
-			Config:      app.Config,
-			Assets:      app.Assets,
-			CSRF:        web.CSRF{Sessions: app.Sessions},
-			Sessions:    app.Sessions,
-			RunState:    app.RunState,
-			CurrentUser: viewer,
-		},
+		Logger:     app.Logger,
+		Config:     app.Config,
+		Store:      app.Store,
+		Models:     app.Models,
+		RunState:   app.RunState,
+		Layout:     app.layoutBuilder(),
 		Metrics:    app.Metrics,
 		Redirector: redirector,
 		HTTPClient: &http.Client{Timeout: 10 * time.Second},
 		AuthDeps:   app.Auth,
 		OrgDeps:    app.Orgs,
+		Search:     app.Search,
 	}
 }
 
@@ -210,6 +216,10 @@ func (app *Application) routes() http.Handler {
 			}
 		}
 		handler.NewOrgHandler(deps).Routes(r, modelPage("org"))
+		// SearchController and SearchCallController: UserConcern,
+		// ParamsConcern, SessionConcern, RunStateConcern, PaginationConcern.
+		handler.NewSearchHandler(deps).Routes(r, modelPage("search"))
+		handler.NewSearchCallHandler(deps).Routes(r, modelPage("search_call"))
 		handler.NewEnrollmentHandler(deps).Routes(r, modelPage("enrollment"))
 
 		// Devise controllers (User::*): RunStateConcern; SessionConcern's

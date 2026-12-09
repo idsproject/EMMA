@@ -125,6 +125,13 @@ type Config struct {
 
 	EmmaTestSignIn bool
 	EmmaIndexURL   string
+	// IngestAPIKey is INGEST_API_KEY, sent as X-API-Key to emma-index.
+	IngestAPIKey string
+
+	// SearchSaveSearches is SEARCH_SAVE_SEARCHES. The Rails default was
+	// true; the Go service records searches (search terms linked to the
+	// user) only when the variable is set to true explicitly.
+	SearchSaveSearches bool
 
 	// ContactEmail is CONTACT_EMAIL (Emma::Project CONTACT_EMAIL and
 	// HELP_EMAIL); EnrollEmail is ENROLL_EMAIL (ENROLL_EMAIL). With
@@ -198,6 +205,8 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		MDEnabled:           flag("MD_ENABLED"),
 		EmmaTestSignIn:      flag("EMMA_TEST_SIGN_IN"),
 		EmmaIndexURL:        strings.TrimSuffix(str("EMMA_INDEX_URL"), "/"),
+		IngestAPIKey:        envMap["INGEST_API_KEY"],
+		SearchSaveSearches:  IsTrue(envMap["SEARCH_SAVE_SEARCHES"]),
 		ServiceUnavailable:  ev.Bool("SERVICE_UNAVAILABLE", false),
 		ContactEmail:        str("CONTACT_EMAIL"),
 		EnrollEmail:         str("ENROLL_EMAIL"),

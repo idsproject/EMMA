@@ -54,6 +54,8 @@
 body:has(> .scroll-to-top) .layout-banner,
 body:has(> .scroll-to-top) .layout-navbar,
 body:has(> .scroll-to-top) .layout-header > .layout-section.page.controls,
+body:has(> .scroll-to-top) .layout-header > .layout-section.search,
+body:has(> .scroll-to-top) .layout-header .dev-controls,
 body:has(> .scroll-to-top) .footer-section {
     padding-right: var(--scroll-gutter);
 }
@@ -182,4 +184,74 @@ body:has(> .scroll-to-top) > .flash-messages.inline {
 .layout-content .sign-in-link,
 .layout-content .form-label {
     overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+ * Search pages (slice 4).
+ * ========================================================================== */
+
+/* WCAG 2.5.8 Target Size (Minimum): the search bar clear-input and add/remove
+   row controls are at least 24 by 24 CSS pixels. */
+.layout-section.search .search-clear,
+.layout-section.search .search-row-control {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    min-width:       24px;
+    min-height:      24px;
+    box-sizing:      border-box;
+}
+
+/* Result titles wrap next to the repository logo and record controls
+   instead of running past the viewport edge. */
+.search-list-item .value.field-Title {
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.search-list-item .value.field-Title > .title {
+    min-width:     0;
+    overflow-wrap: anywhere;
+}
+
+/* WCAG 1.4.10 Reflow / 2.1.1: at 400% zoom the long-text values of a search
+   result and the flash message text grow instead of becoming scroll boxes
+   that the keyboard cannot reach. */
+@media screen and (max-width: 420px) {
+    /* The result grid columns shrink to the viewport (the item column
+       otherwise keeps the min-content width of the title row). */
+    .layout-content .search-list {
+        grid-template-columns: auto minmax(0, 1fr) !important;
+    }
+
+    .layout-content .search-list > .search-list-item {
+        min-width:             0 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .layout-navbar .dev-controls {
+        flex-wrap: wrap;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .layout-navbar .dev-controls .controls,
+    .layout-navbar .dev-controls a.control {
+        min-width:   0;
+        white-space: normal;
+    }
+}
+
+@media screen and (max-width: 400px) {
+    .search-list .search-list-item .value.textbox,
+    .search-list .search-list-item .value.list,
+    .flash-messages .flash,
+    .flash-messages .flash > .text {
+        width:         auto !important;
+        min-width:     0 !important;
+        max-width:     100% !important;
+        max-height:    none !important;
+        overflow:      visible !important;
+        overflow-wrap: anywhere;
+    }
 }
