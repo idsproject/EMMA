@@ -229,7 +229,8 @@ func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
 			t.Fatalf("search call %s: %v", label, err)
 		}
 	}
-	for _, table := range []string{"orgs", "enrollments", "search_calls"} {
+	loadUploads(t, pool, now)
+	for _, table := range []string{"orgs", "enrollments", "search_calls", "uploads"} {
 		if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('"+table+"','id'), 2000000000)"); err != nil {
 			t.Fatal(err)
 		}
@@ -355,4 +356,60 @@ func nodeJSON(n *yaml.Node) []byte {
 	}
 	walk(n)
 	return []byte(b.String())
+}
+
+// uploadEmmaData is the emma_data of the EMMA_WITH_DATA fixture (the ERB
+// hash#to_json of test/fixtures/uploads.yml with TITLE_PREFIX "RWL").
+const uploadEmmaData = `{"dc_creator":["Edgar Allan Poe"],"dc_format":"epub","dc_language":["arm"],` +
+	`"dc_rights":"creativeCommons","dc_subject":["Short stories","Fantasy fiction","Horror tales, American",` +
+	`"American fiction -- 19th century"],"dc_title":"RWL - The Works of Edgar Allan Poe — Volume 2",` +
+	`"dc_type":"movingImage","emma_repository":"emma","rem_comments":"FAKE - do not use","rem_complete":true,` +
+	`"rem_status":"bornAccessible"}`
+
+// uploadFileData is the file_data of the EMMA_COMPLETED fixture.
+const uploadFileData = `{"id":"e26602a61f196d2a022e9399af04619c.epub","storage":"store","metadata":{"filename":"pg2148.epub","size":249387,"mime_type":"application/epub+zip"}}`
+
+// UploadFixtureSIDs are the submission ids given to the uploads fixtures.
+var UploadFixtureSIDs = map[string]string{
+	"emma_blank": "u6b19a068q04", "emma_with_data": "u6b19a068h05", "emma_completed": "u6b19a068x06",
+	"example": "u6b19a068p07", "edit_example": "u6b19a068q08", "delete_example": "u6b19a068n09",
+}
+
+// loadUploads inserts test/fixtures/uploads.yml (the ERB values emulated:
+// fixed submission ids, the emma_data and file_data JSON above) in file
+// order with the same timestamps, as the Rails fixture loader does.
+func loadUploads(t *testing.T, pool *pgxpool.Pool, now time.Time) {
+	t.Helper()
+	user := Identify("test_dso_1")
+	type row struct {
+		label      string
+		emma, file bool
+		completed  bool
+	}
+	rows := []row{
+		{"emma_blank", false, false, false},
+		{"emma_with_data", true, false, false},
+		{"emma_completed", true, true, true},
+		{"example", true, false, false},
+		{"edit_example", true, true, true},
+		{"delete_example", true, true, true},
+	}
+	for _, r := range rows {
+		var emma, file, fmtv, ext, state, phase any
+		if r.emma {
+			emma = uploadEmmaData
+		}
+		if r.file {
+			file = uploadFileData
+		}
+		if r.completed {
+			fmtv, ext, state, phase = "epub", "epub", "completed", "create"
+		}
+		if _, err := pool.Exec(context.Background(), `INSERT INTO uploads (id, user_id, repository, submission_id,
+			emma_data, file_data, fmt, ext, state, phase, created_at, updated_at)
+			VALUES ($1,$2,'emma',$3,$4,$5,$6,$7,$8,$9,$10,$10)`,
+			Identify(r.label), user, UploadFixtureSIDs[r.label], emma, file, fmtv, ext, state, phase, now); err != nil {
+			t.Fatalf("upload %s: %v", r.label, err)
+		}
+	}
 }

@@ -1,0 +1,37 @@
+[
+  {
+    "src": "{\"dc_title\":\" A Title \",\"dc_creator\":\"Poe; Smith\",\"dc_language\":[\"arm\",\"eng\"],\"rem_complete\":\"true\",\"emma_repository\":\"emma\"}",
+    "blanks": false,
+    "out": "{\"dc_creator\":[\"Poe; Smith\"],\"dc_language\":[\"arm\",\"eng\"],\"dc_title\":\"A Title\",\"emma_repository\":\"emma\",\"rem_complete\":true}"
+  },
+  {
+    "src": "{\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_format\":\"epub\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\"],\"dc_title\":\"RWL - X\",\"dc_type\":\"movingImage\",\"emma_repository\":\"emma\",\"rem_comments\":\"FAKE - do not use\",\"rem_complete\":true,\"rem_status\":\"bornAccessible\"}",
+    "blanks": true,
+    "out": "{\"dc_creator\":[\"Edgar Allan Poe\"],\"dc_format\":\"epub\",\"dc_language\":[\"arm\"],\"dc_rights\":\"creativeCommons\",\"dc_subject\":[\"Short stories\",\"Fantasy fiction\"],\"dc_title\":\"RWL - X\",\"dc_type\":\"movingImage\",\"emma_repository\":\"emma\",\"rem_comments\":\"FAKE - do not use\",\"rem_complete\":true,\"rem_status\":\"bornAccessible\"}"
+  },
+  {
+    "src": "{\"dc_identifier\":\"isbn:9780306406157; oclc:12345 | 0-306-40615-2\",\"dc_relation\":\"isbn:9780306406157\\nissn:0378-5955\",\"dc_title\":\"\",\"rem_complete\":\"false\",\"dc_description\":\"line1\\nline2\"}",
+    "blanks": false,
+    "out": "{\"dc_description\":\"line1\\nline2\",\"dc_identifier\":[\"isbn:9780306406157\",\"oclc:00012345\",\"isbn:0306406152\"],\"dc_relation\":[\"issn:03785955\"],\"rem_complete\":false}"
+  },
+  {
+    "src": "{\"dc_identifier\":\"\",\"dc_title\":\"\",\"emma_publicationDate\":\"2020-05-06\",\"rem_comments\":\"a\\nb\",\"dc_subject\":\"one\\ntwo|three\"}",
+    "blanks": true,
+    "out": "{\"dc_subject\":[\"one\",\"two\",\"three\"],\"dc_title\":\"\",\"emma_publicationDate\":\"2020-05-06\",\"rem_comments\":\"a\\nb\",\"dcterms_dateCopyright\":\"2020\"}"
+  },
+  {
+    "src": "{\"dcterms_dateCopyright\":\"1999\",\"dc_title\":\"T\",\"rem_coverage\":\"x\",\"dc_format\":\"EPUB\"}",
+    "blanks": false,
+    "out": "{\"dc_format\":\"EPUB\",\"dc_title\":\"T\",\"dcterms_dateCopyright\":\"1999\",\"rem_coverage\":\"x\",\"emma_publicationDate\":\"1999-01-01\"}"
+  },
+  {
+    "src": "{\"dc_title\":\"T\",\"dc_creator\":\"\\u007f\\u007f\",\"rem_status\":\"remediated\"}",
+    "blanks": false,
+    "out": "{\"dc_title\":\"T\",\"rem_status\":\"remediated\",\"dc_creator\":\"\"}"
+  },
+  {
+    "src": "{\"emma_formatFeature\":\"tts|human\",\"dc_language\":\"eng\\nfre\",\"s_accessibilityFeature\":[\"alternativeText\",\"longDescription\"]}",
+    "blanks": false,
+    "out": "{\"dc_language\":[\"eng\",\"fre\"],\"emma_formatFeature\":[\"tts\",\"human\"],\"s_accessibilityFeature\":[\"alternativeText\",\"longDescription\"]}"
+  }
+]

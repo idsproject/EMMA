@@ -70,3 +70,28 @@ func (o OrgRecord) Attr(name string) (*int64, bool) {
 	}
 	return nil, false
 }
+
+// UploadRecord is an Upload for rule conditions: its id, its user and the
+// organization of that user (Upload has_one :org through :user).
+type UploadRecord struct {
+	ID     int64
+	UserID *int64
+	OrgID  *int64
+}
+
+// ModelType implements Record.
+func (UploadRecord) ModelType() string { return Upload }
+
+// Attr implements Record.
+func (u UploadRecord) Attr(name string) (*int64, bool) {
+	switch name {
+	case "id":
+		id := u.ID
+		return &id, true
+	case "user_id":
+		return u.UserID, true
+	case "org_id":
+		return u.OrgID, true
+	}
+	return nil, false
+}

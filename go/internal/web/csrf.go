@@ -94,6 +94,7 @@ func formToken(r *http.Request) string {
 		if err := r.ParseForm(); err == nil { //nolint:gosec // body bounded above
 			return r.PostForm.Get(CSRFParam)
 		}
+	case strings.HasPrefix(ct, "multipart/form-data") && StreamingPath(r.URL.Path):
 	case strings.HasPrefix(ct, "multipart/form-data"):
 		if r.MultipartForm == nil {
 			_ = r.ParseMultipartForm(maxOverrideFormMemory)
