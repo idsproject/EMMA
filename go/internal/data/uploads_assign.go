@@ -388,6 +388,11 @@ func (m UploadModel) modifyEmmaData(u *Upload, data *upload.Meta) {
 	}
 }
 
+// ModifyActiveEmmaData is Upload#modify_active_emma_data.
+func (m UploadModel) ModifyActiveEmmaData(u *Upload, data *upload.Meta) {
+	m.modifyActiveEmmaData(u, data)
+}
+
 // modifyActiveEmmaData is Upload#modify_active_emma_data: while editing,
 // :edit_emma_data is modified and :emma_data is set to the same value.
 func (m UploadModel) modifyActiveEmmaData(u *Upload, data *upload.Meta) {
@@ -479,7 +484,13 @@ func (m UploadModel) deleteFile(ctx context.Context, u *Upload, field string) {
 	var f *storage.FileData
 	switch field {
 	case "":
-		f = ActiveFileData(u)
+		// The active attacher: the edit file while editing (without
+		// falling back to the original file).
+		if EditPhase(u) {
+			f = EditFileData(u)
+		} else {
+			f = FileData(u)
+		}
 	case "edit_file_data":
 		f = EditFileData(u)
 	default:
