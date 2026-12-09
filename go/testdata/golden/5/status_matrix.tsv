@@ -1,0 +1,378 @@
+anonymous	GET	/upload	302	/users/sign_in
+anonymous	GET	/upload.json	401	
+anonymous	GET	/upload.xml	401	
+anonymous	GET	/upload/index	302	/users/sign_in
+anonymous	GET	/upload/index.json	401	
+anonymous	GET	/upload/index.xml	401	
+anonymous	GET	/upload/list_all	302	/users/sign_in
+anonymous	GET	/upload/list_all.json	401	
+anonymous	GET	/upload/list_all.xml	401	
+anonymous	GET	/upload/list_org	302	/users/sign_in
+anonymous	GET	/upload/list_org.json	401	
+anonymous	GET	/upload/list_org.xml	401	
+anonymous	GET	/upload/list_own	302	/users/sign_in
+anonymous	GET	/upload/list_own.json	401	
+anonymous	GET	/upload/list_own.xml	401	
+anonymous	GET	/upload/show_select	302	/users/sign_in
+anonymous	GET	/upload/show_select.json	401	
+anonymous	GET	/upload/show_select.xml	401	
+anonymous	GET	/upload/edit_select	302	/users/sign_in
+anonymous	GET	/upload/edit_select.json	401	
+anonymous	GET	/upload/edit_select.xml	401	
+anonymous	GET	/upload/delete_select	302	/users/sign_in
+anonymous	GET	/upload/delete_select.json	401	
+anonymous	GET	/upload/delete_select.xml	401	
+anonymous	GET	/upload/show	302	/upload/show_select
+anonymous	GET	/upload/show.json	302	/upload/show_select
+anonymous	GET	/upload/show.xml	302	/upload/show_select
+anonymous	GET	/upload/show/220024780	200	
+anonymous	GET	/upload/show/220024780.json	200	
+anonymous	GET	/upload/show/220024780.xml	200	
+anonymous	GET	/upload/show/99999	404	
+anonymous	GET	/upload/show/99999.json	404	
+anonymous	GET	/upload/show/99999.xml	404	
+anonymous	GET	/upload/show/1-3	302	/upload?selected=1-3
+anonymous	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+anonymous	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+anonymous	GET	/upload/edit	302	/users/sign_in
+anonymous	GET	/upload/edit.json	401	
+anonymous	GET	/upload/edit.xml	401	
+anonymous	GET	/upload/delete	302	/users/sign_in
+anonymous	GET	/upload/delete.json	401	
+anonymous	GET	/upload/delete.xml	401	
+anonymous	GET	/upload/admin	302	/users/sign_in
+anonymous	GET	/upload/admin.json	401	
+anonymous	GET	/upload/admin.xml	401	
+anonymous	GET	/upload/records	404	
+anonymous	GET	/upload/records.json	404	
+anonymous	GET	/upload/records.xml	404	
+anonymous	GET	/upload/check/220024780	302	/users/sign_in
+anonymous	GET	/upload/check/220024780.json	401	
+anonymous	GET	/upload/check/220024780.xml	401	
+anonymous	GET	/upload/list_all?group=done	302	/users/sign_in
+anonymous	GET	/upload/list_all.json?group=done	401	
+anonymous	GET	/upload/list_all.xml?group=done	401	
+anonymous	GET	/upload/list_all?state=completed	302	/users/sign_in
+anonymous	GET	/upload/list_all.json?state=completed	401	
+anonymous	GET	/upload/list_all.xml?state=completed	401	
+anonymous	GET	/upload/list_own?page=2	302	/users/sign_in
+anonymous	GET	/upload/list_own.json?page=2	401	
+anonymous	GET	/upload/list_own.xml?page=2	401	
+anonymous	GET	/download/220024780	302	/users/sign_in
+anonymous	GET	/download/220024780.json	401	
+anonymous	GET	/download/220024780.xml	401	
+test_guest_1	GET	/upload	302	/upload/list_own
+test_guest_1	GET	/upload.json	302	/upload/list_own.json
+test_guest_1	GET	/upload.xml	302	/upload/list_own.xml
+test_guest_1	GET	/upload/index	302	/upload/list_own
+test_guest_1	GET	/upload/index.json	302	/upload/list_own.json
+test_guest_1	GET	/upload/index.xml	302	/upload/list_own.xml
+test_guest_1	GET	/upload/list_all	302	/
+test_guest_1	GET	/upload/list_all.json	401	
+test_guest_1	GET	/upload/list_all.xml	401	
+test_guest_1	GET	/upload/list_org	200	
+test_guest_1	GET	/upload/list_org.json	200	
+test_guest_1	GET	/upload/list_org.xml	200	
+test_guest_1	GET	/upload/list_own	200	
+test_guest_1	GET	/upload/list_own.json	200	
+test_guest_1	GET	/upload/list_own.xml	200	
+test_guest_1	GET	/upload/show_select	200	
+test_guest_1	GET	/upload/show_select.json	404	
+test_guest_1	GET	/upload/show_select.xml	404	
+test_guest_1	GET	/upload/edit_select	302	/
+test_guest_1	GET	/upload/edit_select.json	401	
+test_guest_1	GET	/upload/edit_select.xml	401	
+test_guest_1	GET	/upload/delete_select	302	/
+test_guest_1	GET	/upload/delete_select.json	401	
+test_guest_1	GET	/upload/delete_select.xml	401	
+test_guest_1	GET	/upload/show	302	/upload/show_select
+test_guest_1	GET	/upload/show.json	302	/upload/show_select
+test_guest_1	GET	/upload/show.xml	302	/upload/show_select
+test_guest_1	GET	/upload/show/220024780	200	
+test_guest_1	GET	/upload/show/220024780.json	200	
+test_guest_1	GET	/upload/show/220024780.xml	200	
+test_guest_1	GET	/upload/show/99999	404	
+test_guest_1	GET	/upload/show/99999.json	404	
+test_guest_1	GET	/upload/show/99999.xml	404	
+test_guest_1	GET	/upload/show/1-3	302	/upload?selected=1-3
+test_guest_1	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+test_guest_1	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+test_guest_1	GET	/upload/edit	302	/
+test_guest_1	GET	/upload/edit.json	401	
+test_guest_1	GET	/upload/edit.xml	401	
+test_guest_1	GET	/upload/delete	302	/
+test_guest_1	GET	/upload/delete.json	401	
+test_guest_1	GET	/upload/delete.xml	401	
+test_guest_1	GET	/upload/admin	302	/users/sign_in
+test_guest_1	GET	/upload/admin.json	401	
+test_guest_1	GET	/upload/admin.xml	401	
+test_guest_1	GET	/upload/records	404	
+test_guest_1	GET	/upload/records.json	404	
+test_guest_1	GET	/upload/records.xml	404	
+test_guest_1	GET	/upload/check/220024780	302	/
+test_guest_1	GET	/upload/check/220024780.json	401	
+test_guest_1	GET	/upload/check/220024780.xml	401	
+test_guest_1	GET	/upload/list_all?group=done	302	/
+test_guest_1	GET	/upload/list_all.json?group=done	401	
+test_guest_1	GET	/upload/list_all.xml?group=done	401	
+test_guest_1	GET	/upload/list_all?state=completed	302	/
+test_guest_1	GET	/upload/list_all.json?state=completed	401	
+test_guest_1	GET	/upload/list_all.xml?state=completed	401	
+test_guest_1	GET	/upload/list_own?page=2	200	
+test_guest_1	GET	/upload/list_own.json?page=2	200	
+test_guest_1	GET	/upload/list_own.xml?page=2	200	
+test_guest_1	GET	/download/220024780	302	/
+test_guest_1	GET	/download/220024780.json	401	
+test_guest_1	GET	/download/220024780.xml	401	
+test_staff_1	GET	/upload	302	/upload/list_own
+test_staff_1	GET	/upload.json	302	/upload/list_own.json
+test_staff_1	GET	/upload.xml	302	/upload/list_own.xml
+test_staff_1	GET	/upload/index	302	/upload/list_own
+test_staff_1	GET	/upload/index.json	302	/upload/list_own.json
+test_staff_1	GET	/upload/index.xml	302	/upload/list_own.xml
+test_staff_1	GET	/upload/list_all	302	/
+test_staff_1	GET	/upload/list_all.json	401	
+test_staff_1	GET	/upload/list_all.xml	401	
+test_staff_1	GET	/upload/list_org	200	
+test_staff_1	GET	/upload/list_org.json	200	
+test_staff_1	GET	/upload/list_org.xml	200	
+test_staff_1	GET	/upload/list_own	200	
+test_staff_1	GET	/upload/list_own.json	200	
+test_staff_1	GET	/upload/list_own.xml	200	
+test_staff_1	GET	/upload/show_select	200	
+test_staff_1	GET	/upload/show_select.json	404	
+test_staff_1	GET	/upload/show_select.xml	404	
+test_staff_1	GET	/upload/edit_select	200	
+test_staff_1	GET	/upload/edit_select.json	404	
+test_staff_1	GET	/upload/edit_select.xml	404	
+test_staff_1	GET	/upload/delete_select	200	
+test_staff_1	GET	/upload/delete_select.json	404	
+test_staff_1	GET	/upload/delete_select.xml	404	
+test_staff_1	GET	/upload/show	302	/upload/show_select
+test_staff_1	GET	/upload/show.json	302	/upload/show_select
+test_staff_1	GET	/upload/show.xml	302	/upload/show_select
+test_staff_1	GET	/upload/show/220024780	200	
+test_staff_1	GET	/upload/show/220024780.json	200	
+test_staff_1	GET	/upload/show/220024780.xml	200	
+test_staff_1	GET	/upload/show/99999	404	
+test_staff_1	GET	/upload/show/99999.json	404	
+test_staff_1	GET	/upload/show/99999.xml	404	
+test_staff_1	GET	/upload/show/1-3	302	/upload?selected=1-3
+test_staff_1	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+test_staff_1	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+test_staff_1	GET	/upload/edit	302	/upload/edit_select
+test_staff_1	GET	/upload/edit.json	302	/upload/edit_select
+test_staff_1	GET	/upload/edit.xml	302	/upload/edit_select
+test_staff_1	GET	/upload/delete	302	/upload/delete_select
+test_staff_1	GET	/upload/delete.json	302	/upload/delete_select
+test_staff_1	GET	/upload/delete.xml	302	/upload/delete_select
+test_staff_1	GET	/upload/admin	302	/users/sign_in
+test_staff_1	GET	/upload/admin.json	401	
+test_staff_1	GET	/upload/admin.xml	401	
+test_staff_1	GET	/upload/records	404	
+test_staff_1	GET	/upload/records.json	404	
+test_staff_1	GET	/upload/records.xml	404	
+test_staff_1	GET	/upload/check/220024780	200	
+test_staff_1	GET	/upload/check/220024780.json	200	
+test_staff_1	GET	/upload/check/220024780.xml	200	
+test_staff_1	GET	/upload/list_all?group=done	302	/
+test_staff_1	GET	/upload/list_all.json?group=done	401	
+test_staff_1	GET	/upload/list_all.xml?group=done	401	
+test_staff_1	GET	/upload/list_all?state=completed	302	/
+test_staff_1	GET	/upload/list_all.json?state=completed	401	
+test_staff_1	GET	/upload/list_all.xml?state=completed	401	
+test_staff_1	GET	/upload/list_own?page=2	200	
+test_staff_1	GET	/upload/list_own.json?page=2	200	
+test_staff_1	GET	/upload/list_own.xml?page=2	200	
+test_staff_1	GET	/download/220024780	302	/users/sign_in
+test_staff_1	GET	/download/220024780.json	401	
+test_staff_1	GET	/download/220024780.xml	401	
+test_dso_1	GET	/upload	302	/upload/list_own
+test_dso_1	GET	/upload.json	302	/upload/list_own.json
+test_dso_1	GET	/upload.xml	302	/upload/list_own.xml
+test_dso_1	GET	/upload/index	302	/upload/list_own
+test_dso_1	GET	/upload/index.json	302	/upload/list_own.json
+test_dso_1	GET	/upload/index.xml	302	/upload/list_own.xml
+test_dso_1	GET	/upload/list_all	302	/
+test_dso_1	GET	/upload/list_all.json	401	
+test_dso_1	GET	/upload/list_all.xml	401	
+test_dso_1	GET	/upload/list_org	200	
+test_dso_1	GET	/upload/list_org.json	200	
+test_dso_1	GET	/upload/list_org.xml	200	
+test_dso_1	GET	/upload/list_own	200	
+test_dso_1	GET	/upload/list_own.json	200	
+test_dso_1	GET	/upload/list_own.xml	200	
+test_dso_1	GET	/upload/show_select	200	
+test_dso_1	GET	/upload/show_select.json	404	
+test_dso_1	GET	/upload/show_select.xml	404	
+test_dso_1	GET	/upload/edit_select	200	
+test_dso_1	GET	/upload/edit_select.json	404	
+test_dso_1	GET	/upload/edit_select.xml	404	
+test_dso_1	GET	/upload/delete_select	200	
+test_dso_1	GET	/upload/delete_select.json	404	
+test_dso_1	GET	/upload/delete_select.xml	404	
+test_dso_1	GET	/upload/show	302	/upload/show_select
+test_dso_1	GET	/upload/show.json	302	/upload/show_select
+test_dso_1	GET	/upload/show.xml	302	/upload/show_select
+test_dso_1	GET	/upload/show/220024780	200	
+test_dso_1	GET	/upload/show/220024780.json	200	
+test_dso_1	GET	/upload/show/220024780.xml	200	
+test_dso_1	GET	/upload/show/99999	404	
+test_dso_1	GET	/upload/show/99999.json	404	
+test_dso_1	GET	/upload/show/99999.xml	404	
+test_dso_1	GET	/upload/show/1-3	302	/upload?selected=1-3
+test_dso_1	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+test_dso_1	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+test_dso_1	GET	/upload/edit	302	/upload/edit_select
+test_dso_1	GET	/upload/edit.json	302	/upload/edit_select
+test_dso_1	GET	/upload/edit.xml	302	/upload/edit_select
+test_dso_1	GET	/upload/delete	302	/upload/delete_select
+test_dso_1	GET	/upload/delete.json	302	/upload/delete_select
+test_dso_1	GET	/upload/delete.xml	302	/upload/delete_select
+test_dso_1	GET	/upload/admin	302	/users/sign_in
+test_dso_1	GET	/upload/admin.json	401	
+test_dso_1	GET	/upload/admin.xml	401	
+test_dso_1	GET	/upload/records	404	
+test_dso_1	GET	/upload/records.json	404	
+test_dso_1	GET	/upload/records.xml	404	
+test_dso_1	GET	/upload/check/220024780	200	
+test_dso_1	GET	/upload/check/220024780.json	200	
+test_dso_1	GET	/upload/check/220024780.xml	200	
+test_dso_1	GET	/upload/list_all?group=done	302	/
+test_dso_1	GET	/upload/list_all.json?group=done	401	
+test_dso_1	GET	/upload/list_all.xml?group=done	401	
+test_dso_1	GET	/upload/list_all?state=completed	302	/
+test_dso_1	GET	/upload/list_all.json?state=completed	401	
+test_dso_1	GET	/upload/list_all.xml?state=completed	401	
+test_dso_1	GET	/upload/list_own?page=2	200	
+test_dso_1	GET	/upload/list_own.json?page=2	200	
+test_dso_1	GET	/upload/list_own.xml?page=2	200	
+test_dso_1	GET	/download/220024780	302	/home/sullivm/code/emma/storage/upload/e26602a61f196d2a022e9399af04619c.epub
+test_dso_1	GET	/download/220024780.json	200	
+test_dso_1	GET	/download/220024780.xml	200	
+test_man_1	GET	/upload	302	/upload/list_own
+test_man_1	GET	/upload.json	302	/upload/list_own.json
+test_man_1	GET	/upload.xml	302	/upload/list_own.xml
+test_man_1	GET	/upload/index	302	/upload/list_own
+test_man_1	GET	/upload/index.json	302	/upload/list_own.json
+test_man_1	GET	/upload/index.xml	302	/upload/list_own.xml
+test_man_1	GET	/upload/list_all	302	/
+test_man_1	GET	/upload/list_all.json	401	
+test_man_1	GET	/upload/list_all.xml	401	
+test_man_1	GET	/upload/list_org	200	
+test_man_1	GET	/upload/list_org.json	200	
+test_man_1	GET	/upload/list_org.xml	200	
+test_man_1	GET	/upload/list_own	200	
+test_man_1	GET	/upload/list_own.json	200	
+test_man_1	GET	/upload/list_own.xml	200	
+test_man_1	GET	/upload/show_select	200	
+test_man_1	GET	/upload/show_select.json	404	
+test_man_1	GET	/upload/show_select.xml	404	
+test_man_1	GET	/upload/edit_select	200	
+test_man_1	GET	/upload/edit_select.json	404	
+test_man_1	GET	/upload/edit_select.xml	404	
+test_man_1	GET	/upload/delete_select	200	
+test_man_1	GET	/upload/delete_select.json	404	
+test_man_1	GET	/upload/delete_select.xml	404	
+test_man_1	GET	/upload/show	302	/upload/show_select
+test_man_1	GET	/upload/show.json	302	/upload/show_select
+test_man_1	GET	/upload/show.xml	302	/upload/show_select
+test_man_1	GET	/upload/show/220024780	200	
+test_man_1	GET	/upload/show/220024780.json	200	
+test_man_1	GET	/upload/show/220024780.xml	200	
+test_man_1	GET	/upload/show/99999	404	
+test_man_1	GET	/upload/show/99999.json	404	
+test_man_1	GET	/upload/show/99999.xml	404	
+test_man_1	GET	/upload/show/1-3	302	/upload?selected=1-3
+test_man_1	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+test_man_1	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+test_man_1	GET	/upload/edit	302	/upload/edit_select
+test_man_1	GET	/upload/edit.json	302	/upload/edit_select
+test_man_1	GET	/upload/edit.xml	302	/upload/edit_select
+test_man_1	GET	/upload/delete	302	/upload/delete_select
+test_man_1	GET	/upload/delete.json	302	/upload/delete_select
+test_man_1	GET	/upload/delete.xml	302	/upload/delete_select
+test_man_1	GET	/upload/admin	302	/users/sign_in
+test_man_1	GET	/upload/admin.json	401	
+test_man_1	GET	/upload/admin.xml	401	
+test_man_1	GET	/upload/records	404	
+test_man_1	GET	/upload/records.json	404	
+test_man_1	GET	/upload/records.xml	404	
+test_man_1	GET	/upload/check/220024780	200	
+test_man_1	GET	/upload/check/220024780.json	200	
+test_man_1	GET	/upload/check/220024780.xml	200	
+test_man_1	GET	/upload/list_all?group=done	302	/
+test_man_1	GET	/upload/list_all.json?group=done	401	
+test_man_1	GET	/upload/list_all.xml?group=done	401	
+test_man_1	GET	/upload/list_all?state=completed	302	/
+test_man_1	GET	/upload/list_all.json?state=completed	401	
+test_man_1	GET	/upload/list_all.xml?state=completed	401	
+test_man_1	GET	/upload/list_own?page=2	200	
+test_man_1	GET	/upload/list_own.json?page=2	200	
+test_man_1	GET	/upload/list_own.xml?page=2	200	
+test_man_1	GET	/download/220024780	302	/home/sullivm/code/emma/storage/upload/e26602a61f196d2a022e9399af04619c.epub
+test_man_1	GET	/download/220024780.json	200	
+test_man_1	GET	/download/220024780.xml	200	
+test_adm	GET	/upload	302	/upload/list_own
+test_adm	GET	/upload.json	302	/upload/list_own.json
+test_adm	GET	/upload.xml	302	/upload/list_own.xml
+test_adm	GET	/upload/index	302	/upload/list_own
+test_adm	GET	/upload/index.json	302	/upload/list_own.json
+test_adm	GET	/upload/index.xml	302	/upload/list_own.xml
+test_adm	GET	/upload/list_all	200	
+test_adm	GET	/upload/list_all.json	200	
+test_adm	GET	/upload/list_all.xml	200	
+test_adm	GET	/upload/list_org	302	/
+test_adm	GET	/upload/list_org.json	401	
+test_adm	GET	/upload/list_org.xml	401	
+test_adm	GET	/upload/list_own	200	
+test_adm	GET	/upload/list_own.json	200	
+test_adm	GET	/upload/list_own.xml	200	
+test_adm	GET	/upload/show_select	200	
+test_adm	GET	/upload/show_select.json	404	
+test_adm	GET	/upload/show_select.xml	404	
+test_adm	GET	/upload/edit_select	200	
+test_adm	GET	/upload/edit_select.json	404	
+test_adm	GET	/upload/edit_select.xml	404	
+test_adm	GET	/upload/delete_select	200	
+test_adm	GET	/upload/delete_select.json	404	
+test_adm	GET	/upload/delete_select.xml	404	
+test_adm	GET	/upload/show	302	/upload/show_select
+test_adm	GET	/upload/show.json	302	/upload/show_select
+test_adm	GET	/upload/show.xml	302	/upload/show_select
+test_adm	GET	/upload/show/220024780	200	
+test_adm	GET	/upload/show/220024780.json	200	
+test_adm	GET	/upload/show/220024780.xml	200	
+test_adm	GET	/upload/show/99999	404	
+test_adm	GET	/upload/show/99999.json	404	
+test_adm	GET	/upload/show/99999.xml	404	
+test_adm	GET	/upload/show/1-3	302	/upload?selected=1-3
+test_adm	GET	/upload/show/1-3.json	302	/upload?selected=1-3
+test_adm	GET	/upload/show/1-3.xml	302	/upload?selected=1-3
+test_adm	GET	/upload/edit	302	/upload/edit_select
+test_adm	GET	/upload/edit.json	302	/upload/edit_select
+test_adm	GET	/upload/edit.xml	302	/upload/edit_select
+test_adm	GET	/upload/delete	302	/upload/delete_select
+test_adm	GET	/upload/delete.json	302	/upload/delete_select
+test_adm	GET	/upload/delete.xml	302	/upload/delete_select
+test_adm	GET	/upload/admin	404	
+test_adm	GET	/upload/admin.json	404	
+test_adm	GET	/upload/admin.xml	404	
+test_adm	GET	/upload/records	404	
+test_adm	GET	/upload/records.json	404	
+test_adm	GET	/upload/records.xml	404	
+test_adm	GET	/upload/check/220024780	200	
+test_adm	GET	/upload/check/220024780.json	200	
+test_adm	GET	/upload/check/220024780.xml	200	
+test_adm	GET	/upload/list_all?group=done	200	
+test_adm	GET	/upload/list_all.json?group=done	200	
+test_adm	GET	/upload/list_all.xml?group=done	200	
+test_adm	GET	/upload/list_all?state=completed	200	
+test_adm	GET	/upload/list_all.json?state=completed	200	
+test_adm	GET	/upload/list_all.xml?state=completed	200	
+test_adm	GET	/upload/list_own?page=2	200	
+test_adm	GET	/upload/list_own.json?page=2	200	
+test_adm	GET	/upload/list_own.xml?page=2	200	
+test_adm	GET	/download/220024780	302	/home/sullivm/code/emma/storage/upload/e26602a61f196d2a022e9399af04619c.epub
+test_adm	GET	/download/220024780.json	200	
+test_adm	GET	/download/220024780.xml	200	
