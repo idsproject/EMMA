@@ -1,4 +1,4 @@
-// Reflow and focus-obscured check for the slice 1, 2 and 3 pages of a
+// Reflow and focus-obscured check for the slice 1 to 4 pages of a
 // running Go server (WCAG 2.2 1.4.10 Reflow, 2.4.11 Focus Not Obscured).
 //
 // Each page is loaded at 1280x1024 (100%), at the CSS viewport a 1920x1080
@@ -92,6 +92,14 @@ const pages = [
   [man, '/org/show_select'],
   [dso, '/org/show_current'],
   [dso, '/enrollment/new'],
+  // slice 4 (needs EMMA_INDEX_URL: seeded emma-index or the test fake)
+  [null, '/search?title=man'],
+  [null, '/search/direct?title=man'],
+  [null, '/search/advanced'],
+  [null, '/search?title=man&repository=bogus'],
+  [dso, '/search/direct?title=man'],
+  [adm, '/search_call'],
+  [adm, '/search_call/787258272'],
 ];
 
 // Browser-side helpers, installed on every page as window.__reflow.

@@ -22,7 +22,7 @@ type attrCond struct {
 	name, op, value string
 }
 
-var reCompoundPart = regexp.MustCompile(`([#.]?[A-Za-z0-9_-]+)|\[([A-Za-z0-9_-]+)(?:(\^?=)("[^"]*"|[^\]]*))?\]`)
+var reCompoundPart = regexp.MustCompile(`([#.]?[A-Za-z0-9_-]+)|\[([A-Za-z0-9_-]+)(?:([\^*]?=)("[^"]*"|[^\]]*))?\]`)
 
 func parseCompound(s string) compound {
 	var c compound
@@ -83,6 +83,8 @@ func (c compound) matches(n *html.Node) bool {
 		case a.op == "=" && v != a.value:
 			return false
 		case a.op == "^=" && !strings.HasPrefix(v, a.value):
+			return false
+		case a.op == "*=" && !strings.Contains(v, a.value):
 			return false
 		}
 	}

@@ -193,7 +193,21 @@ func (c *Client) Query(opt *web.Params) url.Values {
 	}
 	result := map[string]entry{}
 	var order []string
-	for _, k := range opt.Keys() {
+	// Canonical names first, then aliases (an alias value replaces the
+	// canonical one, as in Rails: "query=sea" with the null search "q=*"
+	// sends q=sea).
+	keys := opt.Keys()
+	slices.SortStableFunc(keys, func(a, b string) int {
+		ai, bi := aliases[a] != "", aliases[b] != ""
+		switch {
+		case ai == bi:
+			return 0
+		case bi:
+			return -1
+		}
+		return 1
+	})
+	for _, k := range keys {
 		if !slices.Contains(optional, k) && aliases[k] == "" && !slices.Contains(serviceOpt, k) {
 			continue
 		}

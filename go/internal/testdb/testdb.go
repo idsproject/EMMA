@@ -1,5 +1,6 @@
 // Package testdb provides PostgreSQL scratch schemas loaded with the Rails
-// test fixtures (test/fixtures/users.yml and orgs.yml) for Go tests.
+// test fixtures (test/fixtures/users.yml, orgs.yml, enrollments.yml and
+// search_calls.yml) for Go tests.
 //
 // Tests that use it are skipped when DB_URL is not set.
 package testdb
@@ -15,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -212,7 +214,22 @@ func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
 			t.Fatalf("enrollment %s: %v", label, err)
 		}
 	}
-	for _, table := range []string{"orgs", "enrollments"} {
+	calls := fixtureNodes(t, "search_calls.yml")
+	for i, label := range fileOrder(t, "search_calls.yml") {
+		created := now.Add(time.Duration(i) * time.Microsecond)
+		cols := make([][]byte, 5)
+		for j, name := range []string{"query", "filter", "sort", "page", "result"} {
+			// JSON columns keep the key order of the fixture file.
+			if v := mappingValue(calls[label], name); v != nil {
+				cols[j] = nodeJSON(v)
+			}
+		}
+		if _, err := pool.Exec(ctx, `INSERT INTO search_calls (id, query, filter, sort, page, result, created_at)
+			VALUES ($1,$2,$3,$4,$5,$6,$7)`, Identify(label), cols[0], cols[1], cols[2], cols[3], cols[4], created); err != nil {
+			t.Fatalf("search call %s: %v", label, err)
+		}
+	}
+	for _, table := range []string{"orgs", "enrollments", "search_calls"} {
 		if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('"+table+"','id'), 2000000000)"); err != nil {
 			t.Fatal(err)
 		}
@@ -246,4 +263,96 @@ func fileOrder(t *testing.T, name string) []string {
 		}
 	}
 	return out
+}
+
+// fixtureNodes returns the YAML node of each fixture of a file.
+func fixtureNodes(t *testing.T, name string) map[string]*yaml.Node {
+	t.Helper()
+	src, err := os.ReadFile(filepath.Join(root(t), "..", "test", "fixtures", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc yaml.Node
+	if err := yaml.Unmarshal(src, &doc); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	out := map[string]*yaml.Node{}
+	if len(doc.Content) > 0 {
+		m := doc.Content[0]
+		for i := 0; i+1 < len(m.Content); i += 2 {
+			out[m.Content[i].Value] = m.Content[i+1]
+		}
+	}
+	return out
+}
+
+func resolve(n *yaml.Node) *yaml.Node {
+	for n != nil && n.Kind == yaml.AliasNode {
+		n = n.Alias
+	}
+	return n
+}
+
+// mappingValue returns the value of key in a mapping (merge keys followed).
+func mappingValue(n *yaml.Node, key string) *yaml.Node {
+	n = resolve(n)
+	if n == nil || n.Kind != yaml.MappingNode {
+		return nil
+	}
+	var found *yaml.Node
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		k, v := n.Content[i], n.Content[i+1]
+		if k.Tag == "!!merge" {
+			if mv := mappingValue(v, key); mv != nil && found == nil {
+				found = mv
+			}
+			continue
+		}
+		if k.Value == key {
+			found = v
+		}
+	}
+	return found
+}
+
+// nodeJSON encodes a YAML node as JSON with mapping keys in file order.
+func nodeJSON(n *yaml.Node) []byte {
+	n = resolve(n)
+	var b strings.Builder
+	var walk func(n *yaml.Node)
+	walk = func(n *yaml.Node) {
+		n = resolve(n)
+		switch n.Kind {
+		case yaml.MappingNode:
+			b.WriteByte('{')
+			for i := 0; i+1 < len(n.Content); i += 2 {
+				if i > 0 {
+					b.WriteByte(',')
+				}
+				k, _ := json.Marshal(n.Content[i].Value)
+				b.Write(k)
+				b.WriteByte(':')
+				walk(n.Content[i+1])
+			}
+			b.WriteByte('}')
+		case yaml.SequenceNode:
+			b.WriteByte('[')
+			for i, c := range n.Content {
+				if i > 0 {
+					b.WriteByte(',')
+				}
+				walk(c)
+			}
+			b.WriteByte(']')
+		default:
+			var v any
+			if err := n.Decode(&v); err != nil {
+				v = n.Value
+			}
+			e, _ := json.Marshal(v)
+			b.Write(e)
+		}
+	}
+	walk(n)
+	return []byte(b.String())
 }

@@ -1,0 +1,120 @@
+anonymous	/search?title=man&isbn=9780756633905	302	/search?identifier=isbn%3A9780756633905&title=man
+test_adm	/search?title=man&isbn=9780756633905	302	/search?identifier=isbn%3A9780756633905&title=man
+test_dso_1	/search?title=man&isbn=9780756633905	302	/search?identifier=isbn%3A9780756633905&title=man
+anonymous	/search?zeta=1&title=man&results=file	302	/search?title=man&zeta=1
+test_adm	/search?zeta=1&title=man&results=file	302	/search?title=man&zeta=1
+test_dso_1	/search?zeta=1&title=man&results=file	302	/search?title=man&zeta=1
+anonymous	/search?title=man&fmt[]=pdf&fmt[]=epub&results=title	302	/search?fmt%5B%5D=pdf&fmt%5B%5D=epub&title=man
+test_adm	/search?title=man&fmt[]=pdf&fmt[]=epub&results=title	302	/search?fmt%5B%5D=pdf&fmt%5B%5D=epub&title=man
+test_dso_1	/search?title=man&fmt[]=pdf&fmt[]=epub&results=title	302	/search?fmt%5B%5D=pdf&fmt%5B%5D=epub&title=man
+anonymous	/search?title=old+man&style=normal&b=2	302	/search?b=2&title=old+man
+test_adm	/search?title=old+man&style=normal&b=2	302	/search?b=2&title=old+man
+test_dso_1	/search?title=old+man&style=normal&b=2	302	/search?b=2&title=old+man
+anonymous	/search.json?title=man&results=file	302	/search.json?title=man
+test_adm	/search.json?title=man&results=file	302	/search.json?title=man
+test_dso_1	/search.json?title=man&results=file	302	/search.json?title=man
+anonymous	/search?title=man&identifier=xx:abc	302	/search?q=abc&title=man
+test_adm	/search?title=man&identifier=xx:abc	302	/search?q=abc&title=man
+test_dso_1	/search?title=man&identifier=xx:abc	302	/search?q=abc&title=man
+anonymous	/search?title=9780756633905	302	/search?identifier=isbn%3A9780756633905
+test_adm	/search?title=9780756633905	302	/search?identifier=isbn%3A9780756633905
+test_dso_1	/search?title=9780756633905	302	/search?identifier=isbn%3A9780756633905
+anonymous	/search?q=&title=man	302	/search?title=man
+test_adm	/search?q=&title=man	302	/search?title=man
+test_dso_1	/search?q=&title=man	302	/search?title=man
+anonymous	/search?title=man&engine=http://evil.example	302	/search?title=man
+test_adm	/search?title=man&engine=http://evil.example	302	/search?title=man
+test_dso_1	/search?title=man&engine=http://evil.example	302	/search?title=man
+anonymous	/search?title=man&engine=reset	302	/search?title=man
+test_adm	/search?title=man&engine=reset	302	/search?title=man
+test_dso_1	/search?title=man&engine=reset	302	/search?title=man
+anonymous	/search?title=man&results=bogus	200	
+test_adm	/search?title=man&results=bogus	200	
+test_dso_1	/search?title=man&results=bogus	200	
+anonymous	/search?title=man&immediate_search=false	302	/search?title=man
+test_adm	/search?title=man&immediate_search=false	302	/search?title=man
+test_dso_1	/search?title=man&immediate_search=false	302	/search?title=man
+anonymous	/search?foo=bar	302	/search?foo=bar&q=%2A
+test_adm	/search?foo=bar	302	/search?foo=bar&q=%2A
+test_dso_1	/search?foo=bar	302	/search?foo=bar&q=%2A
+anonymous	/search?page=2	200	
+test_adm	/search?page=2	200	
+test_dso_1	/search?page=2	200	
+anonymous	/search?q=*	200	
+test_adm	/search?q=*	200	
+test_dso_1	/search?q=*	200	
+anonymous	/search?title=man&offset=100	200	
+test_adm	/search?title=man&offset=100	200	
+test_dso_1	/search?title=man&offset=100	200	
+anonymous	/search?title=man&offset=100&page=2	200	
+test_adm	/search?title=man&offset=100&page=2	302	/search?offset=100&page=2&title=man
+test_dso_1	/search?title=man&offset=100&page=2	302	/search?offset=100&page=2&title=man
+anonymous	/search?title=man&page=1	200	
+test_adm	/search?title=man&page=1	200	
+test_dso_1	/search?title=man&page=1	200	
+anonymous	/search?title=man&limit=100	200	
+test_adm	/search?title=man&limit=100	200	
+test_dso_1	/search?title=man&limit=100	200	
+anonymous	/search?title=man&results=file&redirect=false	200	
+test_adm	/search?title=man&results=file&redirect=false	200	
+test_dso_1	/search?title=man&results=file&redirect=false	200	
+anonymous	/search?identifier=isbn:9780756633900	302	/search?q=9780756633900
+test_adm	/search?identifier=isbn:9780756633900	302	/search?q=9780756633900
+test_dso_1	/search?identifier=isbn:9780756633900	302	/search?q=9780756633900
+anonymous	/search?identifier=oclc:123	200	
+test_adm	/search?identifier=oclc:123	200	
+test_dso_1	/search?identifier=oclc:123	200	
+anonymous	/search.json	400	
+test_adm	/search.json	400	
+test_dso_1	/search.json	400	
+anonymous	/search.xml	400	
+test_adm	/search.xml	400	
+test_dso_1	/search.xml	400	
+anonymous	/search/advanced	200	
+test_adm	/search/advanced	200	
+test_dso_1	/search/advanced	200	
+anonymous	/search/advanced.json	404	
+test_adm	/search/advanced.json	404	
+test_dso_1	/search/advanced.json	404	
+anonymous	/search/validate	204	
+test_adm	/search/validate	204	
+test_dso_1	/search/validate	204	
+anonymous	/search/validate?identifier=foo	200	
+test_adm	/search/validate?identifier=foo	200	
+test_dso_1	/search/validate?identifier=foo	200	
+anonymous	/search/xyz	404	
+test_adm	/search/xyz	404	
+test_dso_1	/search/xyz	404	
+anonymous	/search/xyz.json	200	
+test_adm	/search/xyz.json	200	
+test_dso_1	/search/xyz.json	200	
+anonymous	/search/image	404	
+test_adm	/search/image	404	
+test_dso_1	/search/image	404	
+anonymous	/search_call	302	/users/sign_in
+test_adm	/search_call	200	
+test_dso_1	/search_call	302	/users/sign_in
+anonymous	/search_call.json	401	
+test_adm	/search_call.json	404	
+test_dso_1	/search_call.json	401	
+anonymous	/search_call/1	302	/users/sign_in
+test_adm	/search_call/1	404	
+test_dso_1	/search_call/1	302	/users/sign_in
+anonymous	/search_call/105751958	302	/users/sign_in
+test_adm	/search_call/105751958	200	
+test_dso_1	/search_call/105751958	302	/users/sign_in
+anonymous	/search_call/105751958.json	401	
+test_adm	/search_call/105751958.json	200	
+test_dso_1	/search_call/105751958.json	401	
+anonymous	/search_call.xml	401	
+test_adm	/search_call.xml	404	
+test_dso_1	/search_call.xml	401	
+anonymous	/search?title=man&repository=bogus	400	
+test_adm	/search?title=man&repository=bogus	400	
+test_dso_1	/search?title=man&repository=bogus	400	
+anonymous	/search.json?title=man&repository=bogus	400	
+test_adm	/search.json?title=man&repository=bogus	400	
+test_dso_1	/search.json?title=man&repository=bogus	400	
+anonymous	/search/direct.xml?title=man&repository=bogus	400	
+test_adm	/search/direct.xml?title=man&repository=bogus	400	
+test_dso_1	/search/direct.xml?title=man&repository=bogus	400	
