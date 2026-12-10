@@ -49,6 +49,10 @@ const pages = [
   [adm, '/upload/admin'],
   [adm, `/account/show/${dsoId}`],
   [adm, `/org/show/${oneId}`],
+  // slice 8 placeholders (rework of slice 5)
+  [null, '/home/welcome'],
+  [dso, '/home/welcome'],
+  [dso, '/home/dashboard'],
 ];
 
 (async () => {

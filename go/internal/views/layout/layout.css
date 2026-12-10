@@ -325,3 +325,85 @@ body.upload .flash-messages .notice {
     min-height:      24px;
     box-sizing:      border-box;
 }
+
+/* Checkbox lists of the entry form (Language, Format Features,
+   Accessibility Features, ...): the fixed-height scrolling box of the Rails
+   stylesheet (controllers/_entry.scss), which selects
+   ul[role="listbox"]. The list has no listbox/option roles here (axe
+   nested-interactive), so the same rules apply to the plain list: the box
+   scrolls instead of growing over the next field, and shows no bullets. */
+.form-fields .menu.multi > ul {
+    display:               grid;
+    align-items:           center;
+    column-gap:            0.675rem;
+    grid-template-columns: [checkbox] auto [label] minmax(0, 1fr);
+    height:                auto;
+    max-height:            20vh;
+    margin:                0;
+    padding-left:          0.125rem;
+    list-style:            none;
+    overflow-y:            auto;
+    overscroll-behavior:   contain;
+    resize:                vertical;
+}
+
+.form-fields .menu.multi > ul:focus {
+    outline-offset: 0.5rem;
+    border-radius:  0.25rem;
+}
+
+/* Rails lets this list grow (max-height: unset), but its container stops
+   at 66.7vh (scrollable-limits), so at 200% and 400% zoom the last items
+   were painted below the container; the list scrolls within it instead. */
+.form-fields .menu.multi > ul.field-RemediatedAspects {
+    max-height: calc(66.7vh - 1rem);
+}
+
+.form-fields .menu.multi > ul .checkbox.single {
+    display: contents;
+}
+
+.form-fields .menu.multi > ul .checkbox.single input {
+    margin-right: 0;
+}
+
+@media screen and (max-width: 1290px) {
+    .form-fields .menu.multi > ul .checkbox.single input {
+        transform: scale(1.375);
+    }
+}
+
+@media screen and (min-width: 1290px) {
+    .form-fields .menu.multi > ul .checkbox.single input:focus {
+        outline-offset: 3px;
+    }
+}
+
+.form-fields .menu.multi > ul .checkbox.single label {
+    margin:        0;
+    overflow-wrap: anywhere;
+}
+
+.form-fields .menu.multi > ul .checkbox.single input:focus + label {
+    text-shadow: 0 0 1px var(--fg-color);
+}
+
+.form-fields .menu.multi.fixed > ul > *,
+.form-fields .menu.multi.sealed > ul > * {
+    pointer-events: none;
+}
+
+/* Placeholder /home/welcome and /home/dashboard pages (until slice 8):
+   WCAG 2.5.8 Target Size for the stacked links. */
+.placeholder-links {
+    display:        flex;
+    flex-direction: column;
+    gap:            0.5rem;
+}
+
+.placeholder-links a {
+    display:    inline-block;
+    min-height: 24px;
+    padding:    0.125rem 0;
+    line-height: 1.5;
+}

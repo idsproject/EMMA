@@ -1,4 +1,4 @@
-// Reflow and focus-obscured check for the slice 1 to 5 pages of a
+// Reflow, focus-obscured and field-overflow check for the slice 1 to 5 pages of a
 // running Go server (WCAG 2.2 1.4.10 Reflow, 2.4.11 Focus Not Obscured).
 //
 // Each page is loaded at 1280x1024 (100%), at the CSS viewport a 1920x1080
@@ -17,7 +17,12 @@
 //       and does not overlap the deployment notice or tagline;
 //   (c) no horizontal page scrolling and no content past the right edge
 //       of the viewport, except inside a box that scrolls on its own (wide
-//       data tables).
+//       data tables);
+//   (e) form field overflow: in a .form-fields grid no field box (label
+//       or value) overlaps another, no content of a field box is painted
+//       above or below it or over another field unless a box inside the
+//       field scrolls or clips it (the fixed-height checkbox lists), and no
+//       checkbox-list item shows a list bullet.
 //
 // Usage (the slice 1-3 fixtures loaded, test sign-in enabled):
 //   NODE_PATH=<dir with selenium-webdriver> CHROMEDRIVER=<path to chromedriver> \
@@ -118,6 +123,10 @@ const pages = [
   [dso, `/upload/check/${deleteId}?modal=true`],
   [adm, '/upload/admin'],
   [adm, `/account/show/${process.argv[6] || '934429272'}`],
+  // slice 8 placeholders (until HomeController is translated)
+  [null, '/home/welcome'],
+  [dso, '/home/welcome'],
+  [dso, '/home/dashboard'],
 ];
 
 // Browser-side helpers, installed on every page as window.__reflow.
@@ -245,6 +254,60 @@ window.__reflow = (() => {
       const f = document.activeElement;
       return (!f || f === document.body) ? null : name(f) + '@' + [...document.querySelectorAll('*')].indexOf(f);
     },
+    // (e) form fields that overflow their box or overlap each other.
+    overflow() {
+      const out = [];
+      const within = (e, box) => {
+        // e's box clipped by the scrolling/clipping boxes between it and box.
+        const r = e.getBoundingClientRect();
+        let { left, top, right, bottom } = r;
+        for (let n = e.parentElement; n && n !== box.parentElement; n = n.parentElement) {
+          const cs = getComputedStyle(n);
+          const c = n.getBoundingClientRect();
+          if (cs.overflowX !== 'visible') { left = Math.max(left, c.left); right = Math.min(right, c.right); }
+          if (cs.overflowY !== 'visible') { top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); }
+        }
+        return { left, top, right, bottom };
+      };
+      const leaf = (e) => ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON', 'IMG', 'svg', 'LI'].includes(e.tagName) ||
+        [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim() !== '');
+      for (const grid of document.querySelectorAll('.form-fields')) {
+        if (!shown(grid)) continue;
+        // Field boxes in the grid flow (Select2 keeps the original <select>
+        // as a 1px visually hidden element, positioned out of the flow).
+        const boxes = [...grid.children].filter(e => shown(e) &&
+          !e.classList.contains('select2-hidden-accessible') &&
+          !['absolute', 'fixed'].includes(getComputedStyle(e).position));
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const ra = boxes[i].getBoundingClientRect(), rb = boxes[j].getBoundingClientRect();
+            if (overlap(ra, rb)) out.push('field overlap: ' + name(boxes[i]) + ' ' + box(ra) + ' and ' + name(boxes[j]) + ' ' + box(rb));
+          }
+        }
+        for (const fb of boxes) {
+          const rf = fb.getBoundingClientRect();
+          for (const e of fb.querySelectorAll('*')) {
+            if (!leaf(e) || !shown(e)) continue;
+            if (e.closest('.select2-container--open, .select2-dropdown')) continue; // popup
+            const r = within(e, fb);
+            if (r.right <= r.left || r.bottom <= r.top) continue; // scrolled out of view
+            // Painted above or below its own field box (into the rows
+            // around it), or over another field.
+            if (r.top < rf.top - 1 || r.bottom > rf.bottom + 1) {
+              out.push('field overflow: ' + name(e) + ' ' + box(r) + ' outside ' + name(fb) + ' ' + box(rf));
+              continue;
+            }
+            const other = boxes.find(b => b !== fb && overlap(r, b.getBoundingClientRect()));
+            if (other) out.push('field overflow: ' + name(e) + ' ' + box(r) + ' over ' + name(other));
+          }
+        }
+        for (const li of grid.querySelectorAll('.menu.multi li')) {
+          const cs = getComputedStyle(li);
+          if (cs.display === 'list-item' && cs.listStyleType !== 'none') out.push('list bullet: ' + name(li));
+        }
+      }
+      return out.slice(0, 50);
+    },
     // (c) horizontal page scrolling and content past the right edge.
     reflow() {
       const html = document.documentElement;
@@ -286,6 +349,7 @@ async function checkPage(driver) {
   problems.push(...await driver.executeScript('return __reflow.header()'));
   problems.push(...await driver.executeScript('return __reflow.controls()'));
   problems.push(...await driver.executeScript('return __reflow.reflow()'));
+  problems.push(...await driver.executeScript('return __reflow.overflow()'));
   for (const pos of ['top', 'middle', 'bottom']) {
     await driver.executeScript(`const m = document.documentElement.scrollHeight - innerHeight;
       window.scrollTo(0, ${pos === 'top' ? 0 : pos === 'middle' ? 'Math.round(m / 2)' : 'm'});`);

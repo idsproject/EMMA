@@ -25,7 +25,7 @@ func TestLayoutStylesheet(t *testing.T) {
 			t.Errorf("%s: layout stylesheet missing or not after application.css (link %d, style %d, </head> %d)", target, appCSS, style, head)
 			continue
 		}
-		for _, rule := range []string{"--scroll-gutter", ".notice-area.bottom", ".flash-messages.floating"} {
+		for _, rule := range []string{"--scroll-gutter", ".notice-area.bottom", ".flash-messages.floating", ".form-fields .menu.multi > ul"} {
 			if !strings.Contains(body[style:head], rule) {
 				t.Errorf("%s: layout stylesheet lacks %q", target, rule)
 			}
