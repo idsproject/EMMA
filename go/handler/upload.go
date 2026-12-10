@@ -420,7 +420,10 @@ func (h *UploadHandler) listItems(w http.ResponseWriter, r *http.Request, id *au
 			Path: r.URL.Path, Params: web.ParseParams(r.URL.RawQuery), Pager: pager, Test: h.u.Test,
 			Actions: templHTML(h.actions(id, action)),
 		}
-		h.page(w, r, http.StatusOK, id, h.u.Views.Title(action, nil), string(h.u.Views.List(id, in)))
+		if action == "list_org" {
+			in.TitleArgs = map[string]any{"name": data.OrgLabel(id.Org)}
+		}
+		h.page(w, r, http.StatusOK, id, h.u.Views.Title(action, in.TitleArgs), string(h.u.Views.List(id, in)))
 	}
 }
 

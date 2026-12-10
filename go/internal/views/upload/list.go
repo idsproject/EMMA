@@ -28,6 +28,8 @@ type ListInput struct {
 	Test   bool
 	// Actions are the page action links.
 	Actions template.HTML
+	// TitleArgs interpolate the page title (list_org: the org name).
+	TitleArgs map[string]any
 }
 
 // GroupPanel is UploadsDecorator#state_group_select: a link per enabled
@@ -114,7 +116,7 @@ func (b *Builder) ListItem(viewer *auth.Identity, r *Row, action string, n, idx,
 
 // List is app/views/upload/index.html.erb (with upload/_list).
 func (b *Builder) List(viewer *auth.Identity, in ListInput) template.HTML {
-	title := b.Title(in.Action, nil)
+	title := b.Title(in.Action, in.TitleArgs)
 	var parts []template.HTML
 	parts = append(parts, b.Heading(title, in.Action, false))
 	parts = append(parts, b.Texts(in.Action, nil, "description"))

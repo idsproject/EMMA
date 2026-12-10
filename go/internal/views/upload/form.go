@@ -133,12 +133,14 @@ func (b *Builder) renderControl(c control) template.HTML {
 			if c.readonly {
 				ia = ia.Flag("disabled")
 			}
-			items = append(items, htmlx.El("li", htmlx.A("role", "option", "class", "checkbox single"),
+			// A plain list of checkboxes: the Rails role="listbox" /
+			// role="option" markup nested interactive controls (axe
+			// nested-interactive, WCAG 4.1.2).
+			items = append(items, htmlx.El("li", htmlx.A("class", "checkbox single"),
 				htmlx.El("input", ia), htmlx.El("label", htmlx.A("for", cid), htmlx.Text(o[1]))))
 		}
 		label := htmlx.El("div", htmlx.A("class", common("label"), "id", labelID, "title", tooltip, "data-label-for", id), labelHTML)
-		ul := htmlx.El("ul", htmlx.A("class", htmlx.Classes(append([]string{"value", rowCls, fieldCls}, st...)...), "aria-labelledby", labelID,
-			"role", "listbox", "name", c.name, "multiple", "multiple", "tabindex", "0"), htmlx.Join("\n", items...))
+		ul := htmlx.El("ul", htmlx.A("class", htmlx.Classes(append([]string{"value", rowCls, fieldCls}, st...)...), "aria-labelledby", labelID), htmlx.Join("\n", items...))
 		ga := htmlx.A("class", htmlx.Classes(append([]string{"menu", "multi", "value", rowCls, fieldCls}, st...)...), "data-field", c.field)
 		if c.required {
 			ga = ga.Set("data-required", "true")

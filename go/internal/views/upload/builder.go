@@ -68,7 +68,7 @@ func (b *Builder) Heading(title, action string, logo bool) template.HTML {
 	if !logo {
 		return h
 	}
-	img := htmlx.El("img", htmlx.A("alt", "", "src", b.LogoURL))
+	img := htmlx.El("img", htmlx.Attrs{{Key: "alt", Val: ""}, {Key: "src", Val: b.LogoURL}})
 	l := htmlx.El("span", htmlx.A("role", "presentation", "title", b.page(nil, "logo", "tooltip"), "class", "repository logo emma"), img)
 	if b.LogoURL == "" {
 		l = ""

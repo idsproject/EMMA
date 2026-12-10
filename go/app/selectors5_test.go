@@ -8,7 +8,6 @@ import (
 	"golang.org/x/net/html"
 )
 
-
 // TestSelectors5 checks exit criterion 9 for slice 5: every selector listed
 // in go/docs/selectors/5.md is present in the corresponding Go page
 // (`{label}` is replaced with the id of the fixture).
