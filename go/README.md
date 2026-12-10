@@ -75,12 +75,36 @@ Seed a local emma-index with the 338 parity records
 INDEX_URL=http://localhost:8082 INGEST_API_KEY=... testdata/contract/seed_index.sh
 ```
 
+## Uploads and storage (slice 5)
+
+Submissions (`/upload/*`) store their files Shrine-compatibly (the
+`uploads.file_data` JSON is unchanged) in a cache area while the entry form
+is open and in the store once the entry is submitted; completed entries are
+sent to emma-index (`PUT /records`, removals `POST /recordDeletes`).
+
+| Variable | Use |
+|---|---|
+| `SHRINE_CLOUD_STORAGE` | `true` selects S3 on a local instance; staging and production always use S3 |
+| `SHRINE_STORAGE_DIR` | file system storage root (local, default `storage`): `upload/` and `upload_cache/` |
+| `AWS_BUCKET`, `AWS_REGION` | S3 bucket and region; required (start-up refusal) unless `DEPLOYMENT=local` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_KEY` | static S3 keys; without them the default AWS credential chain (IAM role) applies |
+| `UPLOAD_MAX_SIZE` | largest accepted file in bytes (Go only; default 1 GiB; larger uploads get 413) |
+| `FILE_UPLOAD_MIN_SIZE`, `STRICT_FORMATS` | file validation, as in Rails |
+| `DOWNLOAD_EXPIRATION` | lifetime (seconds) of the presigned S3 URL `/download/:id` redirects to |
+| `INGEST_MAX_SIZE`, `REINDEX_BATCH_SIZE`, `DISABLE_UPLOAD_INDEX_UPDATE` | Ingest API batching / off switch |
+| `UPLOAD_FORCE_DELETE`, `UPLOAD_EMERGENCY_DELETE`, `UPLOAD_TRUNCATE_DELETE`, `UPLOAD_DEV_TITLE_PREFIX` | UploadWorkflow options |
+
+S3 objects are written without public ACLs under `upload/` and
+`upload_cache/` (`rwl_` prefixed when not deployed) and are only served
+through `GET /download/:id`, which checks sign-in and authorization first.
+File system storage files are streamed by the same route.
+
 ## Layout reflow check
 
 `internal/views/layout/layout.css` (emitted after `application.css`) holds
 the Go layout fixes for 200%/400% zoom and the scroll-to-top button gutter.
-`testdata/contract/reflow_check.js` checks the slice 1-4 pages for header
-overlap, the scroll button covering content or the focused element, and
+`testdata/contract/reflow_check.js` checks the slice 1-5 pages for header
+overlap, the account controls leaving the upper right of the logo row, the scroll button covering content or the focused element, and
 horizontal page scrolling at 1280x1024 (100%), 960x540 and 640x512 (200%) and
 320x256 (400%):
 

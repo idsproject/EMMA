@@ -11,7 +11,7 @@ checks listed for that slice.
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
 | 4 | Search | done |
-| 5 | Uploads | not started |
+| 5 | Uploads | built, validation pending |
 | 6 | Manifests and bulk | not started |
 | 7 | Downloads and partners | not started |
 | 8 | Remaining tools | not started |
@@ -1130,3 +1130,183 @@ passed. Header issue found (account controls should stay upper right at
 all widths), fixed in slice 5 as an earlier-slice edit. Deferred: port-80
 system tests and signed-in download tests (after slice 8), partner
 retrieval (slice 7), full reflow run, SEARCH_SAVE_SEARCHES policy (go-live).
+
+---
+
+## Slice 5: Uploads
+
+- **Status:** built, validation pending
+- **Date:** 2026-12-10
+
+### Rails files translated
+
+- Routes: the `/upload` routes of `config/routes.rb` except the bulk ones
+  (index, list_all/list_org/list_own, show_select/show, new/create,
+  edit_select/edit/update, delete_select/delete/destroy, bulk_reindex,
+  renew, reedit, cancel, check, upload, admin, records) and
+  `GET /download/:id`.
+- Controller: `upload_controller.rb` with `upload_concern.rb`,
+  `ingest_concern.rb`, `aws_concern.rb` and the ModelConcern /
+  ResponseConcern / SerializationConcern parts it uses.
+- Models: `upload.rb` and `upload/*.rb` (workflow, emma data, file,
+  render, search methods), `workflow.rb`, `upload_workflow.rb`,
+  `upload_workflow/single.rb`, `single/{create,edit,remove}.rb`; record
+  concerns `emma_identification`, `emma_data`, `searchable`, `sortable`;
+  `file_naming.rb`, `file_format/*`, `file_uploader.rb`, the Shrine
+  configuration and `lib/ext/shrine` upload endpoint / uploaded file;
+  `Field::Property` normalization for the upload configuration.
+- Services/records: `ingest_service/**` (put/delete/get records, 202/207
+  handling, `parse_create_errors` / `parse_delete_errors`),
+  `app/records/ingest/**` (IngestionRecord, IdentifierRecord),
+  `aws_s3_service/**` (client, buckets, listing).
+- Views/decorators: `app/views/upload/**` (except bulk_* and api_migrate),
+  `upload_decorator.rb`, `uploads_decorator.rb`, `upload/_table`,
+  `layouts/_menu_page`, `aws_helper.rb`.
+- Locales (read, verbatim): `record/upload.en.yml`, `page.en.yml` upload
+  section, `term.en.yml` upload/ingest/layout.menu, `workflow.en.yml`,
+  `format/*.en.yml`, `env_var.en.yml` upload variables.
+- Tests: `test/controllers/upload_controller_test.rb` (status matrix),
+  `test/models/upload_test.rb` (`TestUploadValid`), fixtures
+  `uploads.yml`, system test `uploads_test.rb`.
+
+### Go packages added
+
+`internal/fileformat` (FileNaming tables, metadata extraction),
+`internal/storage` (Shrine FileData, cache/store, file system and S3
+backends, presigned URLs, promotion), `internal/s3fake` (test S3 server),
+`internal/services/awss3`, `internal/records/upload` (field configuration,
+ordered EMMA metadata with parse/merge, submission ids, state groups),
+`internal/data/uploads*.go` + `queries/uploads.sql` (sqlc),
+`internal/records/ingest`, `internal/services/ingest`,
+`internal/workflow/upload` (state machine), `internal/views/upload`,
+`handler/upload.go`, `handler/upload_write.go`, `app/uploads.go`,
+`static/extra/upload-status.js` (copied into `static/assets`),
+`docs/selectors/5.md`, `testdata/golden/5/`,
+`testdata/contract/{record_slice5.sh,record_slice5_writes.sh,axe_slice5.js}`.
+
+### Edits to earlier slices
+
+- `app/app.go`, `app/routes.go`: `newUploadDeps`, UploadController routes,
+  `Deps.Uploads`; `handler/handler.go`: `Deps.Uploads`.
+- `internal/config`: `UploadConfig` (variables in the README) and
+  `ErrNoBucket` (staging/production refuse to start without `AWS_BUCKET`
+  and `AWS_REGION`); `app/gateway_test.go` deployed settings.
+- `internal/paths`: upload and download helpers.
+- `internal/data/models.go`: `Uploads`; `internal/testdb` loads
+  `uploads.yml` (ERB emulated: fixed submission ids, `RWL` title prefix,
+  `pg2148.epub`).
+- `internal/authz`: `UploadRecord`; `internal/auth`:
+  `Guards.AuthenticateDownload` (upload-only users are refused).
+- `internal/web`: `/upload/upload` multipart bodies are not parsed by the
+  method-override and CSRF middleware (the handler streams them; the token
+  comes in `X-CSRF-Token`).
+- `internal/views/search`: exported `MetadataPairs`, `EnumLabel`,
+  `PaginationParts` for the upload pages.
+- Account and org show pages: `.account-section.uploads-section` and
+  `.org-section.uploads-section` (deferred by slices 2 and 3);
+  `internal/views/account` `ShowPage.After`.
+- Layout (slice 1, maintainer finding from slice 4): `layout.css` header
+  grid keeps the account controls at the upper right on the logo row at
+  every width/zoom; the tagline and deployment notice wrap below; long
+  account names and flash lines wrap at 320 CSS px. `reflow_check.js`
+  asserts it (check (d)) and covers the slice 5 pages.
+- `app/auth_test.go`: test servers use a temporary `SHRINE_STORAGE_DIR`.
+- `Makefile`: `make assets` keeps the Go-only `static/extra` files.
+
+### Decisions and deliberate differences
+
+1. Scope (maintainer): bulk upload routes, SubmissionService and the
+   form's Lookup button are slice 6; `/retrieval` and `/probe_retrieval`
+   are slice 7; `/upload/api_migrate` is dropped (no route, code or links).
+2. Storage: file system on a local instance unless
+   `SHRINE_CLOUD_STORAGE=true`; S3 always in staging/production. No public
+   ACLs; `GET /download/:id` redirects to a presigned URL
+   (`DOWNLOAD_EXPIRATION`) or streams the local file (Rails redirected to
+   the server file path with file system storage). `/upload/records`
+   `file_url` is `<base>/download/<sid>` instead of the S3 public URL
+   (TODO(Q7)); Rails `/upload/records` and `/upload/admin` failed with file
+   system storage (404); Go answers them.
+3. `UPLOAD_MAX_SIZE` (new): enforced while the file streams in (413).
+   Storage ids are 32 random hex digits plus the sanitized extension.
+4. EPUB/DAISY metadata extraction matches Rails (maintainer decision): the
+   upload endpoint returns only `{"dc_format": ...}` because the Rails
+   extraction fails on Ruby 3.4 (archive-zip `ArgumentError`, rescued) —
+   a known Rails defect.
+5. Only configured `emma_data` field names are accepted as metadata
+   (Rails stored any unknown parameter in `emma_data`).
+6. `DELETE /upload/destroy/:id` checks `authorized_self_or_org_manager`
+   for each record before removing anything (Rails removed first and then
+   reported "no authorization"). A failed workflow reports its reasons in
+   the flash (Rails reported the method name, e.g. "Could not remove EMMA
+   entry: destroy_records").
+7. A submission whose file fails validation is rejected (Rails ignored the
+   failed `update` and continued with the stale record).
+8. The OAuth `access_token` / `refresh_token` of the user record in the
+   upload JSON are always null.
+9. Accessible uploader: `#upload-status` (`role=status`,
+   `aria-live=polite`) and `#upload-alert` (`role=alert`) next to
+   `.uploaded-filename`, fed by `upload-status.js` from the uploader's DOM
+   changes (the compiled Rails bundle is unchanged). Checkbox lists
+   (language, format features, ...) no longer use `role=listbox/option`
+   (axe nested-interactive); the list icons are 24x24 targets.
+10. Partner submission queues are not written (all submissions are
+    EMMA-native; `Upload::SELECT_REPO` is false). TODO(Q3)/TODO(Q4).
+
+### Checks passed (run during the transformation)
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with
+  `DB_URL` (emma_go_test) and without.
+- Golden comparisons with Rails recordings: FileNaming tables, upload field
+  configuration (`Model.configuration_fields(:upload)`), `parse_emma_data`
+  (7 cases), Ingest request bodies (create, update, delete: byte-equal),
+  the workflow rows after new/upload/create/edit/update/cancel/delete
+  (`internal/workflow/upload`), list/show JSON and XML for six users
+  (`TestGoldenUploads`), the GET status matrix (378 rows less the
+  deliberate records/admin/download rows, `TestStatusMatrix5`), the HTTP
+  write sequence with flashes and the Uppy response (`TestUploadWrites`),
+  authorization (`TestUploadAuthorization`), the size limit
+  (`TestUploadTooLarge`), S3 against the fake S3 server
+  (`internal/storage`), selectors (`TestSelectors5`).
+- Reflow (`REFLOW_CHECK=true ... go test ./app -run TestReflow`): every
+  slice 1-5 page at the four viewports, TOTAL 0, including the new header
+  controls check.
+- axe-core (`AXE_CHECK=true ... go test ./app -run TestAxe5`, wcag2a/2aa/
+  21a/21aa/22aa) on the slice 5 pages and the account/org show pages at
+  100/200/400%: TOTAL 0.
+- Rails system tests against Go (`APP_HOST=http://localhost:8099
+  DBNAME=emma_go_test SERVICE_INGEST_*=http://localhost:8082 bin/rails test
+  test/system/uploads_test.rb`, Go on file system storage with a local
+  emma-index): 19 of 38 pass; the 19 failures are pending causes 1 and 2.
+
+### Checks pending
+
+1. **Rails system tests, port-dependent assertions** (15): the tests
+   compare `http://localhost/upload/...` with `http://localhost:8099/...`.
+   Serve Go on port 80 and rerun with `APP_HOST=http://localhost`.
+2. **Rails system tests needing slice 8** (4): after a redirect the tests
+   expect the dashboard's flash notice (show member/admin, list_all member,
+   list_org admin).
+3. **Real S3**: run against a staging bucket with IAM credentials
+   (`SHRINE_CLOUD_STORAGE=true AWS_BUCKET=... AWS_REGION=...`): upload,
+   submit (cache-to-store CopyObject), download redirect, admin listing.
+4. **Gateway upload limits (TODO(Q1))**: request body size and timeouts
+   for `/upload/upload` at the Tyk gateway must allow `UPLOAD_MAX_SIZE`.
+5. **Keyboard-only pass** (manual) on a Go server started with
+   `DEPLOYMENT=local EMMA_TEST_SIGN_IN=true SERVERPORT=8099
+   EMMA_INDEX_URL=http://localhost:8082 INGEST_API_KEY=seed-key
+   SHRINE_STORAGE_DIR=/tmp/emma-go-storage`, signed in as
+   test_dso_1@one_university.edu:
+   `http://localhost:8099/upload/new` (Tab to "Select file", Enter/Space
+   opens the picker, the status region announces the upload, field-group
+   radios, checkbox lists, submit), `/upload/edit/336732200`,
+   `/upload/delete/220024780` (More toggle, Delete),
+   `/upload/list_own` (state-group links, edit/remove icons),
+   `/upload/show_select` (Select2 menus), `/account/show/934429272` and
+   `/org/show/980190962` as test_adm (uploads panel toggle).
+
+### TODO markers for section 9 questions
+
+- TODO(Q1): upload size/timeout limits at the gateway (`handler/upload_write.go`).
+- TODO(Q2): emma-index server-to-server calls (`app/uploads.go`).
+- TODO(Q3)/TODO(Q4): partner submission queues (`internal/services/awss3`).
+- TODO(Q7): APTrust consumer of `/upload/records` (`handler/upload.go`).
