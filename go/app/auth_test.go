@@ -34,7 +34,7 @@ func authServer(t *testing.T, env ...string) (*httptest.Server, *app.Application
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := config.Load(store, append([]string{"DEPLOYMENT=local", "EMMA_TEST_SIGN_IN=true"}, env...), "unknown")
+	cfg, err := config.Load(store, append([]string{"DEPLOYMENT=local", "EMMA_TEST_SIGN_IN=true", "SHRINE_STORAGE_DIR=" + t.TempDir()}, env...), "unknown")
 	if err != nil {
 		t.Fatal(err)
 	}

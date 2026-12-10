@@ -67,6 +67,7 @@ type Application struct {
 	Auth      *handler.AuthDeps
 	Orgs      *handler.OrgDeps
 	Search    *handler.SearchDeps
+	Uploads   *handler.UploadDeps
 	// River works the job queues (MailerJob); nil without a database.
 	River *river.Client[pgx.Tx]
 	Wg    sync.WaitGroup
@@ -128,6 +129,9 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 		return nil, err
 	}
 	app.Search = app.newSearchDeps()
+	if app.Uploads, err = app.newUploadDeps(context.Background()); err != nil {
+		return nil, err
+	}
 	return app, nil
 }
 

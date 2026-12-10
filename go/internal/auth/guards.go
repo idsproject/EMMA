@@ -106,6 +106,17 @@ func (g Guards) AuthenticateAdmin(w http.ResponseWriter, r *http.Request, action
 	return nil
 }
 
+// AuthenticateDownload is UserConcern#authenticate_download!:
+// authenticate_user! then, for an upload-only user, a role failure.
+func (g Guards) AuthenticateDownload(w http.ResponseWriter, r *http.Request) *Identity {
+	id := g.AuthenticateUser(w, r)
+	if id == nil || id.Role() != authz.RoleUploadOnly {
+		return id
+	}
+	g.authenticationFailure(w, r, g.Store.ConfigTerm(nil, "user", "role_failure"), "")
+	return nil
+}
+
 // authenticationFailure is UserConcern#authentication_failure.
 func (g Guards) authenticationFailure(w http.ResponseWriter, r *http.Request, msg, path string) {
 	if path == "" {

@@ -322,3 +322,11 @@ func (pg pagination) count(count, total int, unit string) template.HTML {
 	}
 	return htmlx.El("div", htmlx.A("class", "search-count "+mode), label)
 }
+
+// PaginationParts renders the pagination controls and the item counts of
+// another controller's paginated list (UploadsDecorator uses the same
+// BaseDecorator::Pagination output with the page.<ctrl>.pagination terms).
+func PaginationParts(store *i18n.Store, ctrl string, p *Paginator, count int, unit string, test bool) (template.HTML, template.HTML) {
+	pg := pagination{store: store, ctrl: ctrl}
+	return pg.Controls(p, test), pg.Counts(p, count, unit)
+}

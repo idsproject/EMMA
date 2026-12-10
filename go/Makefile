@@ -49,6 +49,7 @@ assets:
 	rm -f static/assets/.keep
 	cp -r $(REPO_ROOT)/app/assets/images/. static/assets/
 	cp -r $(REPO_ROOT)/public/. static/public/
+	cp -r static/extra/. static/assets/
 
 # Refresh the verbatim copy of config/locales.
 locales:
