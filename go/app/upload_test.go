@@ -2,10 +2,15 @@ package app_test
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
+	"html"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/textproto"
+	"net/url"
 	"os"
 	"regexp"
 	"strings"
@@ -175,5 +180,194 @@ func TestGoldenUploads(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+var (
+	reFlash5       = regexp.MustCompile(`<div class="flash notice" role="alert">(.*?)</div></div></div>`)
+	reTags5        = regexp.MustCompile(`<[^>]+>`)
+	reCreateAction = regexp.MustCompile(`action="/upload/create\?id=(\d+)"`)
+	reSID5         = regexp.MustCompile(`id="value-SubmissionId-0" value="([^"]+)"`)
+)
+
+// uploadFile posts a file to the Uppy endpoint.
+func (c *client) uploadFile(path, name, ctype string, data []byte) (int, string, http.Header) {
+	c.t.Helper()
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	h := make(textproto.MIMEHeader)
+	h.Set("Content-Disposition", `form-data; name="file"; filename="`+name+`"`)
+	h.Set("Content-Type", ctype)
+	part, _ := mw.CreatePart(h)
+	_, _ = part.Write(data)
+	_ = mw.Close()
+	req, _ := http.NewRequest(http.MethodPost, c.base+path, &buf)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.Header.Set("X-CSRF-Token", c.token())
+	req.Header.Set("X-Requested-With", "XMLHttpRequest")
+	req.Header.Set("Accept", "*/*")
+	resp, err := c.http.Do(req)
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(b), resp.Header
+}
+
+// TestUploadWrites replays the Rails write sequence
+// (testdata/contract/record_slice5_writes.sh; writes.tsv): statuses,
+// redirects and flash messages, the upload endpoint response, the index
+// requests, and the stored file served by /download/:id.
+func TestUploadWrites(t *testing.T) {
+	srv, _, fi := uploadServer(t)
+	c := newClient(t, srv)
+	c.signInAs(fixtureUsers["test_dso_1"])
+	epub, err := os.ReadFile("../../test/fixtures/files/pg2148.epub")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	s, _, body := c.get("/upload/new")
+	m, sm := reCreateAction.FindStringSubmatch(body), reSID5.FindStringSubmatch(body)
+	if s != 200 || m == nil || sm == nil {
+		t.Fatalf("new: %d", s)
+	}
+	id, sid := m[1], sm[1]
+
+	s, ub, hdr := c.uploadFile("/upload/upload?id="+id, "pg2148.epub", "application/epub+zip", epub)
+	if s != 200 || hdr.Get("Content-Type") != "application/json; charset=utf-8" || hdr.Get("Cache-Control") != "no-store" {
+		t.Fatalf("upload: %d %v %s", s, hdr, ub)
+	}
+	reHex := regexp.MustCompile(`"id":"[0-9a-f]{32}\.epub"`)
+	want, _ := os.ReadFile(golden5 + "write_upload.json")
+	if g, w := reHex.ReplaceAllString(ub, `"id":"X"`), reHex.ReplaceAllString(strings.TrimSpace(string(want)), `"id":"X"`); g != w {
+		t.Errorf("upload body:\n got %s\nwant %s", g, w)
+	}
+
+	steps := map[string][3]string{}
+	for _, row := range readTSV5(t, "writes.tsv") {
+		for len(row) < 6 {
+			row = append(row, "")
+		}
+		steps[row[0]] = [3]string{row[3], row[4], strings.ReplaceAll(row[5], "u6b19b20cn53", sid)}
+	}
+	check := func(step string, s int, loc string) {
+		t.Helper()
+		w := steps[step]
+		if fmtInt(int64(s)) != w[0] || loc != w[1] {
+			t.Errorf("%s: %d %q; want %s %q", step, s, loc, w[0], w[1])
+			return
+		}
+		if w[2] != "" {
+			page := c.follow(loc)
+			flash := ""
+			if m := reFlash5.FindStringSubmatch(page); m != nil {
+				flash = html.UnescapeString(reTags5.ReplaceAllString(m[1], ""))
+			}
+			if flash != w[2] {
+				t.Errorf("%s: flash %q; want %q", step, flash, w[2])
+			}
+		}
+	}
+
+	s, loc, _ := c.post(http.MethodPost, "/upload/create?id="+id, url.Values{
+		"redirect": {"/upload/list_own"}, "upload[revert_data]": {""}, "upload[file_data]": {""}, "commit": {"Upload"},
+		"id": {id}, "submission_id": {sid}, "dc_title": {"Test Title"}, "dc_creator": {"Author One"},
+		"dc_type": {"movingImage"}, "dc_format": {"rtf"}, "rem_complete": {"true"}, "rem_status": {"bornAccessible"},
+		"dc_language[]": {"arm"}, "dc_identifier": {""}, "rem_comments": {"Comment here"},
+	})
+	check("create", s, loc)
+	reqs := fi.all()
+	if len(reqs) != 1 || !strings.HasPrefix(reqs[0], "PUT /records ") || !strings.Contains(reqs[0], `"dc_title":"Test Title"`) {
+		t.Errorf("create index requests: %v", reqs)
+	}
+
+	s, _, body = c.get("/upload/edit/" + id)
+	if s != 200 || !strings.Contains(body, `action="/upload/update/`+id+`"`) {
+		t.Errorf("edit: %d", s)
+	}
+	s, loc, _ = c.post(http.MethodPut, "/upload/update/"+id, url.Values{
+		"redirect": {"/upload/edit_select"}, "commit": {"Update"}, "id": {id},
+		"dc_title": {"Changed Title"}, "dc_creator": {"Author Two"},
+	})
+	check("update", s, loc)
+	reqs = fi.all()
+	if len(reqs) != 2 || !strings.Contains(reqs[1], `"dc_title":"Changed Title"`) || !strings.Contains(reqs[1], `"dc_type":"movingImage"`) {
+		t.Errorf("update index requests: %v", reqs[1:])
+	}
+
+	// The stored file (promoted to the store) is served to its owner.
+	s, _, dl, dh := c.do(http.MethodGet, "/download/"+id, nil, "Accept", "text/html")
+	if s != 200 || len(dl) != len(epub) || !strings.Contains(dh.Get("Content-Disposition"), "pg2148.epub") {
+		t.Errorf("download: %d %d bytes %v", s, len(dl), dh)
+	}
+
+	// Cancel new submissions (POST and GET).
+	_, _, body = c.get("/upload/new")
+	id2 := reCreateAction.FindStringSubmatch(body)[1]
+	s, loc, _ = c.post(http.MethodPost, "/upload/cancel?id="+id2, url.Values{})
+	check("cancel_post", s, loc)
+	_, _, body = c.get("/upload/new")
+	id3 := reCreateAction.FindStringSubmatch(body)[1]
+	s, loc, _ = c.get("/upload/cancel?id=" + id3 + "&redirect=/upload/list_own")
+	check("cancel_get", s, loc)
+	for _, x := range []string{id2, id3} {
+		if s, _, _ := c.get("/upload/show/" + x); s != 404 {
+			t.Errorf("canceled %s still present (%d)", x, s)
+		}
+	}
+
+	s, _, body = c.get("/upload/delete/" + id)
+	if s != 200 || !strings.Contains(body, `action="/upload/destroy/`+id+`"`) {
+		t.Errorf("delete: %d", s)
+	}
+	s, loc, _ = c.post(http.MethodDelete, "/upload/destroy/"+id, url.Values{"redirect": {"/upload/delete_select"}})
+	check("destroy", s, loc)
+	reqs = fi.all()
+	if last := reqs[len(reqs)-1]; !strings.HasPrefix(last, "POST /recordDeletes ") || !strings.Contains(last, sid) {
+		t.Errorf("destroy index request: %s", last)
+	}
+	// A missing record: the Rails flash names the method
+	// ("destroy_records"); Go gives the reason (deliberate difference).
+	s, loc, _ = c.post(http.MethodDelete, "/upload/destroy/99999", url.Values{})
+	if fmtInt(int64(s)) != steps["destroy_missing"][0] || loc != steps["destroy_missing"][1] {
+		t.Errorf("destroy_missing: %d %q", s, loc)
+	}
+}
+
+// TestUploadAuthorization checks that a user cannot edit, remove or
+// download another organization's submission.
+func TestUploadAuthorization(t *testing.T) {
+	srv, _, fi := uploadServer(t)
+	other := newClient(t, srv)
+	other.signInAs("test_dso_2@two_university.edu")
+	id := idOf("edit_example")
+	if s, loc, _ := other.get("/upload/edit/" + id); s != 302 || loc == "" {
+		t.Errorf("edit by another org: %d %q", s, loc)
+	}
+	if s, loc, _ := other.post(http.MethodDelete, "/upload/destroy/"+id, url.Values{}); s != 303 || loc != "/home/welcome" {
+		t.Errorf("destroy by another org: %d %q", s, loc)
+	}
+	if len(fi.all()) != 0 {
+		t.Errorf("index called: %v", fi.all())
+	}
+	owner := newClient(t, srv)
+	owner.signInAs(fixtureUsers["test_dso_1"])
+	if s, _, _ := owner.get("/upload/show/" + id); s != 200 {
+		t.Errorf("record removed by another org: %d", s)
+	}
+}
+
+// TestUploadTooLarge checks UPLOAD_MAX_SIZE.
+func TestUploadTooLarge(t *testing.T) {
+	srv, _, _ := uploadServer(t, "UPLOAD_MAX_SIZE=1000")
+	c := newClient(t, srv)
+	c.signInAs(fixtureUsers["test_dso_1"])
+	_, _, body := c.get("/upload/new")
+	id := reCreateAction.FindStringSubmatch(body)[1]
+	s, b, _ := c.uploadFile("/upload/upload?id="+id, "big.pdf", "application/pdf", bytes.Repeat([]byte("x"), 5000))
+	if s != http.StatusRequestEntityTooLarge {
+		t.Errorf("too large: %d %s", s, b)
 	}
 }
