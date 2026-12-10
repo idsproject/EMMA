@@ -104,6 +104,9 @@ templ Show(p *ShowPage) {
 		<h2 class="details-heading">{ p.Details }</h2>
 		@DetailsView(p.Pairs, "account-details")
 	</div>
+	if p.After != nil {
+		@p.After
+	}
 	@ActionsView(p.Actions)
 }
 

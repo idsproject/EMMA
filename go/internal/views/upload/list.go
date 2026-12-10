@@ -105,7 +105,8 @@ func (b *Builder) ListItem(viewer *auth.Identity, r *Row, action string, n, idx,
 			htmlx.El("span", htmlx.A("class", "sr-only"), htmlx.Text("Entry ")),
 			htmlx.El("span", htmlx.A("class", "value"), htmlx.Text(strconv.Itoa(n))),
 			b.iconTray(r, n, idx)))
-	fields := b.DetailFields(viewer, action)
+	// The list pages render app/views/upload/index (the :index fields).
+	fields := b.DetailFields(viewer, "index")
 	pairs, cols := b.pairs(r, fields, pairOpt{index: r.Group + "-" + strconv.Itoa(idx), row: row, emmaIndex: strconv.Itoa(idx)})
 	item := htmlx.El("div", htmlx.A("class", "upload-list-item columns-"+strconv.Itoa(cols)+" "+rowClass(row), "id", itemID, "data-group", r.Group), pairs)
 	return htmlx.Cat(number, item)

@@ -829,3 +829,34 @@ func (h *UploadHandler) Download(w http.ResponseWriter, r *http.Request) {
 // ===========================================================================
 
 func templHTML(s string) template.HTML { return template.HTML(s) } //nolint:gosec // rendered by templ
+
+// uploadRowLimit is the number of rows of the uploads table of the account
+// and org pages (UploadsDecorator partial table).
+const uploadRowLimit = 10
+
+// uploadsSection is the "<ctrl>-section uploads-section" of the account and
+// organization show pages (upload/_table): the latest records of the user
+// or organization, with a link to the full list when there are more.
+func (d *Deps) uploadsSection(r *http.Request, id *auth.Identity, ctrl string, q data.UploadQuery, full string) templ.Component {
+	if d.Uploads == nil {
+		return templ.NopComponent
+	}
+	ctx := r.Context()
+	m := d.Uploads.Workflow.Uploads
+	total, err := m.Count(ctx, q)
+	if err != nil {
+		return templ.NopComponent
+	}
+	q.Limit = uploadRowLimit
+	list, err := m.List(ctx, q)
+	if err != nil {
+		return templ.NopComponent
+	}
+	rows := make([]*uploadview.Row, 0, len(list))
+	for i := range list {
+		rows = append(rows, &uploadview.Row{U: &list[i]})
+	}
+	heading := d.Uploads.Views.Title("index", nil)
+	body := d.Uploads.Views.Table(id, uploadview.TableInput{Rows: rows, Total: total, Path: full, Heading: heading})
+	return templ.Raw(`<div class="` + ctrl + `-section uploads-section">` + string(body) + `</div>`)
+}

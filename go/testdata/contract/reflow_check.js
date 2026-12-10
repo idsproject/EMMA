@@ -1,4 +1,4 @@
-// Reflow and focus-obscured check for the slice 1 to 4 pages of a
+// Reflow and focus-obscured check for the slice 1 to 5 pages of a
 // running Go server (WCAG 2.2 1.4.10 Reflow, 2.4.11 Focus Not Obscured).
 //
 // Each page is loaded at 1280x1024 (100%), at the CSS viewport a 1920x1080
@@ -12,6 +12,9 @@
 //       covers no link, button, form control, label or table cell, at the
 //       top, middle and bottom of the page, and never covers the focused
 //       element while tabbing through the page with the keyboard;
+//   (d) account controls: the header control area (help, user name,
+//       sign in/out) is at the upper right, on the same row as the logo,
+//       and does not overlap the deployment notice or tagline;
 //   (c) no horizontal page scrolling and no content past the right edge
 //       of the viewport, except inside a box that scrolls on its own (wide
 //       data tables).
@@ -100,6 +103,21 @@ const pages = [
   [dso, '/search/direct?title=man'],
   [adm, '/search_call'],
   [adm, '/search_call/787258272'],
+  // slice 5
+  [dso, '/upload/list_own'],
+  [dso, '/upload/list_org'],
+  [adm, '/upload/list_all'],
+  [dso, `/upload/show/${deleteId}`],
+  [null, `/upload/show/${deleteId}`],
+  [dso, '/upload/show_select'],
+  [dso, '/upload/edit_select'],
+  [dso, '/upload/delete_select'],
+  [dso, '/upload/new'],
+  [dso, `/upload/edit/${editId}`],
+  [dso, `/upload/delete/${deleteId}`],
+  [dso, `/upload/check/${deleteId}?modal=true`],
+  [adm, '/upload/admin'],
+  [adm, `/account/show/${process.argv[6] || '934429272'}`],
 ];
 
 // Browser-side helpers, installed on every page as window.__reflow.
@@ -189,6 +207,23 @@ window.__reflow = (() => {
       }
       return out;
     },
+    // (d) the account controls stay at the upper right on the logo row.
+    controls() {
+      const ca = document.querySelector('.layout-banner .control-area');
+      const logo = document.querySelector('.layout-banner .logo');
+      const banner = document.querySelector('.layout-banner');
+      if (!ca || !logo || !banner || !shown(ca)) return [];
+      const rc = ca.getBoundingClientRect(), rl = logo.getBoundingClientRect(), rb = banner.getBoundingClientRect();
+      const out = [];
+      const style = getComputedStyle(banner);
+      const padRight = parseFloat(style.paddingRight) || 0;
+      if (rb.right - padRight - rc.right > 2) out.push('controls not at the right edge: ' + box(rc) + ' in ' + box(rb));
+      if (rc.top > rl.bottom || rc.bottom < rl.top) out.push('controls not on the logo row: ' + box(rc) + ' logo ' + box(rl));
+      for (const e of document.querySelectorAll('.layout-banner .notice-area > *, .layout-banner .tagline')) {
+        if (shown(e) && overlap(rc, e.getBoundingClientRect())) out.push('controls overlap ' + name(e));
+      }
+      return out;
+    },
     // (b) content under the scroll button at the current scroll position.
     covered() {
       const b = button();
@@ -249,6 +284,7 @@ async function checkPage(driver) {
   const problems = [];
   await driver.executeScript(helpers);
   problems.push(...await driver.executeScript('return __reflow.header()'));
+  problems.push(...await driver.executeScript('return __reflow.controls()'));
   problems.push(...await driver.executeScript('return __reflow.reflow()'));
   for (const pos of ['top', 'middle', 'bottom']) {
     await driver.executeScript(`const m = document.documentElement.scrollHeight - innerHeight;
