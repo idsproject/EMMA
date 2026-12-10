@@ -1310,3 +1310,124 @@ ordered EMMA metadata with parse/merge, submission ids, state groups),
 - TODO(Q2): emma-index server-to-server calls (`app/uploads.go`).
 - TODO(Q3)/TODO(Q4): partner submission queues (`internal/services/awss3`).
 - TODO(Q7): APTrust consumer of `/upload/records` (`handler/upload.go`).
+
+### Slice 5: rework (2026-12-10)
+
+Reopened with five problems found by the maintainer. Status stays
+`built, validation pending`.
+
+Problems and fixes:
+
+- **(a) Every submit failed: unset menus sent their label.** emma-index
+  rejected `dc_rights`, `dc_type`, `rem_source`, `rem_textQuality` and
+  `rem_status` with `'(unset)' is not one of the allowed values`. Cause:
+  `internal/views/upload/form.go` built the `(unset)` option with
+  `htmlx.Attrs.Set("value", "")`, and `Set` drops empty values, so the
+  option had no `value` attribute and the browser submitted its text. Fix:
+  the value attribute is always written (`value=""` for `(unset)`, as Rails
+  renders it), and `UploadHandler.workflowParameters` (`handler/upload.go`)
+  also leaves out a value equal to the `(unset)` label (a form still open
+  from before the fix), next to the existing rule that blank values are
+  left out. The other forms were checked: org and account forms (templ,
+  `value={ o.Value }`) already wrote `value=""` and `modelParams` drops
+  blanks; the enrollment forms have no menus. No change there.
+- **(b) Failed submit on /upload/new went to /home/welcome (404), nothing
+  logged.** Fix (`handler/upload_write.go`): a failed create logs
+  `WARN upload create failed` with `err` (emma-index's messages when
+  indexing failed), `submission_id` and `db_id`, and an HTML form submission
+  returns to `/upload/new` (302) with the failure flash, as a failed update
+  returns to the edit form. The draft is removed by the workflow when
+  indexing fails (add_to_index), so the form starts a new one. XHR/JSON/XML
+  responses are unchanged. A failed update logs the same WARN line.
+- **(c) /home/welcome and /home/dashboard answered 404.** Placeholder pages
+  (`handler/home_placeholder.go`, registered in `app/routes.go` with the
+  `modelPage("home")` chain): the layout with the flash, one h1 from
+  `emma.page.home.action.<action>.title`, a short sentence and links to
+  Search, Uploads and Account. The dashboard requires sign-in
+  (authenticate_user!). No JSON/XML formats and no root route.
+  `TODO(slice 8)`: replace with the HomeController translation.
+- **(d) Checkbox lists overflowed their box with bullets.** Cause: the Rails
+  stylesheet styles the list as `ul[role=listbox]`, and slice 5 removed that
+  role (axe nested-interactive). Fix (`internal/views/layout/layout.css`):
+  the same rules for `.form-fields .menu.multi > ul` (grid, `max-height:
+  20vh`, `overflow-y: auto`, `overscroll-behavior: contain`, `resize:
+  vertical`, `li` `display: contents`, `list-style: none`), no roles added.
+  Also found: the Remediated Aspects list (Rails `max-height: unset`) ran
+  past its 66.7vh container at 200%/400% zoom; it now scrolls within it.
+- **(e) Uppy showed raw internal messages.** Causes: a failed
+  `POST /upload/upload` for a draft that no longer exists (after Back) was
+  redirected; the XHR followed to an HTML page with status 200 and Uppy
+  reported `@uppy/xhr-upload expects a JSON response...`; other failures
+  were `{"error": ...}`, which the uploader showed as raw JSON. Fix: the
+  endpoint never redirects; every failure is `{"message": "<sentence>"}`
+  (404 `This form has expired. Please reload the page.` for a missing
+  draft, 409 with the same text when the draft no longer accepts a file,
+  401 `Your session has ended. Please sign in again, then reload the
+  page.`, 403 with the authorization message, 400/413/500 with the existing
+  texts), which the uploader shows (`shared/uploader.js` reads
+  `resp.message`). `static/extra/upload-status.js` (Go-only) replaces any
+  failure response that is not such JSON (a gateway error page, a redirect)
+  with a plain message before the uploader reads it, so raw HTML is never
+  inserted into the flash. The success body is unchanged.
+
+Edits outside slice 5 code: `app/routes.go` and
+`handler/home_placeholder.go` (slice 8 placeholder pages, required by
+problem (c)); `internal/views/layout/layout.css` (slice 1 stylesheet, the
+checkbox-list and placeholder-link rules).
+
+Tests added or changed:
+
+- `app/menus_test.go` `TestUnsetMenuOptions`: on /upload/new,
+  /upload/edit, /org/new, /org/edit, /account/new, /account/edit,
+  /enrollment/new and /enrollment/edit every `<option>` has a value
+  attribute, the `(unset)` option has `value=""`, and the data a browser
+  would submit contains no `(unset)` (fails without the fix).
+- `app/index_integration_test.go` `TestUploadAgainstEmmaIndex`: the real Go
+  emma-index (`internal/index/app` with `pgstore`) on a scratch database
+  migrated with `emma-index migrate` (skips without `DB_URL` or CREATEDB).
+  Through the rendered forms (submitted as a browser builds them), with the
+  five menus left unset: create (302, flash, record in emma-index via
+  `/recordGets` without those fields), update (303, new title indexed),
+  remove (303, flash, record gone); a stale `(unset)` value is left out; a
+  value emma-index rejects returns to `/upload/new` with emma-index's
+  message and logs the WARN line with the submission id. No recordings.
+- `app/upload_test.go` `TestUploadEndpointMessages`: expired draft 404,
+  signed out 401, too large 413, each a JSON message with no Location.
+- `app/home_placeholder_test.go` `TestHomePlaceholders`.
+- `testdata/contract/reflow_check.js` check (e): in `.form-fields` no field
+  box overlaps another, no content is painted above/below its field box or
+  over another field unless a box inside the field scrolls or clips it, and
+  no checkbox-list item shows a bullet; the placeholder pages were added.
+  `TestLayoutStylesheet` expects the `.menu.multi > ul` rule.
+- `testdata/contract/axe_slice5.js`: the placeholder pages were added.
+- `testdata/contract/uppy_messages.js` (new browser check): expired draft,
+  gateway HTML 413, gateway JSON 502, redirected upload and a normal upload.
+
+Checks rerun:
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with `DB_URL`
+  (emma_go_test) and without: passed.
+- Reflow (`REFLOW_CHECK=true go test ./app -run TestReflow`), all slice 1-5
+  pages plus the placeholders at the four viewports: TOTAL 0. Before the CSS
+  fix the new check reported the Language list items over the following
+  fields on /upload/new and /upload/edit.
+- axe-core (`AXE_CHECK=true go test ./app -run TestAxe5`, wcag2a/2aa/21a/
+  21aa/22aa) including the placeholder pages at 100/200/400%: TOTAL 0.
+- `uppy_messages.js` against a local Go server: 5 of 5 passed (plain
+  messages, no markup executed, normal upload completes).
+
+Problems not fixed: none.
+
+Pending (maintainer), in addition to the slice 5 pending checks above:
+
+1. Keyboard-only pass on /upload/new and /upload/edit/336732200 (Tab
+   through the checkbox lists: the box scrolls to the focused checkbox, no
+   item is hidden under the next field) and on /home/welcome and
+   /home/dashboard.
+2. Manual browser check of (a)/(b) against a local emma-index: submit
+   /upload/new and /upload/edit/336732200 with menus unset (emma-index logs
+   accepted=1); a rejected submission shows the flash on the form and EMMA
+   logs `upload create failed`.
+3. Uppy retries a failed upload request (four 404 requests for an expired
+   draft are logged); this is the bundled Uppy default and was not changed.
+4. Slice 8 replaces the placeholder pages.
