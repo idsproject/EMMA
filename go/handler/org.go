@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/a-h/templ"
 	"github.com/go-chi/chi/v5"
 
 	"github.com/idsproject/emma/internal/auth"
@@ -323,7 +324,8 @@ func (h *OrgHandler) renderShow(w http.ResponseWriter, r *http.Request, id *auth
 			Heading: h.heading(action, title, nil),
 			Texts:   h.builder.Texts("show", nil, "description", "directions"),
 			Pairs:   h.builder.NewPairs(id, rec, "show", 0),
-			After:   org.UsersSection(users),
+			After: templ.Join(org.UsersSection(users),
+				h.uploadsSection(r, id, "org", data.UploadQuery{OrgID: &o.ID}, paths.ListOrgUpload())),
 			Notes:   h.builder.Texts("show", nil, "notes"),
 			Actions: h.builder.ActionLinks(id, action),
 		}

@@ -1,6 +1,7 @@
 package account
 
 import (
+	"github.com/a-h/templ"
 	"strings"
 
 	"github.com/idsproject/emma/internal/auth"
@@ -77,6 +78,8 @@ type ShowPage struct {
 	Texts   []Text
 	Details string
 	Pairs   []Pair
+	// After is rendered after the details (the uploads section).
+	After   templ.Component
 	Actions []layout.Link
 }
 

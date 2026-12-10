@@ -20,6 +20,7 @@ const secret = "test-gateway-secret"
 var deployedSettings = []string{
 	"CONTACT_EMAIL=contact@example.org", "ENROLL_EMAIL=enroll@example.org",
 	"RECAPTCHA_SITE_KEY=site", "RECAPTCHA_SECRET_KEY=secret",
+	"AWS_BUCKET=emma-test-bucket", "AWS_REGION=us-east-1",
 }
 
 func gatewayApp(t *testing.T) http.Handler {

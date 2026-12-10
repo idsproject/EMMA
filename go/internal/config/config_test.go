@@ -31,7 +31,9 @@ func TestValidate(t *testing.T) {
 		{"staging without secret refuses to start", []string{"DEPLOYMENT=staging"}, config.ErrNoGatewaySecret},
 		{"missing DEPLOYMENT is production", nil, config.ErrNoGatewaySecret},
 		{"blank secret is empty", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=  "}, config.ErrNoGatewaySecret},
-		{"production with secret", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, nil},
+		{"production with secret", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b", "AWS_REGION=us-east-1"}, nil},
+		{"production without S3 bucket refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_REGION=us-east-1"}, config.ErrNoBucket},
+		{"staging without S3 region refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b"}, config.ErrNoBucket},
 		{"production without contact emails refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, config.ErrNoContactEmail},
 		{"staging without enroll email refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, config.ErrNoContactEmail},
 		{"production without reCAPTCHA keys refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org"}, config.ErrNoRecaptcha},
@@ -156,5 +158,51 @@ func TestBuildVersion(t *testing.T) {
 	}
 	if got := config.BuildVersionFromTags(dir); got != "1.2.3" {
 		t.Errorf("tag = %q", got)
+	}
+}
+
+// TestUploadSettings covers the slice 5 storage selection and defaults.
+func TestUploadSettings(t *testing.T) {
+	s := store(t)
+	tests := []struct {
+		name  string
+		env   []string
+		cloud bool
+		check func(t *testing.T, u config.UploadConfig)
+	}{
+		{"local uses the file system", []string{"DEPLOYMENT=local"}, false, func(t *testing.T, u config.UploadConfig) {
+			if u.StorageDir != "storage" || u.MinSize != 100 || u.MaxSize != config.DefaultUploadMaxSize || u.DownloadExpiration != 3600 {
+				t.Errorf("defaults: %+v", u)
+			}
+			if u.IngestMaxSize != 1000 || u.ReindexBatchSize != 100 || u.BatchSize != 10 || u.DevTitlePrefix != "RWL" {
+				t.Errorf("defaults: %+v", u)
+			}
+		}},
+		{"local S3 only when explicit", []string{"DEPLOYMENT=local", "SHRINE_CLOUD_STORAGE=true"}, true, nil},
+		{"deployed always S3", []string{"DEPLOYMENT=production", "SHRINE_CLOUD_STORAGE=false"}, true, nil},
+		{"bucket only from the environment", []string{"DEPLOYMENT=production"}, true, func(t *testing.T, u config.UploadConfig) {
+			if u.AWSBucket != "" {
+				t.Errorf("AWS_BUCKET default %q used", u.AWSBucket)
+			}
+		}},
+		{"max size", []string{"DEPLOYMENT=local", "UPLOAD_MAX_SIZE=2048"}, false, func(t *testing.T, u config.UploadConfig) {
+			if u.MaxSize != 2048 {
+				t.Errorf("MaxSize = %d", u.MaxSize)
+			}
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := config.Load(s, tt.env, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Upload.CloudStorage != tt.cloud {
+				t.Errorf("CloudStorage = %v", cfg.Upload.CloudStorage)
+			}
+			if tt.check != nil {
+				tt.check(t, cfg.Upload)
+			}
+		})
 	}
 }

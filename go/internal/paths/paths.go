@@ -326,3 +326,77 @@ func SearchCallIndex() string { return "/search_call" }
 
 // SearchCall is search_call_path(id).
 func SearchCall(id string) string { return "/search_call/" + url.PathEscape(id) }
+
+// ---------------------------------------------------------------------------
+// UploadController (slice 5)
+// ---------------------------------------------------------------------------
+
+// UploadIndex is upload_index_path (GET /upload).
+func UploadIndex() string { return "/upload" }
+
+// ListAllUpload is list_all_upload_path (GET /upload/list_all).
+func ListAllUpload() string { return "/upload/list_all" }
+
+// ListOrgUpload is list_org_upload_path (GET /upload/list_org).
+func ListOrgUpload() string { return "/upload/list_org" }
+
+// ListOwnUpload is list_own_upload_path (GET /upload/list_own).
+func ListOwnUpload() string { return "/upload/list_own" }
+
+// ShowSelectUpload is show_select_upload_path (GET /upload/show_select).
+func ShowSelectUpload() string { return "/upload/show_select" }
+
+// ShowUpload is show_upload_path (GET /upload/show/(:id)).
+func ShowUpload(id string) string { return withID("/upload/show", id) }
+
+// NewUpload is new_upload_path (GET /upload/new).
+func NewUpload() string { return "/upload/new" }
+
+// CreateUpload is create_upload_path (POST|PUT|PATCH /upload/create).
+func CreateUpload() string { return "/upload/create" }
+
+// EditSelectUpload is edit_select_upload_path (GET /upload/edit_select).
+func EditSelectUpload() string { return "/upload/edit_select" }
+
+// EditUpload is edit_upload_path (GET /upload/edit/(:id)).
+func EditUpload(id string) string { return withID("/upload/edit", id) }
+
+// UpdateUpload is update_upload_path (PUT|PATCH /upload/update/:id).
+func UpdateUpload(id string) string { return withID("/upload/update", id) }
+
+// DeleteSelectUpload is delete_select_upload_path (GET /upload/delete_select).
+func DeleteSelectUpload() string { return "/upload/delete_select" }
+
+// DeleteUpload is delete_upload_path (GET /upload/delete/(:id)).
+func DeleteUpload(id string) string { return withID("/upload/delete", id) }
+
+// DestroyUpload is destroy_upload_path (DELETE /upload/destroy/:id).
+func DestroyUpload(id string) string { return withID("/upload/destroy", id) }
+
+// BulkReindexUpload is bulk_reindex_upload_path (GET /upload/bulk_reindex).
+func BulkReindexUpload() string { return "/upload/bulk_reindex" }
+
+// RenewUpload is renew_upload_path (POST /upload/renew).
+func RenewUpload() string { return "/upload/renew" }
+
+// ReeditUpload is reedit_upload_path (POST /upload/reedit).
+func ReeditUpload() string { return "/upload/reedit" }
+
+// CancelUpload is cancel_upload_path (GET|POST|PUT|PATCH /upload/cancel).
+func CancelUpload() string { return "/upload/cancel" }
+
+// CheckUpload is check_upload_path (GET /upload/check/:id).
+func CheckUpload(id string) string { return withID("/upload/check", id) }
+
+// UploadUpload is upload_upload_path (POST /upload/upload, the Uppy
+// XHRUpload endpoint).
+func UploadUpload() string { return "/upload/upload" }
+
+// AdminUpload is admin_upload_path (GET /upload/admin).
+func AdminUpload() string { return "/upload/admin" }
+
+// UploadRecords is the unnamed GET /upload/records route (APTrust listing).
+func UploadRecords() string { return "/upload/records" }
+
+// FileDownload is file_download_path (GET /download/:id).
+func FileDownload(id string) string { return withID("/download", id) }

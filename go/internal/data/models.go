@@ -24,6 +24,7 @@ type Models struct {
 	Orgs        OrgModel
 	Enrollments EnrollmentModel
 	SearchCalls SearchCallModel
+	Uploads     UploadModel
 }
 
 // NewModels returns a [Models] whose every model shares the given connection
@@ -35,6 +36,7 @@ func NewModels(db *pgxpool.Pool) Models {
 		Orgs:        OrgModel{DB: db},
 		Enrollments: EnrollmentModel{DB: db},
 		SearchCalls: SearchCallModel{DB: db},
+		Uploads:     UploadModel{DB: db},
 	}
 }
 

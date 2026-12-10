@@ -85,6 +85,7 @@ var NewVariables = map[string]string{
 	"PROJECT_SITE_URL":      "",
 	"SERVERPORT":            DefaultServerPort,
 	"STAGING_URL":           DefaultStagingURL,
+	"UPLOAD_MAX_SIZE":       "1073741824",
 	"WORLDCAT_ENABLED":      "false",
 }
 
@@ -148,6 +149,113 @@ type Config struct {
 	// ServiceUnavailable is SERVICE_UNAVAILABLE: start with RunState
 	// unavailable.
 	ServiceUnavailable bool
+
+	Upload UploadConfig
+}
+
+// UploadConfig holds the upload (slice 5) settings: Shrine storage, file
+// validation, ingest batching and the UploadWorkflow defaults.
+type UploadConfig struct {
+	// CloudStorage selects S3 storage (SHRINE_CLOUD_STORAGE). Deployed
+	// instances always use S3; a local instance uses the file system
+	// (StorageDir) unless SHRINE_CLOUD_STORAGE=true is set explicitly.
+	CloudStorage bool
+	// StorageDir is SHRINE_STORAGE_DIR (file system storage root).
+	StorageDir string
+
+	// AWSBucket, AWSRegion, AWSAccessKeyID and AWSSecretKey are the S3
+	// settings (AWS_BUCKET, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_KEY);
+	// without keys the default AWS credential chain applies.
+	AWSBucket      string
+	AWSRegion      string
+	AWSAccessKeyID string
+	AWSSecretKey   string
+	// AWSConsoleURL is AWS_CONSOLE_URL (links on the admin page).
+	AWSConsoleURL string
+	// S3PrefixLimit is S3_PREFIX_LIMIT.
+	S3PrefixLimit int
+
+	// MinSize is FILE_UPLOAD_MIN_SIZE (bytes).
+	MinSize int64
+	// MaxSize is UPLOAD_MAX_SIZE (bytes; new in the Go service).
+	MaxSize int64
+	// StrictFormats is STRICT_FORMATS.
+	StrictFormats bool
+	// DownloadExpiration is DOWNLOAD_EXPIRATION (seconds).
+	DownloadExpiration int
+
+	// IngestMaxSize is INGEST_MAX_SIZE; ReindexBatchSize is
+	// REINDEX_BATCH_SIZE; BatchSize is BATCH_SIZE.
+	IngestMaxSize    int
+	ReindexBatchSize int
+	BatchSize        int
+	// DisableIndexUpdate is DISABLE_UPLOAD_INDEX_UPDATE.
+	DisableIndexUpdate bool
+
+	// UploadWorkflow::Properties defaults.
+	ForceDelete     bool // UPLOAD_FORCE_DELETE
+	EmergencyDelete bool // UPLOAD_EMERGENCY_DELETE
+	TruncateDelete  bool // UPLOAD_TRUNCATE_DELETE
+	RepoCreate      bool // UPLOAD_REPO_CREATE
+	RepoEdit        bool // UPLOAD_REPO_EDIT
+	RepoRemove      bool // UPLOAD_REPO_REMOVE
+	// DevTitlePrefix is UPLOAD_DEV_TITLE_PREFIX (TITLE_PREFIX applies only
+	// to a local instance).
+	DevTitlePrefix string
+}
+
+// DefaultUploadMaxSize is the UPLOAD_MAX_SIZE default (1 GiB).
+const DefaultUploadMaxSize = 1 << 30
+
+// ErrNoBucket is returned when a deployed instance has no S3 bucket or
+// region configured: the Rails defaults named UVA buckets.
+var ErrNoBucket = fmt.Errorf("%w: AWS_BUCKET and AWS_REGION must be set unless DEPLOYMENT=local", ErrConfig)
+
+func loadUpload(ev *EnvVar, envMap map[string]string, deployment string) UploadConfig {
+	u := UploadConfig{
+		CloudStorage:       deployment != Local || IsTrue(envMap["SHRINE_CLOUD_STORAGE"]),
+		StorageDir:         ev.String("SHRINE_STORAGE_DIR"),
+		AWSBucket:          ev.EnvString("AWS_BUCKET"),
+		AWSRegion:          ev.EnvString("AWS_REGION"),
+		AWSAccessKeyID:     ev.EnvString("AWS_ACCESS_KEY_ID"),
+		AWSSecretKey:       ev.EnvString("AWS_SECRET_KEY"),
+		AWSConsoleURL:      ev.String("AWS_CONSOLE_URL"),
+		S3PrefixLimit:      ev.Int("S3_PREFIX_LIMIT", 10),
+		MinSize:            int64(ev.Int("FILE_UPLOAD_MIN_SIZE", 100)),
+		MaxSize:            int64(ev.Int("UPLOAD_MAX_SIZE", DefaultUploadMaxSize)),
+		StrictFormats:      ev.Bool("STRICT_FORMATS", false),
+		DownloadExpiration: ev.Int("DOWNLOAD_EXPIRATION", 3600),
+		IngestMaxSize:      ev.Int("INGEST_MAX_SIZE", 1000),
+		ReindexBatchSize:   ev.Int("REINDEX_BATCH_SIZE", 100),
+		BatchSize:          ev.Int("BATCH_SIZE", 10),
+		DisableIndexUpdate: ev.Bool("DISABLE_UPLOAD_INDEX_UPDATE", false),
+		ForceDelete:        ev.Bool("UPLOAD_FORCE_DELETE", false),
+		EmergencyDelete:    ev.Bool("UPLOAD_EMERGENCY_DELETE", false),
+		TruncateDelete:     ev.Bool("UPLOAD_TRUNCATE_DELETE", false),
+		RepoCreate:         ev.Bool("UPLOAD_REPO_CREATE", false),
+		RepoEdit:           ev.Bool("UPLOAD_REPO_EDIT", false),
+		RepoRemove:         ev.Bool("UPLOAD_REPO_REMOVE", false),
+		DevTitlePrefix:     ev.String("UPLOAD_DEV_TITLE_PREFIX"),
+	}
+	if u.StorageDir == "" {
+		u.StorageDir = "storage"
+	}
+	if u.AWSRegion == "" && deployment == Local {
+		u.AWSRegion = ev.String("AWS_REGION")
+	}
+	if u.MaxSize <= 0 {
+		u.MaxSize = DefaultUploadMaxSize
+	}
+	return u
+}
+
+// TitlePrefix is UploadWorkflow::Properties::TITLE_PREFIX: the dev title
+// prefix on a local (not deployed) instance only.
+func (u UploadConfig) TitlePrefix(deployed bool) string {
+	if deployed {
+		return ""
+	}
+	return u.DevTitlePrefix
 }
 
 // Load builds the configuration from environ (as returned by os.Environ) and
@@ -213,6 +321,7 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		RecaptchaSiteKey:    envMap["RECAPTCHA_SITE_KEY"],
 		RecaptchaSecretKey:  envMap["RECAPTCHA_SECRET_KEY"],
 		RecaptchaVersion:    ev.Int("RECAPTCHA_VERSION", 0),
+		Upload:              loadUpload(ev, envMap, deployment),
 	}
 	if cfg.Deployment == Local {
 		if cfg.ContactEmail == "" {
@@ -258,6 +367,9 @@ func (cfg *Config) Validate() error {
 	}
 	if !cfg.IsLocal() && (cfg.RecaptchaSiteKey == "" || cfg.RecaptchaSecretKey == "") {
 		return ErrNoRecaptcha
+	}
+	if !cfg.IsLocal() && (cfg.Upload.AWSBucket == "" || cfg.Upload.AWSRegion == "") {
+		return ErrNoBucket
 	}
 	return nil
 }

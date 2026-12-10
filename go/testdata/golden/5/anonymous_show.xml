@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<response>
+<id>220024780</id>
+<file_data>
+<id>e26602a61f196d2a022e9399af04619c.epub</id>
+<storage>store</storage>
+<metadata>
+<filename>pg2148.epub</filename>
+<size>249387</size>
+<mime_type>application/epub+zip</mime_type>
+</metadata>
+</file_data>
+<emma_data>{&quot;dc_creator&quot;:[&quot;Edgar Allan Poe&quot;],&quot;dc_format&quot;:&quot;epub&quot;,&quot;dc_language&quot;:[&quot;arm&quot;],&quot;dc_rights&quot;:&quot;creativeCommons&quot;,&quot;dc_subject&quot;:[&quot;Short stories&quot;,&quot;Fantasy fiction&quot;,&quot;Horror tales, American&quot;,&quot;American fiction -- 19th century&quot;],&quot;dc_title&quot;:&quot;RWL - The Works of Edgar Allan Poe — Volume 2&quot;,&quot;dc_type&quot;:&quot;movingImage&quot;,&quot;emma_repository&quot;:&quot;emma&quot;,&quot;rem_comments&quot;:&quot;FAKE - do not use&quot;,&quot;rem_complete&quot;:true,&quot;rem_status&quot;:&quot;bornAccessible&quot;}</emma_data>
+<user_id>934429272</user_id>
+<repository>emma</repository>
+<submission_id>u6b19a068n09</submission_id>
+<fmt>epub</fmt>
+<ext>epub</ext>
+<state>completed</state>
+<created_at>2026-12-09 18:39:36 UTC</created_at>
+<updated_at>2026-12-09 18:39:36 UTC</updated_at>
+<phase>create</phase>
+<user>test_dso_1@one_university.edu</user>
+</response>

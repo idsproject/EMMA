@@ -25,7 +25,7 @@ func TestLayoutStylesheet(t *testing.T) {
 			t.Errorf("%s: layout stylesheet missing or not after application.css (link %d, style %d, </head> %d)", target, appCSS, style, head)
 			continue
 		}
-		for _, rule := range []string{"--scroll-gutter", ".notice-area.bottom", ".flash-messages.floating"} {
+		for _, rule := range []string{"--scroll-gutter", ".notice-area.bottom", ".flash-messages.floating", ".form-fields .menu.multi > ul"} {
 			if !strings.Contains(body[style:head], rule) {
 				t.Errorf("%s: layout stylesheet lacks %q", target, rule)
 			}
@@ -60,10 +60,42 @@ func TestReflow(t *testing.T) {
 	defer cancel()
 	//nolint:gosec // node and the script path are fixed; the URL is the test server
 	cmd := exec.CommandContext(ctx, node, script, srv.URL,
-		idOf("one"), idOf("edit_example"), idOf("delete_example"))
+		idOf("one"), idOf("edit_example"), idOf("delete_example"), idOf("test_dso_1"))
 	out, err := cmd.CombinedOutput()
 	t.Log(string(out))
 	if err != nil {
 		t.Fatalf("reflow check failed: %v", err)
+	}
+}
+
+// TestAxe5 runs testdata/contract/axe_slice5.js (axe-core, WCAG 2.2 AA) on
+// the slice 5 pages of a test server. It runs when AXE_CHECK=true and
+// DB_URL, CHROMEDRIVER and NODE_PATH (selenium-webdriver and axe-core) are
+// set.
+func TestAxe5(t *testing.T) {
+	if os.Getenv("AXE_CHECK") != "true" {
+		t.Skip("AXE_CHECK not set to true")
+	}
+	if os.Getenv("CHROMEDRIVER") == "" || os.Getenv("NODE_PATH") == "" {
+		t.Skip("CHROMEDRIVER or NODE_PATH not set")
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not found")
+	}
+	srv, _, _ := uploadServer(t)
+	script, err := filepath.Abs("../testdata/contract/axe_slice5.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+	defer cancel()
+	//nolint:gosec // node and the script path are fixed; the URL is the test server
+	cmd := exec.CommandContext(ctx, node, script, srv.URL,
+		idOf("one"), idOf("edit_example"), idOf("delete_example"), idOf("test_dso_1"))
+	out, err := cmd.CombinedOutput()
+	t.Log(string(out))
+	if err != nil {
+		t.Fatalf("axe check failed: %v", err)
 	}
 }

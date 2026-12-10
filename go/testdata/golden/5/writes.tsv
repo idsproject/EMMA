@@ -1,0 +1,12 @@
+new	GET	/upload/new	200		
+upload	POST	/upload/upload?id=787258273	200		
+create	POST	/upload/create?id=787258273	302	/upload/list_own	Created EMMA entry u6b19b20cn53 (pg2148.epub)
+edit	GET	/upload/edit/787258273	200		
+update	PUT	/upload/update/787258273	303	/upload/edit_select	Updated EMMA entry u6b19b20cn53 (pg2148.epub)
+new2	GET	/upload/new	200		
+cancel_post	POST	/upload/cancel?id=787258274	200		
+new3	GET	/upload/new	200		
+cancel_get	GET	/upload/cancel?id=787258275&redirect=/upload/list_own	302	/upload/list_own	
+delete	GET	/upload/delete/787258273	200		
+destroy	DELETE	/upload/destroy/787258273	303	/upload/delete_select	Removed EMMA entry u6b19b20cn53 (pg2148.epub)
+destroy_missing	DELETE	/upload/destroy/99999	303	/upload/delete_select	Could not remove EMMA entry: destroy_records

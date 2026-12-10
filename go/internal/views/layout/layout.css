@@ -66,16 +66,25 @@ body:has(> .scroll-to-top) > .flash-messages.inline {
 }
 
 /* ==========================================================================
- * Header: parts wrap and stack instead of overlapping.
+ * Header: the account controls stay at the upper right, on the logo row, at
+ * every width and zoom level. When space runs short the tagline wraps under
+ * the logo and the deployment notice moves to a row of its own below; the
+ * controls never move under the notice or to the centre.
  * ========================================================================== */
 
 .layout-banner {
-    flex-wrap: wrap;
+    display:               grid;
+    grid-template-columns: minmax(6.5rem, 1fr) minmax(0, max-content);
+    grid-template-areas:   "logo controls" "notice notice";
+    align-items:           start;
+    column-gap:            1rem;
 }
 
 .layout-banner .logo-area {
+    grid-area: logo;
     flex-wrap: wrap;
     min-width: 0;
+    max-width: none;
 }
 
 .layout-banner .tagline {
@@ -83,17 +92,55 @@ body:has(> .scroll-to-top) > .flash-messages.inline {
     overflow-wrap: anywhere;
 }
 
-/* The Rails CSS lays the deployment notice over the logo, tagline and
-   controls at medium width (position: absolute); put it in its own row. */
-@media screen and (min-width: 420px) and (max-width: 1290px) {
-    .layout-banner .notice-area.bottom {
-        position:  static;
-        min-width: 0;
-        flex:      1 1 100%;
+.layout-banner .control-area {
+    grid-area:    controls;
+    justify-self: end;
+    align-self:   start;
+    max-width:    none;
+    min-width:    0;
+}
+
+/* A long account name wraps instead of pushing the controls past the
+   right edge or over the logo. */
+.layout-banner .control-area > * {
+    min-width:     0;
+    max-width:     100%;
+    overflow-wrap: anywhere;
+}
+
+.layout-banner .notice-area.center,
+.layout-banner .notice-area.bottom {
+    grid-area: notice;
+    position:  static;
+    min-width: 0;
+    margin:    0;
+}
+
+/* Wide screens: the notice sits between the logo and the controls, as in
+   the Rails layout. */
+@media screen and (min-width: 1290px) {
+    .layout-banner {
+        grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr) minmax(0, max-content);
+        grid-template-areas:   "logo notice controls";
+    }
+    .layout-banner .logo-area {
+        flex: none;
     }
 }
 
 .layout-banner .notice-area > * {
+    overflow-wrap: anywhere;
+}
+
+/* Flash message lines (e.g. "Signed in as <long email>") wrap within the
+   floating flash box. */
+.flash-messages .flash,
+.flash-messages .flash > *,
+.flash-messages .flash .line,
+.flash-messages .flash .part {
+    min-width:     0;
+    max-width:     100%;
+    white-space:   normal;
     overflow-wrap: anywhere;
 }
 
@@ -254,4 +301,109 @@ body:has(> .scroll-to-top) > .flash-messages.inline {
         overflow:      visible !important;
         overflow-wrap: anywhere;
     }
+}
+
+/* The upload pages lay out flash notices as a grid with a max-content
+   first column (controllers/_upload.scss); let it shrink so long lines
+   wrap at 320 CSS px. */
+body.upload .flash-messages .notice {
+    grid-template-columns: [type] minmax(0, 1fr) [list] auto;
+}
+
+/* ==========================================================================
+ * Upload pages (slice 5).
+ * ========================================================================== */
+
+/* WCAG 2.5.8 Target Size (Minimum): the edit/remove icons of the upload
+   list entries are at least 24 by 24 CSS pixels. */
+.upload-list .icon-tray a.icon,
+.upload-table .icon-tray a.icon {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    min-width:       24px;
+    min-height:      24px;
+    box-sizing:      border-box;
+}
+
+/* Checkbox lists of the entry form (Language, Format Features,
+   Accessibility Features, ...): the fixed-height scrolling box of the Rails
+   stylesheet (controllers/_entry.scss), which selects
+   ul[role="listbox"]. The list has no listbox/option roles here (axe
+   nested-interactive), so the same rules apply to the plain list: the box
+   scrolls instead of growing over the next field, and shows no bullets. */
+.form-fields .menu.multi > ul {
+    display:               grid;
+    align-items:           center;
+    column-gap:            0.675rem;
+    grid-template-columns: [checkbox] auto [label] minmax(0, 1fr);
+    height:                auto;
+    max-height:            20vh;
+    margin:                0;
+    padding-left:          0.125rem;
+    list-style:            none;
+    overflow-y:            auto;
+    overscroll-behavior:   contain;
+    resize:                vertical;
+}
+
+.form-fields .menu.multi > ul:focus {
+    outline-offset: 0.5rem;
+    border-radius:  0.25rem;
+}
+
+/* Rails lets this list grow (max-height: unset), but its container stops
+   at 66.7vh (scrollable-limits), so at 200% and 400% zoom the last items
+   were painted below the container; the list scrolls within it instead. */
+.form-fields .menu.multi > ul.field-RemediatedAspects {
+    max-height: calc(66.7vh - 1rem);
+}
+
+.form-fields .menu.multi > ul .checkbox.single {
+    display: contents;
+}
+
+.form-fields .menu.multi > ul .checkbox.single input {
+    margin-right: 0;
+}
+
+@media screen and (max-width: 1290px) {
+    .form-fields .menu.multi > ul .checkbox.single input {
+        transform: scale(1.375);
+    }
+}
+
+@media screen and (min-width: 1290px) {
+    .form-fields .menu.multi > ul .checkbox.single input:focus {
+        outline-offset: 3px;
+    }
+}
+
+.form-fields .menu.multi > ul .checkbox.single label {
+    margin:        0;
+    overflow-wrap: anywhere;
+}
+
+.form-fields .menu.multi > ul .checkbox.single input:focus + label {
+    text-shadow: 0 0 1px var(--fg-color);
+}
+
+.form-fields .menu.multi.fixed > ul > *,
+.form-fields .menu.multi.sealed > ul > * {
+    pointer-events: none;
+}
+
+/* Placeholder /home/welcome and /home/dashboard pages (until slice 8):
+   WCAG 2.5.8 Target Size for the stacked links. */
+.placeholder-links {
+    display:        flex;
+    flex-direction: column;
+    gap:            0.5rem;
+}
+
+.placeholder-links a {
+    display:    inline-block;
+    min-height: 24px;
+    padding:    0.125rem 0;
+    line-height: 1.5;
 }

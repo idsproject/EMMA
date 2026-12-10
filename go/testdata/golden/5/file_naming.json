@@ -1,0 +1,324 @@
+{
+  "types": [
+    "epub",
+    "pdf",
+    "word",
+    "rtf",
+    "html",
+    "tex",
+    "latex",
+    "daisy",
+    "daisyAudio",
+    "brf",
+    "braille",
+    "kurzweil",
+    "tactile",
+    "other"
+  ],
+  "mime_types": {
+    "epub": [
+      "application/epub+zip",
+      "application/epub-file"
+    ],
+    "pdf": [
+      "application/pdf",
+      "application/vnd.pdf",
+      "application/x-pdf",
+      "text/pdf",
+      "text/x-pdf"
+    ],
+    "word": [
+      "application/msword",
+      "application/vnd.ms-word",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ],
+    "rtf": [
+      "application/rtf",
+      "text/rtf"
+    ],
+    "html": [
+      "application/html",
+      "application/xhtml+xml",
+      "application/x-mimearchive",
+      "message/rfc822",
+      "multipart/related"
+    ],
+    "tex": [
+      "application/x-tex"
+    ],
+    "latex": [
+      "application/x-latex"
+    ],
+    "daisy": [
+      "application/x-dtbook+xml",
+      "application/x-daisy"
+    ],
+    "daisyAudio": [
+      "application/x-dtbook-xml",
+      "application/x-daisy"
+    ],
+    "brf": [
+      "application/x-brf"
+    ],
+    "braille": [
+      "application/x-braille"
+    ],
+    "kurzweil": [
+      "application/kurzweil"
+    ],
+    "tactile": [
+      "application/x-tactile"
+    ],
+    "other": []
+  },
+  "file_extensions": {
+    "epub": [
+      "epub",
+      "epub3"
+    ],
+    "pdf": [
+      "pdf"
+    ],
+    "word": [
+      "docx",
+      "doc"
+    ],
+    "rtf": [
+      "rtf"
+    ],
+    "html": [
+      "html",
+      "htm",
+      "xhtml",
+      "xht",
+      "mhtml",
+      "mht"
+    ],
+    "tex": [
+      "tex"
+    ],
+    "latex": [
+      "latex",
+      "ltx"
+    ],
+    "daisy": [
+      "dtb",
+      "daisy"
+    ],
+    "daisyAudio": [
+      "dtbook",
+      "daisyaudio"
+    ],
+    "brf": [
+      "brf"
+    ],
+    "braille": [
+      "braille"
+    ],
+    "kurzweil": [
+      "kes",
+      "kurzweil"
+    ],
+    "tactile": [
+      "tactile"
+    ],
+    "other": []
+  },
+  "mime_to_fmt": {
+    "application/epub+zip": [
+      "epub"
+    ],
+    "application/epub-file": [
+      "epub"
+    ],
+    "application/pdf": [
+      "pdf"
+    ],
+    "application/vnd.pdf": [
+      "pdf"
+    ],
+    "application/x-pdf": [
+      "pdf"
+    ],
+    "text/pdf": [
+      "pdf"
+    ],
+    "text/x-pdf": [
+      "pdf"
+    ],
+    "application/msword": [
+      "word"
+    ],
+    "application/vnd.ms-word": [
+      "word"
+    ],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+      "word"
+    ],
+    "application/rtf": [
+      "rtf"
+    ],
+    "text/rtf": [
+      "rtf"
+    ],
+    "application/html": [
+      "html"
+    ],
+    "application/xhtml+xml": [
+      "html"
+    ],
+    "application/x-mimearchive": [
+      "html"
+    ],
+    "message/rfc822": [
+      "html"
+    ],
+    "multipart/related": [
+      "html"
+    ],
+    "application/x-tex": [
+      "tex"
+    ],
+    "application/x-latex": [
+      "latex"
+    ],
+    "application/x-dtbook+xml": [
+      "daisy"
+    ],
+    "application/x-daisy": [
+      "daisy",
+      "daisyAudio"
+    ],
+    "application/x-dtbook-xml": [
+      "daisyAudio"
+    ],
+    "application/x-brf": [
+      "brf"
+    ],
+    "application/x-braille": [
+      "braille"
+    ],
+    "application/kurzweil": [
+      "kurzweil"
+    ],
+    "application/x-tactile": [
+      "tactile"
+    ]
+  },
+  "ext_to_fmt": {
+    "epub": [
+      "epub"
+    ],
+    "epub3": [
+      "epub"
+    ],
+    "pdf": [
+      "pdf"
+    ],
+    "docx": [
+      "word"
+    ],
+    "doc": [
+      "word"
+    ],
+    "rtf": [
+      "rtf"
+    ],
+    "html": [
+      "html"
+    ],
+    "htm": [
+      "html"
+    ],
+    "xhtml": [
+      "html"
+    ],
+    "xht": [
+      "html"
+    ],
+    "mhtml": [
+      "html"
+    ],
+    "mht": [
+      "html"
+    ],
+    "tex": [
+      "tex"
+    ],
+    "latex": [
+      "latex"
+    ],
+    "ltx": [
+      "latex"
+    ],
+    "dtb": [
+      "daisy"
+    ],
+    "daisy": [
+      "daisy"
+    ],
+    "dtbook": [
+      "daisyAudio"
+    ],
+    "daisyaudio": [
+      "daisyAudio"
+    ],
+    "brf": [
+      "brf"
+    ],
+    "braille": [
+      "braille"
+    ],
+    "kes": [
+      "kurzweil"
+    ],
+    "kurzweil": [
+      "kurzweil"
+    ],
+    "tactile": [
+      "tactile"
+    ]
+  },
+  "ext_to_mime": {
+    "epub": "application/epub+zip",
+    "epub3": "application/epub+zip",
+    "pdf": "application/pdf",
+    "docx": "application/msword",
+    "doc": "application/msword",
+    "rtf": "application/rtf",
+    "html": "application/html",
+    "htm": "application/html",
+    "xhtml": "application/html",
+    "xht": "application/html",
+    "mhtml": "application/html",
+    "mht": "application/html",
+    "tex": "application/x-tex",
+    "latex": "application/x-latex",
+    "ltx": "application/x-latex",
+    "dtb": "application/x-dtbook+xml",
+    "daisy": "application/x-dtbook+xml",
+    "dtbook": "application/x-dtbook-xml",
+    "daisyaudio": "application/x-dtbook-xml",
+    "brf": "application/x-brf",
+    "braille": "application/x-braille",
+    "kes": "application/kurzweil",
+    "kurzweil": "application/kurzweil",
+    "tactile": "application/x-tactile"
+  },
+  "parse": {
+    "epub": true,
+    "pdf": false,
+    "word": false,
+    "rtf": false,
+    "html": false,
+    "tex": false,
+    "latex": false,
+    "daisy": true,
+    "daisyAudio": true,
+    "brf": false,
+    "braille": false,
+    "kurzweil": false,
+    "tactile": false,
+    "other": false
+  }
+}

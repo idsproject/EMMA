@@ -337,3 +337,29 @@ func blankValue(v any) bool {
 	}
 	return false
 }
+
+// MetadataPairs renders EMMA metadata as label/value pairs with the search
+// field configuration (the :emma_data hierarchy of an Upload rendered by
+// BaseDecorator::List#render_pair): fields in names order, blank values
+// skipped, positions counted over the rendered pairs, ids suffixed with
+// index. Values are string, []string or bool.
+func (b *Builder) MetadataPairs(names []string, get func(string) any, index string) template.HTML {
+	var parts []template.HTML
+	pos := 0
+	for _, name := range names {
+		v := get(name)
+		if blankValue(v) {
+			continue
+		}
+		f, _ := b.Fields.Get(name)
+		pos++
+		parts = append(parts, b.renderPair(pair{field: f, value: v, index: index, pos: pos}))
+	}
+	return htmlx.Join("\n", parts...)
+}
+
+// EnumLabel returns the label of an enumeration value.
+func (b *Builder) EnumLabel(typ, value string) string {
+	l, _ := b.Enums.Label(typ, value)
+	return l
+}

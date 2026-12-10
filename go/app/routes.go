@@ -116,6 +116,7 @@ func (app *Application) deps() *handler.Deps {
 		AuthDeps:   app.Auth,
 		OrgDeps:    app.Orgs,
 		Search:     app.Search,
+		Uploads:    app.Uploads,
 	}
 }
 
@@ -221,6 +222,12 @@ func (app *Application) routes() http.Handler {
 		handler.NewSearchHandler(deps).Routes(r, modelPage("search"))
 		handler.NewSearchCallHandler(deps).Routes(r, modelPage("search_call"))
 		handler.NewEnrollmentHandler(deps).Routes(r, modelPage("enrollment"))
+		// UploadController: UserConcern, ParamsConcern, SessionConcern,
+		// RunStateConcern, PaginationConcern.
+		handler.NewUploadHandler(deps).Routes(r, modelPage("upload"))
+		// HomeController (slice 8): placeholder welcome and dashboard pages
+		// so that redirects to them land on a usable page until then.
+		(&handler.HomePlaceholderHandler{Deps: deps}).Routes(r, modelPage("home"))
 
 		// Devise controllers (User::*): RunStateConcern; SessionConcern's
 		// session_check and session_update do not apply to Devise controllers.

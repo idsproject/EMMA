@@ -33,6 +33,8 @@ type Deps struct {
 	*AuthDeps
 	*OrgDeps
 	Search *SearchDeps
+	// Uploads are the Uploads slice dependencies.
+	Uploads *UploadDeps
 }
 
 // logger returns the request-scoped logger.
