@@ -371,3 +371,51 @@ func TestUploadTooLarge(t *testing.T) {
 		t.Errorf("too large: %d %s", s, b)
 	}
 }
+
+// uploadMessage decodes the {"message": ...} body of an endpoint failure.
+func uploadMessage(t *testing.T, body string) string {
+	t.Helper()
+	var m map[string]string
+	if err := json.Unmarshal([]byte(body), &m); err != nil {
+		t.Fatalf("upload failure body is not JSON: %q", body)
+	}
+	return m["message"]
+}
+
+// TestUploadEndpointMessages checks that POST /upload/upload answers every
+// failure with a plain {"message": ...} (shown by the uploader) and never
+// with a redirect, for a draft that no longer exists, a signed-out
+// session and a file over UPLOAD_MAX_SIZE.
+func TestUploadEndpointMessages(t *testing.T) {
+	srv, _, _ := uploadServer(t, "UPLOAD_MAX_SIZE=1000")
+	c := newClient(t, srv)
+	c.signInAs(fixtureUsers["test_dso_1"])
+	_, _, body := c.get("/upload/new")
+	id := reCreateAction.FindStringSubmatch(body)[1]
+	// The page is left (the form cancels its draft), then reached again
+	// with Back and a file is selected.
+	if s, _, _ := c.post(http.MethodPost, "/upload/cancel?id="+id, url.Values{}); s != 200 {
+		t.Fatalf("cancel: %d", s)
+	}
+	for _, tc := range []struct {
+		name   string
+		c      *client
+		size   int
+		status int
+		msg    string
+	}{
+		{"expired", c, 10, http.StatusNotFound, "This form has expired. Please reload the page."},
+		{"signed out", newClient(t, srv), 10, http.StatusUnauthorized, "Your session has ended. Please sign in again, then reload the page."},
+	} {
+		s, b, h := tc.c.uploadFile("/upload/upload?id="+id, "a.pdf", "application/pdf", bytes.Repeat([]byte("x"), tc.size))
+		if s != tc.status || h.Get("Location") != "" || uploadMessage(t, b) != tc.msg {
+			t.Errorf("%s: %d %q %s", tc.name, s, h.Get("Location"), b)
+		}
+	}
+	_, _, body = c.get("/upload/new")
+	id = reCreateAction.FindStringSubmatch(body)[1]
+	s, b, _ := c.uploadFile("/upload/upload?id="+id, "big.pdf", "application/pdf", bytes.Repeat([]byte("x"), 5000))
+	if s != http.StatusRequestEntityTooLarge || uploadMessage(t, b) != "Upload Too Large" {
+		t.Errorf("too large: %d %s", s, b)
+	}
+}

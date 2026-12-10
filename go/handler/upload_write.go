@@ -10,11 +10,13 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/idsproject/emma/internal/auth"
+	"github.com/idsproject/emma/internal/authz"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/fileformat"
 	"github.com/idsproject/emma/internal/gateway"
@@ -160,7 +162,7 @@ func (h *UploadHandler) Create(w http.ResponseWriter, r *http.Request) {
 	redir := h.postRedirect(r, "")
 	u, err := h.recordFor(r)
 	if err != nil {
-		h.postError(w, r, err, redir)
+		h.createError(w, r, nil, err, redir)
 		return
 	}
 	if u != nil {
@@ -171,10 +173,42 @@ func (h *UploadHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	wkf, err := h.workflow(r, id, u, "", "", wf.EvSubmit, h.workflowParameters(r, id))
 	if err != nil {
-		h.postError(w, r, err, redir)
+		h.createError(w, r, wkf, err, redir)
 		return
 	}
 	h.postSuccess(w, r, http.StatusOK, redir, data.MenuLabel(wkf.ResultRecord(), ""))
+}
+
+// submissionID is the submission id of a failed request: the workflow
+// record's, else the submission_id parameter.
+func (h *UploadHandler) submissionID(r *http.Request, wkf *wf.Workflow) string {
+	if wkf != nil {
+		if rec := wkf.Record(); rec != nil && rec.SubmissionID != nil {
+			return *rec.SubmissionID
+		}
+	}
+	return first(params(r, "upload")["submission_id"])
+}
+
+// logFailure logs a failed submission with the error text (emma-index's
+// messages when indexing failed) and the submission id.
+func (h *UploadHandler) logFailure(r *http.Request, wkf *wf.Workflow, err error) {
+	h.logger(r).Warn("upload "+web.RouteOf(r).Action+" failed",
+		"err", errorMessage(err), "submission_id", h.submissionID(r, wkf), "db_id", dbID(r))
+}
+
+// createError answers a failed create. HTML form submissions go back to
+// the new-entry form with the failure flash, as a failed update returns
+// to the edit form (the draft was removed if indexing failed, so the form
+// starts a new one); other requests get post_response for the failure.
+func (h *UploadHandler) createError(w http.ResponseWriter, r *http.Request, wkf *wf.Workflow, err error, redir string) {
+	h.logFailure(r, wkf, err)
+	if web.IsXHR(r) || !htmlFormat(r) {
+		h.postError(w, r, err, redir)
+		return
+	}
+	h.flashFailure(r, h.scope, web.RouteOf(r).Action, errorMessage(err))
+	h.Redirector.Redirect(w, r, paths.NewUpload(), redirectStatus(r))
 }
 
 // Edit is UploadController#edit.
@@ -224,6 +258,7 @@ func (h *UploadHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 	wkf, err := h.workflow(r, id, u, "", "", wf.EvSubmit, h.workflowParameters(r, id))
 	if err != nil {
+		h.logFailure(r, wkf, err)
 		h.postError(w, r, err, "")
 		return
 	}
@@ -407,6 +442,12 @@ func (h *UploadHandler) Cancel(w http.ResponseWriter, r *http.Request) {
 // multipartOverhead allows for the multipart framing beyond the file.
 const multipartOverhead = 1 << 20
 
+// Messages of the upload endpoint failures shown by the uploader.
+const (
+	msgFormExpired  = "This form has expired. Please reload the page."
+	msgSessionEnded = "Your session has ended. Please sign in again, then reload the page."
+)
+
 // uploadError is the endpoint error body.
 func uploadError(status int, msg string) wf.UploadResult {
 	return wf.UploadResult{Status: status, Message: msg}
@@ -494,32 +535,56 @@ func (h *UploadHandler) storePart(ctx context.Context, part *multipart.Part, lim
 // XHRUpload endpoint). TODO(Q1): gateway request size and timeout limits
 // for large uploads.
 func (h *UploadHandler) Upload(w http.ResponseWriter, r *http.Request) {
-	id := h.prepare(w, r)
+	// The Uppy uploader shows the "message" of a failure response
+	// (shared/uploader.js _xhrBeforeRequest), so this endpoint never
+	// redirects (the XHR would follow the redirect to an HTML page and
+	// Uppy would report its own JSON parsing error) and every failure is
+	// a plain sentence.
+	w.Header().Set("Cache-Control", "no-store")
+	fail := func(status int, msg string, err error) {
+		h.logger(r).Warn("upload file failed", "status", status, "err", err, "db_id", dbID(r))
+		_ = web.JSON(w, status, map[string]string{"message": msg})
+	}
+	id := auth.IdentityOf(r)
 	if id == nil {
+		fail(http.StatusUnauthorized, msgSessionEnded, nil)
+		return
+	}
+	if !id.Can(web.RouteOf(r).Action, authz.ModelSubject(authz.Upload)) {
+		fail(http.StatusForbidden, authz.UnauthorizedMessage(h.Store, web.RouteOf(r).Action, authz.Upload), nil)
+		return
+	}
+	// authenticate_user! (an inactive account is signed out).
+	if id = h.prepare(w, r); id == nil {
 		return
 	}
 	u, err := h.recordFor(r)
-	if err == nil && u != nil {
-		err = h.authorizeItem(r, id, u)
-	}
 	if err != nil {
-		h.postError(w, r, err, "")
+		// The draft entry named by the form no longer exists (canceled
+		// when the page was left, or removed after a failed submission).
+		fail(http.StatusNotFound, msgFormExpired, err)
 		return
+	}
+	if u != nil {
+		if err := h.authorizeItem(r, id, u); err != nil {
+			fail(http.StatusForbidden, err.Error(), err)
+			return
+		}
 	}
 	wkf, err := h.workflow(r, id, u, "", "", wf.EvUpload, h.receiveFile(w, r))
 	res, _ := wkf.Results.(wf.UploadResult)
-	w.Header().Set("Cache-Control", "no-store")
 	if res.Status != 0 && res.Status != http.StatusOK {
-		_ = web.JSON(w, res.Status, map[string]string{"error": res.Message})
+		fail(res.Status, res.Message, err)
 		return
 	}
 	if err != nil {
-		if web.IsXHR(r) || !htmlFormat(r) {
-			w.Header().Set("X-Flash-Message", err.Error())
-			w.WriteHeader(http.StatusConflict)
+		if u != nil && slices.ContainsFunc(wkf.Failures, func(f string) bool { return strings.HasPrefix(f, "There is no event ") }) {
+			// The draft is no longer waiting for a file (submitted or
+			// canceled in another window): wf.ErrNoTransition.
+			fail(http.StatusConflict, msgFormExpired, err)
 			return
 		}
-		h.postError(w, r, err, "")
+		fail(http.StatusConflict, err.Error(), err)
 		return
 	}
 	body := rec.NewMap()

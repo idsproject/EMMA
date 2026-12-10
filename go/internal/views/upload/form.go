@@ -157,17 +157,20 @@ func (b *Builder) renderControl(c control) template.HTML {
 		if unset == "" {
 			unset = "(unset)"
 		}
-		ua := htmlx.A("value", "")
+		// The value attribute is always written (htmlx.Set drops empty
+		// values): without it the browser submits the option label, so
+		// an unset menu would send "(unset)" instead of an empty value.
+		ua := htmlx.Attrs{}
 		if !hasValue {
-			ua = htmlx.Attrs{{Key: "selected", Val: "selected"}}.Set("value", "")
+			ua = ua.Set("selected", "selected")
 		}
-		opts = append(opts, htmlx.El("option", ua, htmlx.Text(unset)))
+		opts = append(opts, htmlx.El("option", append(ua, htmlx.Attr{Key: "value", Val: ""}), htmlx.Text(unset)))
 		for _, o := range c.options {
 			oa := htmlx.Attrs{}
 			if contains(c.value, o[0]) {
 				oa = oa.Set("selected", "selected")
 			}
-			opts = append(opts, htmlx.El("option", oa.Set("value", o[0]), htmlx.Text(o[1])))
+			opts = append(opts, htmlx.El("option", append(oa, htmlx.Attr{Key: "value", Val: o[0]}), htmlx.Text(o[1])))
 		}
 		a := attrsFor(htmlx.A("name", c.name, "id", id, "class", htmlx.Classes(append([]string{"menu", "single", "value", rowCls, fieldCls}, st...)...)))
 		if c.readonly {

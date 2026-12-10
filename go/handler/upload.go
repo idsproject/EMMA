@@ -166,6 +166,10 @@ func (h *UploadHandler) workflowParameters(r *http.Request, id *auth.Identity) *
 	if id != nil {
 		m.Set("user_id", strconv.FormatInt(id.ID(), 10))
 	}
+	// The "(unset)" menu entry has an empty value; a page rendered while
+	// that option lacked its value attribute submitted the label instead,
+	// which is left out like any blank value.
+	unset := h.Store.ConfigTerm(nil, "_common", "form", "unset")
 	p := params(r, "upload")
 	keys := make([]string, 0, len(p))
 	for k := range p {
@@ -190,7 +194,7 @@ func (h *UploadHandler) workflowParameters(r *http.Request, id *auth.Identity) *
 			continue
 		}
 		val := strings.TrimSpace(v[len(v)-1])
-		if val == "" {
+		if val == "" || (unset != "" && val == unset) {
 			continue
 		}
 		if k == "revert_data" {
