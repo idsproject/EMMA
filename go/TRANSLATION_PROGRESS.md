@@ -11,7 +11,7 @@ checks listed for that slice.
 | 2 | Auth | done |
 | 3 | Orgs and enrollment | done |
 | 4 | Search | done |
-| 5 | Uploads | built, validation pending |
+| 5 | Uploads | done |
 | 6 | Manifests and bulk | not started |
 | 7 | Downloads and partners | not started |
 | 8 | Remaining tools | not started |
@@ -1135,7 +1135,7 @@ retrieval (slice 7), full reflow run, SEARCH_SAVE_SEARCHES policy (go-live).
 
 ## Slice 5: Uploads
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-10
 
 ### Rails files translated
@@ -1431,3 +1431,12 @@ Pending (maintainer), in addition to the slice 5 pending checks above:
 3. Uppy retries a failed upload request (four 404 requests for an expired
    draft are logged); this is the bundled Uppy default and was not changed.
 4. Slice 8 replaces the placeholder pages.
+
+Maintainer validation, slice 5 (2026-12-10): keyboard pass and header
+check done; end-to-end check found unset menus sent '(unset)' to
+emma-index, unlogged index failures, overflowing checkbox lists and raw
+Uppy errors; all fixed in the slice 5 rework and rechecked (new upload
+with unset menus indexed and found in search, edit saves, lists scroll
+inside their boxes, welcome/dashboard placeholders). Deferred: real S3
+bucket and gateway upload limits (go-live), port-80 and slice 8 system
+tests.
