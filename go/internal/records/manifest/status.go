@@ -24,6 +24,12 @@ const (
 	StatusUnsaved  = "unsaved"
 )
 
+// allStatus are the values of the status columns.
+var allStatus = []string{
+	StatusMissing, StatusInvalid, StatusNameOnly, StatusURLOnly, StatusComplete, StatusMinimal, StatusNoBib,
+	StatusNeedBib, StatusMinBib, StatusNoRem, StatusNeedRem, StatusMinRem, StatusReady, StatusUnsaved,
+}
+
 // StatusReadyValues is ManifestItem::STATUS_READY.
 var StatusReadyValues = map[string][]string{
 	"file_status":  {StatusComplete, StatusNameOnly},

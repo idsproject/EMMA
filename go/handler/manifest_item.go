@@ -735,7 +735,17 @@ func (h *ManifestItemHandler) bulkImport(w http.ResponseWriter, r *http.Request,
 	var items []*data.ManifestItem
 	now := time.Now().UTC()
 	for i, attr := range rows {
-		norm := h.m.Norm.Normalize(attr, recmanifest.Options{Revalidate: true, Force: []string{"id"}})
+		// import_transform! then bulk_item_data: the row is normalized
+		// twice (the second pass sees the default repository, so an
+		// imported repository value leaves no field error).
+		opt := recmanifest.Options{Revalidate: true, Force: []string{"id"}}
+		first := h.m.Norm.Normalize(attr, opt)
+		if v, ok := first.Get("row"); ok && asString(v) != "" {
+			if n, err := strconv.Atoi(asString(v)); err == nil {
+				row = int32(n) //nolint:gosec // row numbers
+			}
+		}
+		norm := h.m.Norm.Normalize(first, opt)
 		it := &data.ManifestItem{ManifestID: mf.ID, CreatedAt: now, UpdatedAt: now}
 		if update {
 			if v, ok := norm.Get("id"); ok {
@@ -752,7 +762,8 @@ func (h *ManifestItemHandler) bulkImport(w http.ResponseWriter, r *http.Request,
 			return
 		}
 		if it.ID == 0 {
-			r, d := row, delta+int32(i)+1 //nolint:gosec // row numbers
+			delta++
+			r, d := row, delta
 			it.Row, it.Delta = &r, &d
 		}
 		items = append(items, it)

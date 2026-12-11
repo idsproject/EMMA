@@ -3,6 +3,7 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -312,7 +313,14 @@ func (m *ManifestItemModel) Assign(it *ManifestItem, attr *manifest.Values, opt 
 	for _, k := range norm.Keys() {
 		v, _ := norm.Get(k)
 		if err := SetItemValue(it, k, storable(v)); err != nil {
-			return err
+			if !errors.Is(err, ErrInvalidValue) {
+				return err
+			}
+			// A value the column cannot hold (an unparseable date) is
+			// assigned as nil, as ActiveRecord type casting does.
+			if err := SetItemValue(it, k, nil); err != nil {
+				return err
+			}
 		}
 	}
 	if opt.Revalidate {
@@ -483,7 +491,12 @@ func (m *ManifestItemModel) AssignNormalized(it *ManifestItem, norm *manifest.Va
 	for _, k := range norm.Keys() {
 		v, _ := norm.Get(k)
 		if err := SetItemValue(it, k, storable(v)); err != nil {
-			return err
+			if !errors.Is(err, ErrInvalidValue) {
+				return err
+			}
+			if err := SetItemValue(it, k, nil); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

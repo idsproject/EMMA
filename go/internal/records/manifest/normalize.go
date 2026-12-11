@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -295,7 +296,8 @@ func (n *Normalizer) Normalize(attr *Values, opt Options) *Values {
 		if name == "id" && !allowed["id"] {
 			continue
 		}
-		if !in.Has(name) {
+		if !in.Has(name) || (opt.Revalidate && name == "field_error") {
+			// (A given field_error is replaced when revalidating.)
 			continue
 		}
 		v, _ := in.Get(name)
@@ -411,13 +413,17 @@ func (n *Normalizer) normalizeSingle(f *Field, v any, errs *Values) any {
 		s := strings.TrimSpace(toString(v))
 		if s == "" {
 			result, valid = nil, false
+		} else if slices.Contains(StatusColumns, f.Name) {
+			// FileStatus / DataStatus / ReadyStatus values.
+			result, valid = s, slices.Contains(allStatus, s)
 		} else {
 			result, valid = CastEnum(n.Enums, f.Type, s)
 		}
 	case f.Type == "json":
 		result = parseJSON(v)
 		_, isMap := result.(map[string]any)
-		valid = isMap
+		_, isValues := result.(*Values)
+		valid = isMap || isValues
 	case f.Type == "date":
 		d, ok := ParseRubyDate(toString(v))
 		if ok {

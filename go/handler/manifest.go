@@ -756,6 +756,10 @@ func (h *ManifestHandler) GetJobResult(w http.ResponseWriter, r *http.Request) {
 	if id == nil {
 		return
 	}
+	if !id.Can("get_job_result", authz.ModelSubject(authz.Manifest)) {
+		h.accessDenied(w, r, authz.UnauthorizedMessage(h.Store, "get_job_result", authz.Manifest))
+		return
+	}
 	jobResult(w, r, h.Deps, id)
 }
 
