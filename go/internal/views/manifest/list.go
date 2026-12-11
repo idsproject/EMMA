@@ -6,6 +6,7 @@ import (
 
 	"github.com/idsproject/emma/internal/auth"
 	"github.com/idsproject/emma/internal/data"
+	"github.com/idsproject/emma/internal/paths"
 	"github.com/idsproject/emma/internal/views/htmlx"
 	"github.com/idsproject/emma/internal/views/model"
 	"github.com/idsproject/emma/internal/views/search"
@@ -297,7 +298,7 @@ func (b *Builder) Table(in TableInput) template.HTML {
 	unit := b.page("manifest", nil, "unit", "brief")
 	var rows []template.HTML
 	for r, row := range in.Rows {
-		show := htmlx.El("a", htmlx.A("class", "icon show", "data-action", "show", "href", "/manifest/show/"+row.ID(),
+		show := htmlx.El("a", htmlx.A("class", "icon show", "data-action", "show", "href", paths.ShowManifest(row.ID()),
 			"title", "View this "+unit, "aria-label", "View this "+unit),
 			htmlx.El("span", htmlx.A("aria-hidden", "true", "class", "symbol"), htmlx.Text("🔍")))
 		cells := []template.HTML{htmlx.El("td", htmlx.A("role", "cell", "aria-colindex", "1", "class", "actions"), htmlx.El("div", htmlx.A("class", "icon-tray"), show))}

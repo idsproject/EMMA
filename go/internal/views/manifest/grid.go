@@ -9,6 +9,7 @@ import (
 
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/i18n"
+	"github.com/idsproject/emma/internal/paths"
 	recmanifest "github.com/idsproject/emma/internal/records/manifest"
 	"github.com/idsproject/emma/internal/views/htmlx"
 	"github.com/idsproject/emma/internal/views/search"
@@ -70,12 +71,12 @@ func (b *Builder) formButton(action, key, sub string) string {
 // title line editor.
 func (b *Builder) headingBar(in GridInput) template.HTML {
 	id := "page-heading-manifest"
-	action := "/manifest/create"
+	action := paths.CreateManifest()
 	var method template.HTML
 	if in.Manifest != nil {
 		mid := data.ManifestID(in.Manifest)
 		id += "-" + mid
-		action = "/manifest/update/" + mid
+		action = paths.UpdateManifest(mid)
 		method = htmlx.El("input", htmlx.A("type", "hidden", "name", "_method", "value", "put", "autocomplete", "off"))
 	}
 	leader := b.manifestTerm("heading", "leader")
@@ -109,9 +110,9 @@ func (b *Builder) buttonTray(in GridInput, mid string) template.HTML {
 		return b.page("manifest", nil, "form", key, state, "tooltip")
 	}
 	save := b.formButton(in.Action, "submit", "label")
-	submission := "/manifest/remit_select"
+	submission := paths.RemitSelectManifest()
 	if mid != "" {
-		submission = "/manifest/remit/" + mid
+		submission = paths.RemitManifest(mid)
 	}
 	fileID := "file-" + hexID()
 	parts := []template.HTML{

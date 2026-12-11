@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/idsproject/emma/internal/data"
+	"github.com/idsproject/emma/internal/paths"
 	recmanifest "github.com/idsproject/emma/internal/records/manifest"
 	"github.com/idsproject/emma/internal/views/htmlx"
 )
@@ -216,7 +217,7 @@ func (b *Builder) statusGrid(mid string, items []data.ManifestItem) template.HTM
 				htmlx.El("label", htmlx.A("id", "label-controls-"+cid, "for", "checkbox-controls-"+cid),
 					htmlx.Text(strings.ReplaceAll(b.itemTerm("submit", "item_select"), "%{number}", itoa(n))))))}
 		cells = append(cells, b.itemNameCell(it, n))
-		edit := "/manifest/edit/" + mid + "#manifest_item-item-" + itoa(n)
+		edit := paths.EditManifest(mid) + "#manifest_item-item-" + itoa(n)
 		steps := itemSteps(it)
 		for j, s := range submitSteps {
 			cells = append(cells, b.stepCell("gridcell", s[0], s[1], steps[s[0]], j+3, n, edit))

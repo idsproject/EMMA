@@ -1604,6 +1604,11 @@ tests.
   `TestRequests` (lookup request normalization, WorldCat CQL, services_for,
   blend_data recorded from Rails).
 - `TestSelectors6` (`docs/selectors/6.md`).
+- `TestManifestRoutes` (handler): every slice 6 route in config/routes.rb
+  matches its chi route for each Rails method (VIA_CREATE save/cancel
+  included), each named helper in `internal/paths` resolves to it, and
+  methods Rails does not route (GET save/cancel, POST update and
+  bulk/fields, GET destroy) do not match.
 - `TestCableProtocol`, `TestCableLookupOwnerOnly` (R2: another user on the
   same stream receives nothing; job result 404 for them),
   `TestCableSubmission` (STARTING, STEP cache/promote/index/entry, DONE,

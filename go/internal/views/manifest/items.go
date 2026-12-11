@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/idsproject/emma/internal/data"
+	"github.com/idsproject/emma/internal/paths"
 	recmanifest "github.com/idsproject/emma/internal/records/manifest"
 	"github.com/idsproject/emma/internal/views/htmlx"
 	"github.com/idsproject/emma/internal/views/search"
@@ -107,6 +108,6 @@ func (b *Builder) ItemNew(m *data.Manifest, actions template.HTML) template.HTML
 	title := b.Title("manifest_item", "new", map[string]any{"name": data.ManifestLabel(m)})
 	return htmlx.Join("\n", b.Heading("manifest_item", title, "new"),
 		b.Texts("manifest_item", "new", nil, "description"),
-		htmlx.El("p", nil, htmlx.El("a", htmlx.A("href", "/manifest/edit/"+data.ManifestID(m)), htmlx.Text(b.Title("manifest", "edit", map[string]any{"name": `"` + data.ManifestLabel(m) + `"`})))),
+		htmlx.El("p", nil, htmlx.El("a", htmlx.A("href", paths.EditManifest(data.ManifestID(m))), htmlx.Text(b.Title("manifest", "edit", map[string]any{"name": `"` + data.ManifestLabel(m) + `"`})))),
 		actions)
 }

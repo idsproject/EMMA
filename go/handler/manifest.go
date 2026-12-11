@@ -94,8 +94,10 @@ func (h *ManifestHandler) Routes(r chi.Router, page func(action string) func(htt
 	r.With(page("delete")).Get("/manifest/delete", h.Delete)
 	r.With(page("delete")).Get("/manifest/delete/{id}", h.Delete)
 	r.With(page("destroy")).Delete("/manifest/destroy/{id}", h.Destroy)
-	r.With(page("save")).Post("/manifest/save/{id}", h.Save)
-	r.With(page("cancel")).Post("/manifest/cancel/{id}", h.Cancel)
+	for _, m := range viaCreate {
+		r.With(page("save")).Method(m, "/manifest/save/{id}", http.HandlerFunc(h.Save))
+		r.With(page("cancel")).Method(m, "/manifest/cancel/{id}", http.HandlerFunc(h.Cancel))
+	}
 	r.With(page("remit")).Get("/manifest/remit", h.Remit)
 	r.With(page("remit")).Get("/manifest/remit/{id}", h.Remit)
 	r.With(page("get_job_result")).Get("/manifest/get_job_result/{job_id}", h.GetJobResult)
