@@ -178,12 +178,7 @@ func stripCounts(c template.HTML) template.HTML {
 // renderGrid is BaseDecorator::Grid#render_grid for the manifest items.
 func (b *Builder) renderGrid(mid string, items []data.ManifestItem, offset int) template.HTML {
 	cols := b.GridColumns()
-	visible := 1
-	for _, c := range cols {
-		if !slices.Contains(undisplayedFields, c) {
-			visible++
-		}
-	}
+	visible := len(cols) + 1
 	head := b.gridHeadRow(cols)
 	var rows []template.HTML
 	for i := range items {
@@ -198,8 +193,12 @@ func (b *Builder) renderGrid(mid string, items []data.ManifestItem, offset int) 
 	}
 	tmpl := data.ManifestItem{}
 	rows = append(rows, b.gridRow(&tmpl, cols, 0, visible-1, []string{"hidden"}, true))
-	return htmlx.El("table", htmlx.A("role", "grid", "data-manifest", mid, "aria-labelledby", "page-heading-manifest"+suffix(mid),
-		"aria-rowcount", itoa(len(items)+1), "aria-colcount", itoa(len(cols)+1), "class", "manifest_item-grid columns-"+itoa(visible-1)),
+	ta := htmlx.Attrs{{Key: "role", Val: "grid"}}
+	if mid != "" {
+		ta = ta.Set("data-manifest", mid)
+	}
+	return htmlx.El("table", append(ta, htmlx.A("aria-labelledby", "page-heading-manifest"+suffix(mid),
+		"aria-rowcount", itoa(len(items)+1), "aria-colcount", itoa(len(cols)+1), "class", "manifest_item-grid columns-"+itoa(visible-1))...),
 		htmlx.El("thead", htmlx.A("role", "rowgroup"), head),
 		htmlx.El("tbody", htmlx.A("role", "rowgroup"), htmlx.Join("\n", rows...)))
 }
@@ -277,7 +276,9 @@ func (b *Builder) gridHeadRow(cols []string) template.HTML {
 			continue
 		}
 		id := "cell-" + hexID()
-		parts = append(parts, htmlx.El("th", b.fieldProps(f, htmlx.A("role", "columnheader", "aria-hidden", "true", "class", "cell row-2 hidden", "aria-labelledby", id)),
+		ro := *f
+		ro.ReadOnly = true // grid_head_control_headers: never edited
+		parts = append(parts, htmlx.El("th", b.fieldProps(&ro, htmlx.A("role", "columnheader", "aria-hidden", "true", "class", "cell row-2 hidden", "aria-labelledby", id)),
 			htmlx.El("span", htmlx.A("id", id, "class", "label text"), htmlx.Text(f.Label))))
 	}
 	for i, name := range cols {
@@ -593,7 +594,7 @@ func (b *Builder) gridCell(it *data.ManifestItem, name string, idx, col int, tmp
 		common += " undisplayed"
 	}
 	ca := htmlx.A("role", "gridcell", "class", "cell "+common, "data-field", name, "id", "cell-"+base+sfx, "title", f.Tooltip,
-		"aria-colindex", itoa(col), "aria-labelledby", "label-"+base+sfx)
+		"aria-colindex", itoa(col))
 	if name == "file_data" {
 		dv := text
 		if dv == "" {
@@ -703,11 +704,16 @@ func (b *Builder) cellEdit(f *recmanifest.Field, base, sfx, tc string, hidden bo
 			if slices.Contains(sel, p[0]) {
 				ia = ia.Flag("checked")
 			}
-			lis = append(lis, htmlx.El("li", htmlx.A("class", "checkbox single"), htmlx.El("input", ia), htmlx.El("label", htmlx.A("for", cid), htmlx.Text(p[1]))))
+			lis = append(lis, htmlx.El("li", htmlx.A("role", "option", "class", "checkbox single"), htmlx.El("input", ia), htmlx.El("label", htmlx.A("for", cid), htmlx.Text(p[1]))))
 		}
 		lbl := htmlx.El("div", htmlx.A("class", labelCls, "data-field", f.Name, "aria-describedby", "label-"+base+sfx, "id", lid, "title", f.Tooltip), labelInner)
-		ul := htmlx.El("ul", htmlx.A("class", cls(), "aria-labelledby", lid), htmlx.Join("\n", lis...))
-		ga := common(htmlx.A("class", cls("menu", "multi"), "id", id, "name", f.Name, "role", "group"))
+		// CheckboxGroup (shared/nav-group.js) manages this list as a listbox:
+		// CB_GROUP 'ul[role="listbox"]', CB_ENTRY 'li[role="option"]'; the
+		// checkboxes are taken out of the tab order by the script.
+		ua := htmlx.A("class", cls(), "aria-describedby", "label-"+base+sfx, "aria-labelledby", lid, "role", "listbox", "name", f.Name,
+			"multiple", "multiple", "aria-multiselectable", "true", "tabindex", "0")
+		ul := htmlx.El("ul", ua, htmlx.Join("\n", lis...))
+		ga := common(htmlx.A("class", cls("menu", "multi"), "id", id, "name", f.Name))
 		return htmlx.El("div", htmlx.A("aria-labelledby", lid, "role", "group", "class", "control-group"), lbl, htmlx.El("div", ga, ul))
 	case enum:
 		unset := b.term(nil, "_common", "form", "unset")

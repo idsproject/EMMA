@@ -370,7 +370,6 @@ func (m *ManifestItemModel) cancelChanges(it *ManifestItem, now time.Time) (bool
 	backup := it.Backup
 	if len(backup) > 0 && string(backup) != "null" {
 		it.Backup = nil
-		changed = true
 		var b map[string]any
 		if err := json.Unmarshal(backup, &b); err != nil {
 			return false, fmt.Errorf("manifest item %d backup: %w", it.ID, err)

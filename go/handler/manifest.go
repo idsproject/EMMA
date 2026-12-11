@@ -5,6 +5,7 @@ import (
 	"errors"
 	"html/template"
 	"net/http"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -61,6 +62,10 @@ type ManifestHandler struct {
 func NewManifestHandler(d *Deps) *ManifestHandler {
 	return &ManifestHandler{crud: crud{Deps: d, scope: "manifest", builder: d.Manifests.Pages, fallback: paths.ManifestIndex()}, m: d.Manifests}
 }
+
+// manifestA11yScript is the Go-only accessibility support of the manifest
+// pages (static/extra/manifest-a11y.js).
+const manifestA11yScript = "/assets/manifest-a11y.js"
 
 var viaCreate = []string{http.MethodPut, http.MethodPatch, http.MethodPost}
 
@@ -198,7 +203,7 @@ func (h *ManifestHandler) actions(id *auth.Identity, action string) template.HTM
 // page renders a page in the layout with the manifest page controls.
 func (h *ManifestHandler) page(w http.ResponseWriter, r *http.Request, status int, id *auth.Identity, title string, body template.HTML, modals template.HTML) {
 	action := web.RouteOf(r).Action
-	opt := layout.Options{Title: title, PageControls: h.builder.PageControls(id, action), Modals: modals}
+	opt := layout.Options{Title: title, PageControls: h.builder.PageControls(id, action), Modals: modals, Scripts: []string{manifestA11yScript}}
 	h.renderPage(w, r, status, opt, templ.Raw(string(body)))
 }
 
@@ -387,7 +392,9 @@ func (h *ManifestHandler) MenuSelect(w http.ResponseWriter, r *http.Request) {
 		AllTitle: h.Store.ConfigTerm(map[string]any{"items": capitalize(items)}, "layout", "menu", allKey),
 		Actions:  h.actions(id, action),
 	}
-	h.page(w, r, http.StatusOK, id, h.m.Views.Title("manifest", action, nil), h.m.Views.Menu(in), "")
+	// layouts/_menu_page appends the "select" page class.
+	opt := layout.Options{Title: h.m.Views.Title("manifest", action, nil), PageControls: h.builder.PageControls(id, action), BodyClasses: []string{"select"}}
+	h.renderPage(w, r, http.StatusOK, opt, templ.Raw(string(h.m.Views.Menu(in))))
 }
 
 func capitalize(s string) string {
@@ -400,7 +407,7 @@ func capitalize(s string) string {
 // ShowRedirect is `get '/manifest/:id' => redirect('/manifest/edit/%{id}')`
 // (301).
 func (h *ManifestHandler) ShowRedirect(w http.ResponseWriter, r *http.Request) {
-	http.Redirect(w, r, paths.EditManifest(chi.URLParam(r, "id")), http.StatusMovedPermanently)
+	http.Redirect(w, r, paths.EditManifest(url.PathEscape(chi.URLParam(r, "id"))), http.StatusMovedPermanently)
 }
 
 // Show is ManifestController#show.
@@ -787,7 +794,7 @@ func jobResult(w http.ResponseWriter, r *http.Request, d *Deps, id *auth.Identit
 	out := digJSON(raw, chi.URLParam(r, "*"))
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	_, _ = w.Write(out)
+	_, _ = w.Write(out) //nolint:gosec // G705: stored JSON served as application/json
 }
 
 func mustUUID(s string) (u pgUUID) {

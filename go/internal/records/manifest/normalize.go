@@ -411,12 +411,13 @@ func (n *Normalizer) normalizeSingle(f *Field, v any, errs *Values) any {
 		valid = result != nil
 	case IsEnumType(f.Type):
 		s := strings.TrimSpace(toString(v))
-		if s == "" {
+		switch {
+		case s == "":
 			result, valid = nil, false
-		} else if slices.Contains(StatusColumns, f.Name) {
+		case slices.Contains(StatusColumns, f.Name):
 			// FileStatus / DataStatus / ReadyStatus values.
 			result, valid = s, slices.Contains(allStatus, s)
-		} else {
+		default:
 			result, valid = CastEnum(n.Enums, f.Type, s)
 		}
 	case f.Type == "json":

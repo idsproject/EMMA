@@ -278,7 +278,7 @@ func (b *Builder) MonitorModal() template.HTML {
 	return htmlx.El("div", htmlx.A("aria-hidden", "true", "data-modal-class", "SubmitModal", "data-modal-selector", ".monitor-popup",
 		"aria-label", label, "class", "modal-popup monitor-popup hidden", "role", "dialog", "aria-modal", "true"),
 		b.closer(),
-		htmlx.El("div", htmlx.A("class", "monitor-container"),
+		htmlx.El("div", htmlx.A("class", "monitor-container", "role", "region", "aria-labelledby", "monitor-heading-"+h, "tabindex", "0"),
 			htmlx.El("h2", htmlx.A("id", "monitor-heading-"+h, "class", "monitor-heading"), htmlx.Text("Bulk Submission Monitor")),
 			htmlx.El("div", htmlx.A("class", "monitor-status"), htmlx.El("div", htmlx.A("class", "notice", "role", "status", "aria-live", "polite"))),
 			htmlx.El("div", htmlx.A("class", "monitor-output"),
@@ -336,4 +336,3 @@ func LookupButton() template.HTML {
 	return htmlx.El("button", htmlx.A("type", "button", "aria-haspopup", "dialog", "data-original-tabindex", "0",
 		"class", "popup-toggle button lookup-button", "data-modal-class", "LookupModal", "data-modal-selector", ".lookup-popup"), htmlx.Text("Lookup"))
 }
-

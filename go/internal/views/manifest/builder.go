@@ -83,6 +83,11 @@ func (b *Builder) Title(ctrl, action string, args map[string]any) string {
 
 // Help is the help popup of an action.
 func (b *Builder) Help(ctrl, action string) template.HTML {
+	if ctrl == "manifest_item" {
+		// There is no manifest_item help topic (the Rails toggle had no
+		// usable name); the item pages use the bulk upload help.
+		ctrl, action = "manifest", ""
+	}
 	return renderTempl(layout.HelpPopupView(b.Layout.HelpPopup(ctrl, action)))
 }
 

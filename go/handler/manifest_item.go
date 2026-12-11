@@ -184,8 +184,9 @@ func (h *ManifestItemHandler) Index(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = web.JSON(w, http.StatusOK, body)
 	default:
-		body := h.m.Views.ItemList(itemListInput(items, listPager(r, pageNum, size, len(items), total), h.mh.actions(id, "index")))
-		h.mh.page(w, r, http.StatusOK, id, h.m.Views.Title("manifest_item", "index", nil), body, "")
+		name := data.ManifestLabel(mf)
+		body := h.m.Views.ItemList(itemListInput(name, items, listPager(r, pageNum, size, len(items), total), h.mh.actions(id, "index")))
+		h.mh.page(w, r, http.StatusOK, id, h.m.Views.Title("manifest_item", "index", map[string]any{"name": name}), body, "")
 	}
 }
 
@@ -531,7 +532,7 @@ func (h *ManifestItemHandler) bulkParams(w http.ResponseWriter, r *http.Request)
 	ct, prm, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if ct == "multipart/form-data" && prm["boundary"] != "" {
 		r.Body = body
-		if err := r.ParseMultipartForm(8 << 20); err != nil {
+		if err := r.ParseMultipartForm(8 << 20); err != nil { //nolint:gosec // G120: body bounded by MaxBytesReader above
 			var tooBig *http.MaxBytesError
 			if errors.As(err, &tooBig) {
 				return nil, errImportTooLarge
@@ -935,7 +936,8 @@ func (h *ManifestItemHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		h.bulkFailure(w, msgError("Upload Failed"))
 		return
 	}
-	if err := r.ParseMultipartForm(1 << 20); err != nil && !errors.Is(err, http.ErrNotMultipart) {
+	r.Body = http.MaxBytesReader(w, r.Body, h.Config.Upload.MaxSize+multipartOverhead)
+	if err := r.ParseMultipartForm(1 << 20); err != nil && !errors.Is(err, http.ErrNotMultipart) { //nolint:gosec // G120: body bounded by MaxBytesReader above
 		h.bulkFailure(w, msgError("Upload Not Found"))
 		return
 	}
@@ -962,7 +964,7 @@ func (h *ManifestItemHandler) Upload(w http.ResponseWriter, r *http.Request) {
 		_ = web.JSON(w, res.Status, map[string]string{"message": res.Message})
 		return
 	}
-	fdOnly := strings.EqualFold(r.Header.Get("X-Update-FileData-Only"), "true")
+	fdOnly := strings.EqualFold(r.Header.Get("X-Update-Filedata-Only"), "true")
 	if !fdOnly && res.File.Metadata.Size < h.Config.Upload.MinSize {
 		msg := data.FileTooSmallError{}.Error()
 		w.Header().Set("X-Flash-Message", msg)

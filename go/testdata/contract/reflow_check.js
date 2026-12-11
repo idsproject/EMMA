@@ -1,4 +1,4 @@
-// Reflow, focus-obscured and field-overflow check for the slice 1 to 5 pages of a
+// Reflow, focus-obscured and field-overflow check for the slice 1 to 6 pages of a
 // running Go server (WCAG 2.2 1.4.10 Reflow, 2.4.11 Focus Not Obscured).
 //
 // Each page is loaded at 1280x1024 (100%), at the CSS viewport a 1920x1080
@@ -123,6 +123,15 @@ const pages = [
   [dso, `/upload/check/${deleteId}?modal=true`],
   [adm, '/upload/admin'],
   [adm, `/account/show/${process.argv[6] || '934429272'}`],
+  // slice 6 (the grid editor is a wide data table that scrolls on its own)
+  [dso, '/manifest/list_own'],
+  [dso, '/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5'],
+  [dso, '/manifest/edit_select'],
+  [dso, '/manifest/new'],
+  [dso, '/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5'],
+  [dso, '/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5'],
+  [dso, '/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5'],
+  [dso, '/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5'],
   // slice 8 placeholders (until HomeController is translated)
   [null, '/home/welcome'],
   [dso, '/home/welcome'],

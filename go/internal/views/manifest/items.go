@@ -3,7 +3,6 @@ package manifest
 import (
 	"html/template"
 	"strconv"
-	"strings"
 
 	"github.com/idsproject/emma/internal/data"
 	recmanifest "github.com/idsproject/emma/internal/records/manifest"
@@ -60,6 +59,8 @@ func (b *Builder) itemPairs(it *data.ManifestItem, index string, row int) (templ
 
 // ItemListInput is the state of the manifest item list.
 type ItemListInput struct {
+	// Name is the manifest name.
+	Name    string
 	Items   []data.ManifestItem
 	Pager   *search.Paginator
 	Actions template.HTML
@@ -67,11 +68,10 @@ type ItemListInput struct {
 
 // ItemList is app/views/manifest_item/index.html.erb.
 func (b *Builder) ItemList(in ItemListInput) template.HTML {
-	ids := make([]string, 0, len(in.Items))
-	for i := range in.Items {
-		ids = append(ids, strconv.FormatInt(in.Items[i].ID, 10))
+	if in.Name == "" {
+		in.Name = "-"
 	}
-	title := b.Title("manifest_item", "index", map[string]any{"name": strings.Join(ids, ", ")})
+	title := b.Title("manifest_item", "index", map[string]any{"name": in.Name})
 	unit := b.page("manifest_item", nil, "unit", "brief")
 	controls, counts := search.PaginationParts(b.Store, "manifest_item", in.Pager, len(in.Items), unit+"s", b.Test)
 	list := []template.HTML{htmlx.El("div", htmlx.A("class", "pagination-top row-1"), controls, counts)}
@@ -87,7 +87,7 @@ func (b *Builder) ItemList(in ItemListInput) template.HTML {
 	}
 	list = append(list, htmlx.El("div", htmlx.A("class", "pagination-bottom"), controls))
 	return htmlx.Join("\n", b.Heading("manifest_item", title, "index"),
-		htmlx.El("div", htmlx.A("class", "manifest_item-list"), htmlx.Join("\n", list...)), in.Actions)
+		htmlx.El("div", htmlx.A("class", "manifest_item-list", "role", "region", "aria-label", title, "tabindex", "0"), htmlx.Join("\n", list...)), in.Actions)
 }
 
 // ItemShow is app/views/manifest_item/show.html.erb.

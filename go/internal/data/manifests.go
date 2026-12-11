@@ -38,7 +38,9 @@ type ManifestModel struct {
 // the minimum size.
 type FileTooSmallError struct{}
 
-func (FileTooSmallError) Error() string { return "Validation failed: File too small to be a valid file" }
+func (FileTooSmallError) Error() string {
+	return "Validation failed: File too small to be a valid file"
+}
 
 func (m ManifestModel) q() (*dbgen.Queries, error) {
 	if m.DB == nil {

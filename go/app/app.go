@@ -78,7 +78,7 @@ type Application struct {
 	bulk *jobs.BulkDeps
 	// cableListener delivers cable broadcasts of other processes.
 	cableListener *cable.PGBroadcaster
-	Wg    sync.WaitGroup
+	Wg            sync.WaitGroup
 }
 
 // GetLogger returns the application logger.

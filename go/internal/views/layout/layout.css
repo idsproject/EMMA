@@ -407,3 +407,41 @@ body.upload .flash-messages .notice {
     padding:    0.125rem 0;
     line-height: 1.5;
 }
+
+/* ==========================================================================
+ * Manifests (slice 6).
+ * ========================================================================== */
+
+/* WCAG 2.5.8 Target Size (Minimum): the edit/remove icons of the manifest
+   list entries and tables are at least 24 by 24 CSS pixels. */
+.manifest-list .icon-tray a.icon,
+.manifest-table .icon-tray a.icon {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    min-width:       24px;
+    min-height:      24px;
+    box-sizing:      border-box;
+}
+
+/* The submission status cells wrap their text instead of scrolling (a
+   scrolling cell holds no focusable content: axe
+   scrollable-region-focusable at 200% and 400% zoom). */
+.submission-status-grid .status {
+    overflow:      visible;
+    overflow-wrap: anywhere;
+}
+
+/* WCAG 1.4.10 Reflow: at 200% and 400% zoom the grid editor's button tray
+   and pagination controls wrap inside the viewport (the grid itself is a
+   wide data table that scrolls on its own). */
+.manifest-grid-container .pagination-top,
+.manifest-grid-container .pagination-top .button-tray,
+.manifest-grid-container .pagination-controls {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.manifest-grid-container .pagination-top .button-tray > :first-child {
+    margin-left: 0;
+}

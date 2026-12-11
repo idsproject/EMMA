@@ -112,7 +112,7 @@ func (h *UploadHandler) formPage(w http.ResponseWriter, r *http.Request, id *aut
 		// service is enabled.
 		in.Lookup = manifestview.LookupButton()
 		opt := layout.Options{Title: title, PageControls: h.builder.PageControls(id, web.RouteOf(r).Action),
-			Scripts: []string{"/assets/upload-status.js"}, Modals: h.Manifests.Views.LookupModal()}
+			Scripts: []string{"/assets/upload-status.js", manifestA11yScript}, Modals: h.Manifests.Views.LookupModal()}
 		h.renderPage(w, r, http.StatusOK, opt, templ.Raw(string(h.u.Views.FormPage(id, in))))
 		return
 	}
