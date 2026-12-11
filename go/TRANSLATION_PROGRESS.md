@@ -12,7 +12,7 @@ checks listed for that slice.
 | 3 | Orgs and enrollment | done |
 | 4 | Search | done |
 | 5 | Uploads | done |
-| 6 | Manifests and bulk | built, validation pending |
+| 6 | Manifests and bulk | done |
 | 7 | Downloads and partners | not started |
 | 8 | Remaining tools | not started |
 
@@ -1445,7 +1445,7 @@ tests.
 
 ## Slice 6: Manifests and bulk
 
-- **Status:** built, validation pending
+- **Status:** done
 - **Date:** 2026-12-11
 
 ### Rails files translated
@@ -1820,3 +1820,13 @@ Pending (maintainer), in addition to the slice 6 pending checks above:
 3. Deployments must now set `PRODUCTION_URL` (and optionally
    `MAILING_LIST_EMAIL` / `MAILING_LIST_SITE`, `MAILER_SENDER`,
    `SMTP_DOMAIN`).
+
+Maintainer validation, slice 6 (2026-12-11): keyboard pass found a
+squeezed pager pushing the grid down, flash messages not reachable by Tab
+and unreliable Escape, and UVA addresses in the footer, banner links,
+download links, mailing list and mail settings; all fixed in the slice 6
+rework and rechecked (grid keyboard list, Lookup modal, flash Tab/Escape,
+no virginia.edu on pages). Experimental /upload/bulk* dropped. Deferred:
+lookup service keys (Q5), /cable through the gateway and import size
+limits (Q1), multi-process cable, real S3 (go-live); port-80 and slice 8
+system tests.
