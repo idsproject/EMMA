@@ -31,6 +31,12 @@ var ErrNoGatewaySecret = fmt.Errorf("%w: GATEWAY_SHARED_SECRET must be set unles
 // (config/locales/project.en.yml), which IDS Network must not use.
 var ErrNoContactEmail = fmt.Errorf("%w: CONTACT_EMAIL and ENROLL_EMAIL must be set unless DEPLOYMENT=local", ErrConfig)
 
+// ErrNoProductionURL is returned when PRODUCTION_URL is unset outside local
+// development: the Rails default (config/boot.rb) is UVA's host, which would
+// appear in the deployment notice, the enrollment link and the retrieval
+// links of new submissions.
+var ErrNoProductionURL = fmt.Errorf("%w: PRODUCTION_URL must be set unless DEPLOYMENT=local", ErrConfig)
+
 // ErrNoRecaptcha is returned when the reCAPTCHA keys are unset outside
 // local development (the public enrollment form requires verification).
 var ErrNoRecaptcha = fmt.Errorf("%w: RECAPTCHA_SITE_KEY and RECAPTCHA_SECRET_KEY must be set unless DEPLOYMENT=local", ErrConfig)
@@ -49,6 +55,10 @@ const (
 // Defaults for variables that the Rails application defined outside
 // env_var.en.yml or that are new in the Go service.
 const (
+	// DefaultProductionURL is the Rails default (config/boot.rb
+	// PRODUCTION_URL), UVA's host. It is not used as a default: outside
+	// local development PRODUCTION_URL must be set, and DEPLOYMENT=local
+	// uses the server's own address (http://localhost:SERVERPORT).
 	DefaultProductionURL = "https://emma.lib.virginia.edu"     // config/boot.rb PRODUCTION_URL
 	DefaultStagingURL    = "https://emma-dev.lib.virginia.edu" // config/boot.rb STAGING_URL
 	DefaultServerPort    = "8080"
@@ -75,6 +85,8 @@ var NewVariables = map[string]string{
 	"GATEWAY_SHARED_SECRET":    "",
 	"GOOGLE_ENABLED":           "false",
 	"IA_ENABLED":               "false", // replaces IA_DOWNLOADS_SUPPORTED
+	"MAILING_LIST_EMAIL":       "",      // replaces en.emma.mailing_list.email (a UVA list)
+	"MAILING_LIST_SITE":        "",      // replaces en.emma.mailing_list.site
 	"MANIFEST_IMPORT_MAX_ROWS": "1000",
 	"MANIFEST_IMPORT_MAX_SIZE": "10485760",
 	"MD_ENABLED":               "false",
@@ -83,7 +95,7 @@ var NewVariables = map[string]string{
 	"OIDC_CLIENT_SECRET":       "",
 	"OIDC_ENABLED":             "false", // replaces SHIBBOLETH
 	"OIDC_ISSUER_URL":          DefaultOIDCIssuerURL,
-	"PRODUCTION_URL":           DefaultProductionURL,
+	"PRODUCTION_URL":           "", // required unless DEPLOYMENT=local (ErrNoProductionURL)
 	"PROJECT_SITE_URL":         "",
 	"SERVERPORT":               DefaultServerPort,
 	"STAGING_URL":              DefaultStagingURL,
@@ -141,6 +153,12 @@ type Config struct {
 	// DEPLOYMENT=local they default to example.org placeholders.
 	ContactEmail string
 	EnrollEmail  string
+
+	// MailingListEmail and MailingListSite are MAILING_LIST_EMAIL and
+	// MAILING_LIST_SITE (Emma::Project MAILING_LIST_EMAIL/SITE, which were
+	// UVA's list). While unset the pages leave the mailing list out.
+	MailingListEmail string
+	MailingListSite  string
 
 	// RecaptchaSiteKey and RecaptchaSecretKey are RECAPTCHA_SITE_KEY and
 	// RECAPTCHA_SECRET_KEY; RecaptchaVersion is RECAPTCHA_VERSION.
@@ -337,6 +355,8 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		ServiceUnavailable:  ev.Bool("SERVICE_UNAVAILABLE", false),
 		ContactEmail:        str("CONTACT_EMAIL"),
 		EnrollEmail:         str("ENROLL_EMAIL"),
+		MailingListEmail:    str("MAILING_LIST_EMAIL"),
+		MailingListSite:     str("MAILING_LIST_SITE"),
 		RecaptchaSiteKey:    envMap["RECAPTCHA_SITE_KEY"],
 		RecaptchaSecretKey:  envMap["RECAPTCHA_SECRET_KEY"],
 		RecaptchaVersion:    ev.Int("RECAPTCHA_VERSION", 0),
@@ -360,6 +380,9 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		}
 		if cfg.EnrollEmail == "" {
 			cfg.EnrollEmail = LocalEnrollEmail
+		}
+		if cfg.ProductionURL == "" {
+			cfg.ProductionURL = "http://localhost:" + cfg.ServerPort
 		}
 	}
 	if cfg.BuildVersion == "" {
@@ -395,6 +418,9 @@ func (cfg *Config) Validate() error {
 	}
 	if !cfg.IsLocal() && (cfg.ContactEmail == "" || cfg.EnrollEmail == "") {
 		return ErrNoContactEmail
+	}
+	if !cfg.IsLocal() && cfg.ProductionURL == "" {
+		return ErrNoProductionURL
 	}
 	if !cfg.IsLocal() && (cfg.RecaptchaSiteKey == "" || cfg.RecaptchaSecretKey == "") {
 		return ErrNoRecaptcha

@@ -175,8 +175,8 @@ func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error)
 		Deliver:          deliver,
 		Recaptcha:        captcha,
 		EnrollLimiter:    ratelimit.New(signInLimit, signInWindow),
-		MailingListEmail: lookupString(app.Store, "emma.mailing_list.email"),
-		MailingListSite:  lookupString(app.Store, "emma.mailing_list.site"),
+		MailingListEmail: cfg.MailingListEmail,
+		MailingListSite:  cfg.MailingListSite,
 	}, nil
 }
 
@@ -226,12 +226,19 @@ func (app *Application) newAuthDeps(boot time.Time) *handler.AuthDeps {
 		BootTime: boot,
 	}
 	redirector := web.Redirector{Sessions: app.Sessions}
+	// The env_var.en.yml defaults of MAILER_SENDER and SMTP_DOMAIN are UVA's
+	// address and relay: only explicitly set values are used; the sender
+	// otherwise is CONTACT_EMAIL, and without a relay no mail is sent.
+	mailerSender := cfg.Env.EnvString("MAILER_SENDER")
+	if mailerSender == "" {
+		mailerSender = cfg.ContactEmail
+	}
 	var sender mail.Sender = mail.LogSender{Logger: logger}
 	if !cfg.IsLocal() {
 		sender = mail.SMTPSender{
-			Host: cfg.Env.String("SMTP_DOMAIN"),
+			Host: cfg.Env.EnvString("SMTP_DOMAIN"),
 			Port: cfg.Env.Int("SMTP_PORT", 25),
-			From: cfg.Env.String("MAILER_SENDER"),
+			From: mailerSender,
 		}
 	}
 	deps := &handler.AuthDeps{
@@ -240,7 +247,7 @@ func (app *Application) newAuthDeps(boot time.Time) *handler.AuthDeps {
 		Roles:         roles,
 		Mailer:        sender,
 		SignInLimiter: ratelimit.New(signInLimit, signInWindow),
-		MailerSender:  cfg.Env.String("MAILER_SENDER"),
+		MailerSender:  mailerSender,
 		Accounts: &account.Builder{
 			Config:      account.LoadConfig(app.Store),
 			MinPassword: cfg.Env.Int("MINIMUM_PASSWORD_LENGTH", 0),
@@ -326,11 +333,4 @@ func RunMigrations() error {
 // Handler returns the application's root HTTP handler.
 func (app *Application) Handler() http.Handler {
 	return app.routes()
-}
-
-// lookupString returns a string locale value ("" if missing).
-func lookupString(store *i18n.Store, key string) string {
-	v, _ := store.Lookup(key)
-	s, _ := v.(string)
-	return s
 }

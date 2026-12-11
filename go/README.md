@@ -26,7 +26,15 @@ EMMA_ADMIN_PASSWORD=... DB_URL=postgres://... ./emma create-admin --email admin@
 - `SECRET_KEY_BASE` keys the remember-me cookie and password reset tokens
   (a per-process key is used, with a warning, when unset).
 - Password reset email goes through `SMTP_DOMAIN`/`SMTP_PORT` from
-  `MAILER_SENDER`; with `DEPLOYMENT=local` it is only logged.
+  `MAILER_SENDER` (default `CONTACT_EMAIL`); with `DEPLOYMENT=local` it is
+  only logged. The UVA defaults in `env_var.en.yml` for these two are not
+  used: without `SMTP_DOMAIN` no mail is sent.
+- No UVA address or host is shown: the footer contact is `CONTACT_EMAIL`;
+  `PRODUCTION_URL` (deployment notice link, enrollment link, retrieval
+  links of new submissions) must be set outside `DEPLOYMENT=local`, where
+  it defaults to `http://localhost:$SERVERPORT`; the enrollment pages
+  mention a mailing list only when `MAILING_LIST_EMAIL` (and optionally
+  `MAILING_LIST_SITE`) is set.
 - Campus sign-in (OpenID Connect) is off unless `OIDC_ENABLED=true`
   with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`
   (redirect URI `<site>/users/auth/oidc/callback`).

@@ -16,9 +16,10 @@ import (
 const secret = "test-gateway-secret"
 
 // deployedSettings are the other settings a deployed instance must have
-// (slice 3: contact addresses and reCAPTCHA keys).
+// (slice 3: contact addresses and reCAPTCHA keys; PRODUCTION_URL).
 var deployedSettings = []string{
 	"CONTACT_EMAIL=contact@example.org", "ENROLL_EMAIL=enroll@example.org",
+	"PRODUCTION_URL=https://emma.example.org",
 	"RECAPTCHA_SITE_KEY=site", "RECAPTCHA_SECRET_KEY=secret",
 	"AWS_BUCKET=emma-test-bucket", "AWS_REGION=us-east-1",
 }
