@@ -471,7 +471,13 @@ func displayValue(v any) string {
 // rowControls is grid_row_controls for an item row.
 func (b *Builder) rowControls(it *data.ManifestItem, idx int) template.HTML {
 	lid := "controls-cell-" + hexID()
-	label := strings.ReplaceAll(b.term(nil, "grid", "row_controls"), "%{row}", itoa(idx))
+	row := itoa(idx)
+	if idx == 0 {
+		// The template row is cloned for new rows without renumbering.
+		row = "a new row"
+	}
+	label := strings.ReplaceAll(b.term(nil, "grid", "row_controls"), "%{row}", row)
+	label = strings.Replace(label, "row a new row", "a new row", 1)
 	var icons []template.HTML
 	for _, a := range []string{"lookup", "delete", "insert"} {
 		if a == "lookup" && !b.Lookup {

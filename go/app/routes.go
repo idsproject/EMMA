@@ -235,6 +235,8 @@ func (app *Application) routes() http.Handler {
 			handler.NewManifestHandler(deps).ToolRoutes(r, modelPage("tool"))
 			// ActionCable (app/channels): the session identifies the user;
 			// the origin must be allowed or the same as the host.
+			// TODO(Q1): the Tyk gateway must pass WebSocket upgrades (and
+			// long-lived connections) on /cable.
 			r.With(web.WithRoute("cable", "connect")).Get("/cable", deps.Manifests.Cable.ServeHTTP)
 		}
 		// HomeController (slice 8): placeholder welcome and dashboard pages
