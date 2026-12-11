@@ -26,7 +26,8 @@
 //   (f) pager and grid: every pager (.pagination-controls) shows its links
 //       on one row with no label broken inside a word, and on the manifest
 //       grid editor the grid has a usable size (at least 90% of its
-//       container's width; header row plus a data row visible) and starts
+//       container's width; header row plus a data row visible, or 65% of
+//       a viewport too short for that) and starts
 //       directly under the button/pager row. The manifest and search pages
 //       are also loaded at the desktop sizes 1280x720, 1366x768 and
 //       1536x864 (a Windows desktop with display scaling).
@@ -353,7 +354,10 @@ window.__reflow = (() => {
         const head = grid.querySelector('tr.head > *');
         const row = grid.querySelector('tr.manifest_item-grid-item:not(.head):not(.hidden) > *');
         const need = (head ? head.getBoundingClientRect().height : 0) + (row ? row.getBoundingClientRect().height : 0);
-        if (!row || grid.clientHeight < need - 1) out.push('grid shorter than its header row and a data row: ' + box(g));
+        // At 400% zoom the viewport is only 256 CSS px tall and the grid is
+        // limited to 80vh (Rails), so there it must fill at least 65% of
+        // the viewport height (80vh less its border and scroll bar) instead.
+        if (!row || grid.clientHeight < Math.min(need, 0.65 * innerHeight) - 1) out.push('grid shorter than its header row and a data row: ' + box(g));
         const top = grid.parentElement.querySelector('.pagination-top');
         if (top) {
           const t = top.getBoundingClientRect();

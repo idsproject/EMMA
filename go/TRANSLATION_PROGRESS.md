@@ -1675,3 +1675,148 @@ tests.
 - TODO(Q1): `/cable` WebSocket through the gateway (app/routes.go).
 - TODO(Q5): lookup services and keys (app/manifests.go,
   internal/services/lookup).
+
+### Slice 6: rework (2026-12-11)
+
+Reopened with four problems found by the maintainer. Status stays
+`built, validation pending`. The compiled Rails CSS/JS and the locale files
+are unchanged.
+
+Problems and fixes:
+
+- **(a) /manifest/edit/<id>: no visible grid, pager squeezed (FIRST/PREV/NEXT
+  one letter per line).** Cause: two `layout.css` rules. The slice 1 rework
+  rule `.layout-content .label { overflow-wrap: anywhere }` also applied to
+  the pager labels, and the slice 6 rule added `flex-wrap: wrap` to
+  `.manifest-grid-container .pagination-controls`. The Rails pager is
+  `width: min-content` (`feature/_pagination.scss`), so its min-content
+  width became one letter: the pager measured 56x286 CSS px (Rails, the
+  recorded page with the same CSS: 237x34). The grid itself kept its normal
+  size (about 1171x342 at 1280 px) but started below the 286 px pager, out
+  of the first screen. The same squeeze affected every pager (search,
+  upload and manifest lists). Fix (`internal/views/layout/layout.css`):
+  pager labels and icons keep their words (`overflow-wrap: normal;
+  white-space: nowrap`); the slice 6 rule wraps only the button tray, so
+  the pager stays one row as in Rails. At 1280x720, 1366x768 and 1536x864
+  the pager is 237x34 and the grid starts 16 px under the button row.
+- **(b) Flash messages: close button not reachable with Tab, Escape and
+  click-away unreliable, no status/alert distinction.** Causes: the floating
+  flash comes before `<main>` in the DOM and `shared/flash.js` returns
+  focus to the control that caused the message (`refocus`, e.g. the Lookup
+  or Export button), so Tab moved on into the page and never reached the
+  close button; the Escape and mouse-down handlers of `shared/flash.js` are
+  bubble-phase window listeners, which the grid, nav groups, modals and
+  fields stop or consume; every message was `role="alert"`; the generated
+  close button had no `type` and its only name was "✖". Fix: server
+  messages are rendered `role="status"` (notice) / `role="alert"` (alert)
+  (`layout.templ`, `FlashMessage.Role`), the container carries
+  `data-closer-label` (`en.emma.term.popup.close.label`, "Close"); a Go
+  layout script `internal/views/layout/flash.js` (embedded, inline after the
+  bundle on full and modal layouts, like `layout.css`) sets the roles on
+  messages added by the JavaScript and re-announces new notices, makes each
+  close button `type="button"` with the name; when a floating message
+  appears while focus is elsewhere, the next Tab (or Shift+Tab) goes to its
+  close button and Tab/Shift+Tab from there returns to the element that had
+  focus (once per message; afterwards Tab is normal); Escape is handled in
+  the window capture phase, so it closes the messages wherever focus is
+  (form fields, the grid cell editor, modals) before the field/grid/modal
+  sees it, and focus and any edit in progress stay; a mouse press outside a
+  message closes them. With focus on the close button, closing uses the
+  Rails close (focus returns via `refocus`); otherwise the messages are
+  removed directly so `refocus` cannot pull focus away.
+- **(c) Footer "Contact: emmahelp@virginia.edu" and other UVA values.**
+  Pages were scanned for virginia.edu/uvacreate. Fixes: the footer contact
+  is `CONTACT_EMAIL` with no locale fallback
+  (`internal/views/layout/builder.go`); `PRODUCTION_URL` has no UVA default:
+  `DEPLOYMENT=local` uses `http://localhost:$SERVERPORT`, other deployments
+  refuse to start without it (`config.ErrNoProductionURL`) — this covers the
+  "Switch to the production EMMA system" banner link, the enrollment
+  "enroll" link and the retrieval links of new submissions; new
+  `MAILING_LIST_EMAIL` / `MAILING_LIST_SITE` (default empty) replace
+  `en.emma.mailing_list.*` and the enrollment pages leave the "You will
+  also be subscribed to the ... email list" sentence out while unset
+  (`handler/enrollment.go`); the mail sender is `MAILER_SENDER` only when
+  set explicitly, else `CONTACT_EMAIL`, and the SMTP relay only an
+  explicitly set `SMTP_DOMAIN` (the `env_var.en.yml` defaults are UVA's;
+  without a relay no mail is sent) (`app/app.go`). README updated.
+- **(d) Related-action links show plain bullets.** No change, as decided by
+  the maintainer: the markup (`ul.page-actions > li.page-action >
+  a.control`) and the computed style (3rem top margin, gray top border,
+  `list-style-position: inside`, default link color) equal the recorded
+  Rails pages (`testdata/golden/6/html`) loaded with the same CSS.
+
+Edits outside slice 6 code (required by the problems): slice 1
+`internal/views/layout/` (layout.css, layout.templ/_templ.go, page.go,
+builder.go footer and flash label, style.go, new flash.js) and
+`internal/config` (PRODUCTION_URL, MAILING_LIST_*); slice 2/3 `app/app.go`
+mail sender/relay and mailing list wiring; slice 3 `handler/enrollment.go`;
+slice 5 retrieval links now follow `PRODUCTION_URL` (no code change there).
+Tests in earlier slices updated: `app/gateway_test.go` (deployed settings
+set PRODUCTION_URL), `internal/config/config_test.go` (PRODUCTION_URL in the
+deployed cases), `app/upload_test.go` (flash regex `role="status"`).
+
+Not changed, and why: `help.en.yml` video walkthrough links
+(avalon.lib.virginia.edu; help pages are slice 8); the search XML namespace
+`https://emma.lib.virginia.edu/schema` (JSON/XML byte parity with Rails);
+the `STAGING_URL` default (not rendered); `env_var.en.yml` and
+`project.en.yml` (locale files stay verbatim; their UVA values are no longer
+used for rendering or mail); the "Page 1" page count Go shows beside the
+item count on the grid editor (Rails omits it; not listed).
+
+Tests added or changed:
+
+- `testdata/contract/reflow_check.js` check (f): every pager shows its links
+  on one row, no taller than one row, no label broken inside a word; on the
+  grid editor the grid is at least 90% of its container's width, shows the
+  header row and a data row (or 65% of a viewport too short for that,
+  400% zoom) and starts within 3rem under the button/pager row. New desktop
+  viewports 1280x720, 1366x768 and 1536x864 for the manifest and search
+  pages. Against the build before the fix: 18 problems (manifest edit and
+  search pagers).
+- `internal/views/layout/flash_test.go` `TestFlashMarkup`: roles by type,
+  close label, script after the bundle on full and modal layouts.
+- `testdata/contract/flash_check.js` + `app` `TestFlashKeyboard`
+  (`FLASH_CHECK=true`): sign-in page alert and dashboard notice (roles, named
+  `type=button` closer, Tab from a field/link to the closer and back, a
+  further Tab moves on, Escape from the field closes and keeps focus); grid
+  editor Export notice (role, Tab from the title Edit button to the closer
+  and back, Enter on the closer keeps a focused element, Escape in the cell
+  editor closes the message while focus and the typed text stay, a second
+  Escape reaches the grid, click elsewhere closes). The check reverts its
+  cell edit. Before the fix: 13 failures.
+- `app/uva_test.go` `TestNoUVAAddresses`: 33 page renders (signed out,
+  test_dso_1, test_man_1, test_adm) with no virginia.edu/uvacreate text
+  except fixture user addresses; the mailing list sentence absent while
+  unset and linked when `MAILING_LIST_EMAIL` is set.
+- `internal/config` `TestNoUVADefaults`, `TestValidate` (PRODUCTION_URL
+  missing in production/staging refuses to start).
+
+Checks rerun:
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with `DB_URL`
+  (emma_go_test) and without: passed. `golangci-lint --new-from-rev`:
+  only goconst notes in test tables (as in the existing tests).
+- `REFLOW_CHECK=true go test ./app -run TestReflow` (all slice 1-6 pages, 4
+  zoom viewports plus the 3 desktop sizes, Tab pass): 1 problem, the new
+  grid-height assertion at 320x256 CSS px (grid 183 px = 80vh less border
+  and scroll bar, below one 318 px data row); the assertion was set to 65%
+  of the viewport for that case, then the manifest pages: TOTAL 0.
+- `FLASH_CHECK=true go test ./app -run TestFlashKeyboard`: 0 failures.
+- axe-core (wcag2a/2aa/21a/21aa/22aa): `axe_slice6.js` (server with
+  `WORLDCAT_ENABLED=true`), `axe_slice2.js`, `axe_slice3.js`,
+  `axe_slice4.js`, `AXE_CHECK=true TestAxe5`: TOTAL 0.
+
+Pending (maintainer), in addition to the slice 6 pending checks above:
+
+1. Real browser at about 1280 CSS px (Chrome on Windows with display
+   scaling): `/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5` shows
+   the pager on one row and the grid directly under the buttons.
+2. Keyboard-only pass of flash messages with a screen reader (NVDA or
+   VoiceOver): the dashboard "Signed in as" notice is read as a status and
+   the sign-in alert as an alert; on the grid editor a Lookup that changes
+   nothing ("No fields changed", needs a lookup service) and Export: Tab
+   reaches Close and returns to the button, Escape inside a cell editor
+   closes the message and keeps the edit.
+3. Deployments must now set `PRODUCTION_URL` (and optionally
+   `MAILING_LIST_EMAIL` / `MAILING_LIST_SITE`, `MAILER_SENDER`,
+   `SMTP_DOMAIN`).
