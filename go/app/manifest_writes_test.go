@@ -278,3 +278,41 @@ func manifestByName(t *testing.T, c *client, name string) string {
 	t.Fatalf("no manifest %q", name)
 	return ""
 }
+
+// TestManifestImportLimits checks MANIFEST_IMPORT_MAX_SIZE (413),
+// MANIFEST_IMPORT_MAX_ROWS (422) and the per-row messages ("Row N: ...").
+func TestManifestImportLimits(t *testing.T) {
+	srv, _, _ := uploadServer(t, "MANIFEST_IMPORT_MAX_SIZE=2000", "MANIFEST_IMPORT_MAX_ROWS=2")
+	c := newClient(t, srv)
+	c.signInAs(fixtureUsers["test_dso_1"])
+	tok := c.token()
+	hdr := []string{"X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "application/json", "Content-Type", "application/x-www-form-urlencoded"}
+	_, _, body, _ := c.raw(http.MethodPost, "/manifest/create", strings.NewReader("name=Limits"), hdr...)
+	var mf map[string]any
+	_ = json.Unmarshal([]byte(body), &mf)
+	m, _ := mf["id"].(string)
+	post := func(data, typ string) (int, string) {
+		mp, ct := multipartBody(t, [][2]string{{"data", data}, {"type", typ}, {"row", "1"}, {"delta", "0"}})
+		s, _, _, h := c.raw(http.MethodPost, "/manifest_item/bulk/create/"+m, mp, "X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "text/html", "Content-Type", ct)
+		return s, h.Get("X-Flash-Message")
+	}
+	if s, msg := post("dc_title\n"+strings.Repeat("x", 3000)+"\n", "csv"); s != http.StatusRequestEntityTooLarge {
+		t.Errorf("too large: %d %q", s, msg)
+	}
+	if s, msg := post("dc_title\na\nb\nc\n", "csv"); s != http.StatusUnprocessableEntity || !strings.Contains(msg, "more than 2 rows") {
+		t.Errorf("too many rows: %d %q", s, msg)
+	}
+	if s, msg := post(`[{"dc_title":"a"}, 7]`, "json"); s != http.StatusUnprocessableEntity || msg != "Row 2: not an object" {
+		t.Errorf("bad row: %d %q", s, msg)
+	}
+	if s, msg := post("dc_title\na\nb\n", "csv"); s != http.StatusOK {
+		t.Errorf("within limits: %d %q", s, msg)
+	}
+	// Only the posted data is read: a "src" naming a server path (or a
+	// URL), which ImportConcern#fetch_data would have read, is ignored.
+	mp, ct := multipartBody(t, [][2]string{{"src", "/etc/passwd"}, {"type", "csv"}})
+	s, _, body, _ := c.raw(http.MethodPost, "/manifest_item/bulk/create/"+m, mp, "X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "text/html", "Content-Type", ct)
+	if s == http.StatusOK || strings.Contains(body, "root:") {
+		t.Errorf("src import: %d %.200s", s, body)
+	}
+}

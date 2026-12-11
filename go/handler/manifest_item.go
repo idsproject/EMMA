@@ -58,6 +58,8 @@ func (h *ManifestItemHandler) Routes(r chi.Router, page func(action string) func
 		r.With(page("create")).Method(m, "/manifest_item/create/{manifest}", http.HandlerFunc(h.Create))
 		r.With(page("bulk_create")).Method(m, "/manifest_item/bulk/create/{manifest}", http.HandlerFunc(h.BulkCreate))
 		r.With(page("bulk_update")).Method(m, "/manifest_item/bulk/update/{manifest}", http.HandlerFunc(h.BulkUpdate))
+	}
+	for _, m := range []string{http.MethodPut, http.MethodPatch} {
 		r.With(page("bulk_fields")).Method(m, "/manifest_item/bulk/fields/{manifest}", http.HandlerFunc(h.BulkFields))
 	}
 	r.With(page("edit")).Get("/manifest_item/edit/{manifest}/{id}", h.NoPage)

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -159,9 +160,16 @@ func (app *Application) submitAuthorized(ctx context.Context, u cable.User, mani
 	return err == nil && owner.OrgID != nil && *owner.OrgID == *viewer.OrgID
 }
 
-// startCable runs the cable notification listener until ctx is done.
-func (app *Application) startCable(ctx context.Context) {
+// StartBackground starts the job queue workers and the cable notification
+// listener (until ctx is done; River is stopped separately).
+func (app *Application) StartBackground(ctx context.Context) error {
+	if app.River != nil {
+		if err := app.River.Start(ctx); err != nil {
+			return fmt.Errorf("start job queue: %w", err)
+		}
+	}
 	if app.cableListener != nil {
 		go app.cableListener.Listen(ctx)
 	}
+	return nil
 }
