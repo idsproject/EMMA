@@ -27,6 +27,9 @@ type FormInput struct {
 	// Submitters are the users a manager may assign as submitter (value,
 	// label); empty when the field is not shown.
 	Submitters [][2]string
+	// Lookup is the bibliographic lookup button (empty when no lookup
+	// service is enabled).
+	Lookup template.HTML
 }
 
 // dateTimeLocal is the datetime-local form value of a display time.
@@ -334,6 +337,7 @@ func (b *Builder) buttonTray(action string, in FormInput, top bool) template.HTM
 			// the uploader's DOM changes).
 			htmlx.El("div", htmlx.A("id", "upload-status", "class", "upload-status sr-only", "role", "status", "aria-live", "polite", "aria-atomic", "true")),
 			htmlx.El("div", htmlx.A("id", "upload-alert", "class", "upload-alert sr-only", "role", "alert")),
+			in.Lookup,
 		)
 	}
 	return htmlx.El("div", htmlx.A("class", "button-tray"), htmlx.Join("\n", parts...))

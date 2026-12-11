@@ -26,14 +26,14 @@ type Field struct {
 	Origin      string
 	Role        string
 	// Category is the field category ("bibliographic", "remediation").
-	Category string
-	Help        []string
-	Notes       string
-	NotesHTML   string
-	Ignored     bool
-	Required    bool
-	ReadOnly    bool
-	Array       bool
+	Category  string
+	Help      []string
+	Notes     string
+	NotesHTML string
+	Ignored   bool
+	Required  bool
+	ReadOnly  bool
+	Array     bool
 	// Only / Except are the :cond action lists.
 	Only   []string
 	Except []string

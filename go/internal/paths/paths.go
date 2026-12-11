@@ -400,3 +400,52 @@ func UploadRecords() string { return "/upload/records" }
 
 // FileDownload is file_download_path (GET /download/:id).
 func FileDownload(id string) string { return withID("/download", id) }
+
+// ===========================================================================
+// ManifestController and ManifestItemController (slice 6)
+// ===========================================================================
+
+// ManifestIndex is manifest_index_path (GET /manifest).
+func ManifestIndex() string { return "/manifest" }
+
+// ListAllManifest is list_all_manifest_path (GET /manifest/list_all).
+func ListAllManifest() string { return "/manifest/list_all" }
+
+// ListOrgManifest is list_org_manifest_path (GET /manifest/list_org).
+func ListOrgManifest() string { return "/manifest/list_org" }
+
+// ListOwnManifest is list_own_manifest_path (GET /manifest/list_own).
+func ListOwnManifest() string { return "/manifest/list_own" }
+
+// ShowSelectManifest is show_select_manifest_path (GET /manifest/show_select).
+func ShowSelectManifest() string { return "/manifest/show_select" }
+
+// EditSelectManifest is edit_select_manifest_path (GET /manifest/edit_select).
+func EditSelectManifest() string { return "/manifest/edit_select" }
+
+// DeleteSelectManifest is delete_select_manifest_path
+// (GET /manifest/delete_select).
+func DeleteSelectManifest() string { return "/manifest/delete_select" }
+
+// RemitSelectManifest is remit_select_manifest_path
+// (GET /manifest/remit_select).
+func RemitSelectManifest() string { return "/manifest/remit_select" }
+
+// ShowManifest is show_manifest_path (GET /manifest/show/:id).
+func ShowManifest(id string) string { return "/manifest/show/" + id }
+
+// EditManifest is edit_manifest_path (GET /manifest/edit/:id).
+func EditManifest(id string) string { return "/manifest/edit/" + id }
+
+// DeleteManifest is delete_manifest_path (GET /manifest/delete/:id).
+func DeleteManifest(id string) string { return "/manifest/delete/" + id }
+
+// DestroyManifest is destroy_manifest_path (DELETE /manifest/destroy/:id).
+func DestroyManifest(id string) string { return "/manifest/destroy/" + id }
+
+// RemitManifest is remit_manifest_path (GET /manifest/remit/:id).
+func RemitManifest(id string) string { return "/manifest/remit/" + id }
+
+// ManifestItemIndex is manifest_item_index_path
+// (GET /manifest_item/:manifest).
+func ManifestItemIndex(manifest string) string { return "/manifest_item/" + manifest }

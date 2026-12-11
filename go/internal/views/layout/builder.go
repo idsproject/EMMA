@@ -63,6 +63,9 @@ type Options struct {
 	// BodyClasses are classes appended to the page classes
 	// (LayoutHelper::PageClasses#append_page_classes).
 	BodyClasses []string
+	// Modals are page modal popups (the lookup and submission monitor
+	// dialogs), rendered after the footer.
+	Modals template.HTML
 }
 
 // Build returns the page model for content rendered within the layout.
@@ -77,6 +80,7 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 		Lang:    i18n.DefaultLocale,
 		Modal:   opt.Modal,
 		Content: content,
+		Modals:  opt.Modals,
 	}
 	debug := b.sessionDebug(r, user)
 	extra := []string{}

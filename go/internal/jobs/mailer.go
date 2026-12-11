@@ -88,19 +88,35 @@ func (d DirectDeliverer) DeliverLater(ctx context.Context, mailer, method string
 	return nil
 }
 
-// NewClient returns a River client working the MailerJob queue on pool.
-func NewClient(pool *pgxpool.Pool, sender mail.Sender, logger *slog.Logger) (*river.Client[pgx.Tx], error) {
+// NewClient returns a River client working the MailerJob queue on pool and,
+// with bulk, the LookupJob ("normal") and SubmitJob ("submit_normal")
+// queues.
+func NewClient(pool *pgxpool.Pool, sender mail.Sender, logger *slog.Logger, bulk *BulkDeps) (*river.Client[pgx.Tx], error) {
 	workers := river.NewWorkers()
 	if err := river.AddWorkerSafely(workers, &MailerWorker{Sender: sender}); err != nil {
 		return nil, fmt.Errorf("river workers: %w", err)
 	}
+	queues := map[string]river.QueueConfig{MailerQueue: {MaxWorkers: 5}}
+	if bulk != nil {
+		if err := river.AddWorkerSafely(workers, &LookupWorker{Deps: bulk}); err != nil {
+			return nil, fmt.Errorf("river workers: %w", err)
+		}
+		if err := river.AddWorkerSafely(workers, &SubmitWorker{Deps: bulk}); err != nil {
+			return nil, fmt.Errorf("river workers: %w", err)
+		}
+		queues[NormalQueue] = river.QueueConfig{MaxWorkers: 10}
+		queues[SubmitQueue] = river.QueueConfig{MaxWorkers: 5}
+	}
 	client, err := river.NewClient(riverpgxv5.New(pool), &river.Config{
 		Logger:  logger,
-		Queues:  map[string]river.QueueConfig{MailerQueue: {MaxWorkers: 5}},
+		Queues:  queues,
 		Workers: workers,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("river client: %w", err)
+	}
+	if bulk != nil {
+		bulk.Client = client
 	}
 	return client, nil
 }

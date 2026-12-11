@@ -476,3 +476,15 @@ func (m *ManifestItemModel) Validate(ctx context.Context, it *ManifestItem) erro
 	}
 	return nil
 }
+
+// AssignNormalized assigns values that are normalized already (the result
+// of Normalizer.Normalize, field_error included).
+func (m *ManifestItemModel) AssignNormalized(it *ManifestItem, norm *manifest.Values) error {
+	for _, k := range norm.Keys() {
+		v, _ := norm.Get(k)
+		if err := SetItemValue(it, k, storable(v)); err != nil {
+			return err
+		}
+	}
+	return nil
+}

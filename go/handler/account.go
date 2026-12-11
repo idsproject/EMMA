@@ -482,7 +482,8 @@ func (h *AccountHandler) renderShow(w http.ResponseWriter, r *http.Request, id *
 			Texts:   h.Accounts.Texts("show"),
 			Details: h.Store.ConfigTerm(nil, "account", "details", "title"),
 			Pairs:   h.Accounts.NewPairs(id, row),
-			After:   h.uploadsSection(r, id, "account", data.UploadQuery{User: &u.ID}, paths.ListAllUpload()+"?user="+strconv.FormatInt(u.ID, 10)),
+			After: templ.Join(h.uploadsSection(r, id, "account", data.UploadQuery{User: &u.ID}, paths.ListAllUpload()+"?user="+strconv.FormatInt(u.ID, 10)),
+				h.manifestsSection(r, "account", data.ManifestQuery{User: &u.ID}, paths.ListOwnManifest())),
 			Actions: h.Accounts.ActionLinks(id, web.RouteOf(r).Action),
 		}
 		h.render(w, r, http.StatusOK, id, title, account.Show(page))

@@ -186,6 +186,9 @@ type Page struct {
 	Search         template.HTML
 	Analytics      *Analytics
 	Content        templ.Component
+	// Modals are the page modal popups placed after the footer
+	// (LayoutHelper::Overlay#page_modals).
+	Modals template.HTML
 }
 
 var reCSSUnsafe = regexp.MustCompile(`[^a-zA-Z_0-9-]`)

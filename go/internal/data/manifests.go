@@ -29,7 +29,16 @@ type ManifestModel struct {
 	Items *ManifestItemModel
 	// Now returns the current time (tests); nil is time.Now.
 	Now func() time.Time
+	// MinFileSize is FILE_UPLOAD_MIN_SIZE: save_changes! validates the
+	// uploaded files (Record::Uploadable#attached_file_valid?).
+	MinFileSize int64
 }
+
+// FileTooSmallError is the validation failure of an uploaded file below
+// the minimum size.
+type FileTooSmallError struct{}
+
+func (FileTooSmallError) Error() string { return "Validation failed: File too small to be a valid file" }
 
 func (m ManifestModel) q() (*dbgen.Queries, error) {
 	if m.DB == nil {
@@ -252,6 +261,13 @@ func (m ManifestModel) SaveChanges(ctx context.Context, mf *Manifest) error {
 			}
 			if it.Backup != nil {
 				it.Backup = nil
+			}
+			if fd := manifest.FileUploadData(ItemFileData(it)); fd != nil && m.MinFileSize > 0 {
+				if md, ok := fd["metadata"].(map[string]any); ok {
+					if sz, ok := md["size"].(float64); ok && int64(sz) < m.MinFileSize {
+						return FileTooSmallError{}
+					}
+				}
 			}
 			m.Items.Revalidate(it, manifest.AllStatus)
 			if err := m.Items.write(ctx, tx, it); err != nil {

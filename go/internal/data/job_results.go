@@ -3,9 +3,11 @@ package data
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -109,4 +111,25 @@ func (m JobResultModel) Column(ctx context.Context, jobID pgtype.UUID, column st
 		return r.Diagnostic, nil
 	}
 	return r.Output, nil
+}
+
+// FinishBatchWorker records a finished worker job in the batch record
+// (output {"batch": [ids], "done": [ids]}) and reports whether it was the
+// last one; a worker counted already (a retry) is not counted again.
+func (m JobResultModel) FinishBatchWorker(ctx context.Context, batchID pgtype.UUID, worker string) (bool, error) {
+	if m.DB == nil {
+		return false, ErrNoDatabase
+	}
+	var last bool
+	err := m.DB.QueryRow(ctx, `UPDATE job_results
+		SET output = jsonb_set(output, '{done}', (output->'done') || to_jsonb($2::text)), updated_at = now()
+		WHERE active_job_id = $1 AND output ? 'batch' AND NOT (output->'done' ? $2::text)
+		RETURNING jsonb_array_length(output->'done') >= jsonb_array_length(output->'batch')`, batchID, worker).Scan(&last)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("finish batch worker: %w", err)
+	}
+	return last, nil
 }

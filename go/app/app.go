@@ -27,6 +27,7 @@ import (
 	"github.com/idsproject/emma/internal/auth/oidc"
 	"github.com/idsproject/emma/internal/auth/ratelimit"
 	"github.com/idsproject/emma/internal/authz"
+	"github.com/idsproject/emma/internal/cable"
 	"github.com/idsproject/emma/internal/config"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/gateway"
@@ -68,8 +69,15 @@ type Application struct {
 	Orgs      *handler.OrgDeps
 	Search    *handler.SearchDeps
 	Uploads   *handler.UploadDeps
-	// River works the job queues (MailerJob); nil without a database.
+	Manifests *handler.ManifestDeps
+	// River works the job queues (MailerJob, LookupJob, SubmitJob); nil
+	// without a database.
 	River *river.Client[pgx.Tx]
+	// bulk are the LookupJob / SubmitJob dependencies (completed by
+	// newManifestDeps after the River client exists).
+	bulk *jobs.BulkDeps
+	// cableListener delivers cable broadcasts of other processes.
+	cableListener *cable.PGBroadcaster
 	Wg    sync.WaitGroup
 }
 
@@ -125,6 +133,7 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 		logger.Warn("EMMA_TEST_SIGN_IN is enabled (DEPLOYMENT=local)")
 	}
 	app.Auth = app.newAuthDeps(time.Now())
+	app.bulk = &jobs.BulkDeps{Logger: logger}
 	if app.Orgs, err = app.newOrgDeps(pool); err != nil {
 		return nil, err
 	}
@@ -132,6 +141,7 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 	if app.Uploads, err = app.newUploadDeps(context.Background()); err != nil {
 		return nil, err
 	}
+	app.Manifests = app.newManifestDeps()
 	return app, nil
 }
 
@@ -147,7 +157,7 @@ func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error)
 	}
 	var deliver jobs.Deliverer = jobs.DirectDeliverer{Sender: app.Auth.Mailer}
 	if pool != nil {
-		client, err := jobs.NewClient(pool, app.Auth.Mailer, app.Logger)
+		client, err := jobs.NewClient(pool, app.Auth.Mailer, app.Logger, app.bulk)
 		if err != nil {
 			return nil, err
 		}

@@ -28,6 +28,9 @@ func (app *Application) serve() error {
 			return err
 		}
 	}
+	cableCtx, stopCable := context.WithCancel(context.Background())
+	defer stopCable()
+	app.startCable(cableCtx)
 
 	shutdownError := make(chan error)
 

@@ -20,6 +20,9 @@ templ Application(p *Page) {
 				}
 			</main>
 			@footer(p)
+			if p.Modals != "" {
+				@templ.Raw(string(p.Modals))
+			}
 			<button type="button" aria-hidden="true" class="scroll-to-top hidden" title={ p.ScrollTitle } aria-label={ p.ScrollTitle }><span aria-hidden="true" class="symbol">{ p.ScrollSymbol }</span></button>
 			@skipNav(p.SkipNav)
 			if p.Analytics != nil {
