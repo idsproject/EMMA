@@ -1,0 +1,705 @@
+[
+  {
+    "input": {},
+    "output": {
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "A title"
+    },
+    "output": {
+      "dc_title": "A title",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "Title": "Key norm title",
+      "dc_creator": "Smith, John; Doe, Jane"
+    },
+    "output": {
+      "dc_creator": "Smith, John;\nDoe, Jane",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "  spaced  ",
+      "dc_identifier": "isbn:9780000000002\nissn:1234-5678",
+      "dc_subject": "a; b;c"
+    },
+    "output": {
+      "dc_title": "spaced",
+      "dc_identifier": "isbn:9780000000002;\nissn:1234-5678",
+      "dc_subject": "a;\nb;\nc",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_publicationDate": "Jan 02, 2010",
+      "rem_remediationDate": "April 18, 1960",
+      "dcterms_dateAccepted": "2020-05-06"
+    },
+    "output": {
+      "emma_publicationDate": "2010-01-02",
+      "dcterms_dateAccepted": "2020-05-06",
+      "rem_remediationDate": "1960-04-18",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "need_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_publicationDate": "not a date"
+    },
+    "output": {
+      "emma_publicationDate": "not a date",
+      "repository": "emma",
+      "field_error": {
+        "emma_publicationDate": {
+          "not a date": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_publicationDate": "2010"
+    },
+    "output": {
+      "emma_publicationDate": "2010",
+      "repository": "emma",
+      "field_error": {
+        "emma_publicationDate": {
+          "2010": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_publicationDate": "05/06/2021"
+    },
+    "output": {
+      "emma_publicationDate": "2021-06-05",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dcterms_dateCopyright": "1849"
+    },
+    "output": {
+      "dcterms_dateCopyright": "1849",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dcterms_dateCopyright": 1849
+    },
+    "output": {
+      "dcterms_dateCopyright": "1849",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dcterms_dateCopyright": "2001-02-03"
+    },
+    "output": {
+      "dcterms_dateCopyright": "2001",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dcterms_dateCopyright": "circa 1900"
+    },
+    "output": {
+      "dcterms_dateCopyright": "circa 1900",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_language": "eng"
+    },
+    "output": {
+      "dc_language": [
+        "eng"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_language": [
+        "English",
+        "fre"
+      ]
+    },
+    "output": {
+      "dc_language": [
+        "eng",
+        "fre"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_language": "xyzzy"
+    },
+    "output": {
+      "dc_language": [
+        "xyzzy"
+      ],
+      "repository": "emma",
+      "field_error": {
+        "dc_language": {
+          "xyzzy": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_language": "eng\nspa"
+    },
+    "output": {
+      "dc_language": [
+        "eng",
+        "spa"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_format": "epub"
+    },
+    "output": {
+      "dc_format": "epub",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_format": "EPUB"
+    },
+    "output": {
+      "dc_format": "epub",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_format": "bogus"
+    },
+    "output": {
+      "dc_format": "bogus",
+      "repository": "emma",
+      "field_error": {
+        "dc_format": {
+          "bogus": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "rem_complete": "true"
+    },
+    "output": {
+      "rem_complete": "true",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_bib",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "rem_complete": "false"
+    },
+    "output": {
+      "rem_complete": "false",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_bib",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "rem_complete": false
+    },
+    "output": {
+      "rem_complete": "false",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_bib",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "rem_complete": "maybe"
+    },
+    "output": {
+      "rem_complete": "maybe",
+      "repository": "emma",
+      "field_error": {
+        "rem_complete": {
+          "maybe": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_formatFeature": "tts; human"
+    },
+    "output": {
+      "emma_formatFeature": [
+        "tts",
+        "human"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "emma_formatFeature": [
+        "tts",
+        "bogus"
+      ]
+    },
+    "output": {
+      "emma_formatFeature": [
+        "tts",
+        "bogus"
+      ],
+      "repository": "emma",
+      "field_error": {
+        "emma_formatFeature": {
+          "bogus": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "file_data": "file_a.txt"
+    },
+    "output": {
+      "file_data": {
+        "name": "file_a.txt"
+      },
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "name_only",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "file_data": "https://example.com/x.pdf"
+    },
+    "output": {
+      "file_data": {
+        "url": "https://example.com/x.pdf"
+      },
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "url_only",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "file_data": "{\"name\":\"y.txt\"}"
+    },
+    "output": {
+      "file_data": {
+        "name": "y.txt"
+      },
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "name_only",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "file_data": {
+        "id": "abc.pdf",
+        "storage": "cache",
+        "metadata": {
+          "filename": "x.pdf",
+          "size": 3,
+          "mime_type": "application/pdf"
+        }
+      }
+    },
+    "output": {
+      "file_data": {
+        "id": "abc.pdf",
+        "storage": "cache",
+        "metadata": {
+          "filename": "x.pdf",
+          "size": 3,
+          "mime_type": "application/pdf"
+        }
+      },
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "complete",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "file_data": {
+        "name": "z.txt"
+      },
+      "dc_title": "T",
+      "dc_creator": "C",
+      "dc_language": "eng",
+      "dc_type": "text",
+      "dc_format": "epub",
+      "rem_complete": true,
+      "rem_coverage": "all",
+      "rem_status": "remediated",
+      "rem_comments": "c"
+    },
+    "output": {
+      "file_data": {
+        "name": "z.txt"
+      },
+      "dc_title": "T",
+      "dc_creator": "C",
+      "dc_language": [
+        "eng"
+      ],
+      "dc_type": "text",
+      "dc_format": "epub",
+      "rem_complete": "true",
+      "rem_coverage": "all",
+      "rem_status": "remediated",
+      "rem_comments": "c",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "name_only",
+      "data_status": "minimal",
+      "ready_status": "ready"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "T",
+      "dc_creator": "C",
+      "dc_language": "eng",
+      "dc_type": "text",
+      "dc_format": "epub",
+      "dc_publisher": "P",
+      "rem_complete": true,
+      "rem_coverage": "all",
+      "rem_status": "remediated",
+      "rem_comments": "c",
+      "rem_source": "publisher"
+    },
+    "output": {
+      "dc_title": "T",
+      "dc_publisher": "P",
+      "dc_creator": "C",
+      "dc_language": [
+        "eng"
+      ],
+      "dc_type": "text",
+      "dc_format": "epub",
+      "rem_source": "publisher",
+      "rem_complete": "true",
+      "rem_coverage": "all",
+      "rem_status": "remediated",
+      "rem_comments": "c",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "complete",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "T",
+      "rem_status": "remediated"
+    },
+    "output": {
+      "dc_title": "T",
+      "rem_status": "remediated",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "need_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "rem_status": "remediated",
+      "rem_comments": "c"
+    },
+    "output": {
+      "rem_status": "remediated",
+      "rem_comments": "c",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_bib",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "T",
+      "dc_creator": "C",
+      "dc_language": "eng",
+      "dc_type": "text",
+      "dc_format": "epub",
+      "rem_complete": true,
+      "rem_coverage": "x",
+      "rem_status": "remediated",
+      "rem_comments": "c"
+    },
+    "output": {
+      "dc_title": "T",
+      "dc_creator": "C",
+      "dc_language": [
+        "eng"
+      ],
+      "dc_type": "text",
+      "dc_format": "epub",
+      "rem_complete": "true",
+      "rem_coverage": "x",
+      "rem_status": "remediated",
+      "rem_comments": "c",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "minimal",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_title": "",
+      "dc_creator": null
+    },
+    "output": {
+      "dc_title": null,
+      "dc_creator": null,
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "bogus_column": "x",
+      "dc_title": "kept"
+    },
+    "output": {
+      "dc_title": "kept",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_language[]": [
+        "eng"
+      ]
+    },
+    "output": {
+      "dc_language": [
+        "eng"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "s_accessibilityFeature": "index; MathML",
+      "s_accessMode": "textual"
+    },
+    "output": {
+      "s_accessibilityFeature": [
+        "index",
+        "MathML"
+      ],
+      "s_accessMode": [
+        "textual"
+      ],
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_bib",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "dc_rights": "creativeCommons",
+      "dc_type": "Text"
+    },
+    "output": {
+      "dc_rights": "creativeCommons",
+      "dc_type": "text",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "no_rem",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "bib_seriesType": "journal",
+      "rem_textQuality": "rekeyed",
+      "rem_source": "bogus"
+    },
+    "output": {
+      "bib_seriesType": "journal",
+      "rem_source": "bogus",
+      "rem_textQuality": "rekeyed",
+      "repository": "emma",
+      "field_error": {
+        "rem_source": {
+          "bogus": "illegal value"
+        }
+      },
+      "file_status": "missing",
+      "data_status": "invalid",
+      "ready_status": "missing"
+    }
+  },
+  {
+    "input": {
+      "row": "3",
+      "delta": "1",
+      "editing": "true"
+    },
+    "output": {
+      "row": 3,
+      "delta": 1,
+      "editing": "true",
+      "repository": "emma",
+      "field_error": {},
+      "file_status": "missing",
+      "data_status": "missing",
+      "ready_status": "missing"
+    }
+  }
+]

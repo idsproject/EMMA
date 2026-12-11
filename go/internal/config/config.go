@@ -64,29 +64,31 @@ const (
 // NewVariables lists the environment variables introduced by the Go service,
 // with their defaults (empty means unset).
 var NewVariables = map[string]string{
-	"ACE_ENABLED":           "false",
-	"BV_ENABLED":            "false",
-	"CONTACT_EMAIL":         "", // replaces en.emma.contact.email (and HELP_EMAIL)
-	"CROSSREF_ENABLED":      "false",
-	"DB_URL":                "",
-	"EMMA_INDEX_URL":        "",
-	"EMMA_TEST_SIGN_IN":     "false",
-	"ENROLL_EMAIL":          "", // replaces en.emma.enroll.email
-	"GATEWAY_SHARED_SECRET": "",
-	"GOOGLE_ENABLED":        "false",
-	"IA_ENABLED":            "false", // replaces IA_DOWNLOADS_SUPPORTED
-	"MD_ENABLED":            "false",
-	"MIGRATIONS_DIR":        DefaultMigrationsDir,
-	"OIDC_CLIENT_ID":        "",
-	"OIDC_CLIENT_SECRET":    "",
-	"OIDC_ENABLED":          "false", // replaces SHIBBOLETH
-	"OIDC_ISSUER_URL":       DefaultOIDCIssuerURL,
-	"PRODUCTION_URL":        DefaultProductionURL,
-	"PROJECT_SITE_URL":      "",
-	"SERVERPORT":            DefaultServerPort,
-	"STAGING_URL":           DefaultStagingURL,
-	"UPLOAD_MAX_SIZE":       "1073741824",
-	"WORLDCAT_ENABLED":      "false",
+	"ACE_ENABLED":              "false",
+	"BV_ENABLED":               "false",
+	"CONTACT_EMAIL":            "", // replaces en.emma.contact.email (and HELP_EMAIL)
+	"CROSSREF_ENABLED":         "false",
+	"DB_URL":                   "",
+	"EMMA_INDEX_URL":           "",
+	"EMMA_TEST_SIGN_IN":        "false",
+	"ENROLL_EMAIL":             "", // replaces en.emma.enroll.email
+	"GATEWAY_SHARED_SECRET":    "",
+	"GOOGLE_ENABLED":           "false",
+	"IA_ENABLED":               "false", // replaces IA_DOWNLOADS_SUPPORTED
+	"MANIFEST_IMPORT_MAX_ROWS": "1000",
+	"MANIFEST_IMPORT_MAX_SIZE": "10485760",
+	"MD_ENABLED":               "false",
+	"MIGRATIONS_DIR":           DefaultMigrationsDir,
+	"OIDC_CLIENT_ID":           "",
+	"OIDC_CLIENT_SECRET":       "",
+	"OIDC_ENABLED":             "false", // replaces SHIBBOLETH
+	"OIDC_ISSUER_URL":          DefaultOIDCIssuerURL,
+	"PRODUCTION_URL":           DefaultProductionURL,
+	"PROJECT_SITE_URL":         "",
+	"SERVERPORT":               DefaultServerPort,
+	"STAGING_URL":              DefaultStagingURL,
+	"UPLOAD_MAX_SIZE":          "1073741824",
+	"WORLDCAT_ENABLED":         "false",
 }
 
 // Config is the resolved service configuration.
@@ -151,6 +153,23 @@ type Config struct {
 	ServiceUnavailable bool
 
 	Upload UploadConfig
+
+	// Manifest holds the bulk submission (slice 6) settings.
+	Manifest ManifestConfig
+}
+
+// ManifestConfig holds the manifest import limits (new in the Go service:
+// imported CSV/JSON data is untrusted) and the job/cable debug switches.
+type ManifestConfig struct {
+	// ImportMaxSize is MANIFEST_IMPORT_MAX_SIZE: the largest import body
+	// (bytes) of /manifest_item/bulk/create|update.
+	ImportMaxSize int64
+	// ImportMaxRows is MANIFEST_IMPORT_MAX_ROWS: the most rows one import
+	// may add.
+	ImportMaxRows int
+	// DebugCable is DEBUG_CABLE; DebugJob is DEBUG_JOB.
+	DebugCable bool
+	DebugJob   bool
 }
 
 // UploadConfig holds the upload (slice 5) settings: Shrine storage, file
@@ -322,6 +341,18 @@ func Load(store *i18n.Store, environ []string, buildVersion string) (*Config, er
 		RecaptchaSecretKey:  envMap["RECAPTCHA_SECRET_KEY"],
 		RecaptchaVersion:    ev.Int("RECAPTCHA_VERSION", 0),
 		Upload:              loadUpload(ev, envMap, deployment),
+		Manifest: ManifestConfig{
+			ImportMaxSize: int64(ev.Int("MANIFEST_IMPORT_MAX_SIZE", 10485760)),
+			ImportMaxRows: ev.Int("MANIFEST_IMPORT_MAX_ROWS", 1000),
+			DebugCable:    ev.Bool("DEBUG_CABLE", false),
+			DebugJob:      ev.Bool("DEBUG_JOB", false),
+		},
+	}
+	if cfg.Manifest.ImportMaxSize <= 0 {
+		cfg.Manifest.ImportMaxSize = 10485760
+	}
+	if cfg.Manifest.ImportMaxRows <= 0 {
+		cfg.Manifest.ImportMaxRows = 1000
 	}
 	if cfg.Deployment == Local {
 		if cfg.ContactEmail == "" {

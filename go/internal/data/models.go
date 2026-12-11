@@ -25,18 +25,27 @@ type Models struct {
 	Enrollments EnrollmentModel
 	SearchCalls SearchCallModel
 	Uploads     UploadModel
+	// Manifests and ManifestItems are the bulk submission tables
+	// (ManifestItems is shared with Manifests.Items).
+	Manifests     ManifestModel
+	ManifestItems *ManifestItemModel
+	JobResults    JobResultModel
 }
 
 // NewModels returns a [Models] whose every model shares the given connection
 // pool.
 func NewModels(db *pgxpool.Pool) Models {
+	items := &ManifestItemModel{DB: db}
 	return Models{
-		DB:          db,
-		Users:       UserModel{DB: db},
-		Orgs:        OrgModel{DB: db},
-		Enrollments: EnrollmentModel{DB: db},
-		SearchCalls: SearchCallModel{DB: db},
-		Uploads:     UploadModel{DB: db},
+		DB:            db,
+		Users:         UserModel{DB: db},
+		Orgs:          OrgModel{DB: db},
+		Enrollments:   EnrollmentModel{DB: db},
+		SearchCalls:   SearchCallModel{DB: db},
+		Uploads:       UploadModel{DB: db},
+		Manifests:     ManifestModel{DB: db, Items: items},
+		ManifestItems: items,
+		JobResults:    JobResultModel{DB: db},
 	}
 }
 

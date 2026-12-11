@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifests>
+  <timestamp>2026-12-11T08:47:56-05:00</timestamp>
+  <count>11</count>
+<manifest id="0c354c08-54ac-5f17-b295-ffd34d045230">
+  <name>Manifest A by test_staff_1</name>
+  <user_id>380014280</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="4b4387f3-0755-5de4-a5a6-ffd36b4a40f5">
+  <name>Manifest A by test_dso_1</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="4c627968-8c2f-521c-a7ad-0284a8cf591f">
+  <name>Manifest A by test_man_1</name>
+  <user_id>24171783</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="d789f3df-75b6-566c-912b-102409b79052">
+  <name>Manifest B by test_staff_1</name>
+  <user_id>380014280</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="11f14f15-fe6f-5295-9c6f-26932ae68972">
+  <name>Manifest B by test_dso_1</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="faa3fc98-032e-57f5-9663-c59a4bbc4591">
+  <name>Manifest B by test_man_1</name>
+  <user_id>24171783</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="e043b4fa-7065-5b62-b2eb-613aa47e6d29">
+  <name>Sample from CSV data</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="5c9ef7cb-8c94-5df0-8168-aaa47e3d5da2">
+  <name>Example manifest</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="41a65279-b12b-52d8-8d9a-ebd1e6bb5c8c">
+  <name>Example manifest for editing</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="c1799bca-faa5-5e44-8650-aabb35eab177">
+  <name>Example manifest for deleting</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="e671f8d4-5664-5ec6-86d5-382f3e22e471">
+  <name>Example manifest for remit</name>
+  <user_id>934429272</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+</manifests>

@@ -1,0 +1,612 @@
+anonymous	GET	/manifest	302	/users/sign_in
+anonymous	GET	/manifest.json	401	
+anonymous	GET	/manifest.xml	401	
+anonymous	GET	/manifest/index	302	/users/sign_in
+anonymous	GET	/manifest/index.json	401	
+anonymous	GET	/manifest/index.xml	401	
+anonymous	GET	/manifest/list_all	302	/users/sign_in
+anonymous	GET	/manifest/list_all.json	401	
+anonymous	GET	/manifest/list_all.xml	401	
+anonymous	GET	/manifest/list_org	302	/users/sign_in
+anonymous	GET	/manifest/list_org.json	401	
+anonymous	GET	/manifest/list_org.xml	401	
+anonymous	GET	/manifest/list_own	302	/users/sign_in
+anonymous	GET	/manifest/list_own.json	401	
+anonymous	GET	/manifest/list_own.xml	401	
+anonymous	GET	/manifest/show_select	302	/users/sign_in
+anonymous	GET	/manifest/show_select.json	401	
+anonymous	GET	/manifest/show_select.xml	401	
+anonymous	GET	/manifest/edit_select	302	/users/sign_in
+anonymous	GET	/manifest/edit_select.json	401	
+anonymous	GET	/manifest/edit_select.xml	401	
+anonymous	GET	/manifest/delete_select	302	/users/sign_in
+anonymous	GET	/manifest/delete_select.json	401	
+anonymous	GET	/manifest/delete_select.xml	401	
+anonymous	GET	/manifest/remit_select	302	/users/sign_in
+anonymous	GET	/manifest/remit_select.json	401	
+anonymous	GET	/manifest/remit_select.xml	401	
+anonymous	GET	/manifest/show	302	/users/sign_in
+anonymous	GET	/manifest/show.json	401	
+anonymous	GET	/manifest/show.xml	401	
+anonymous	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+anonymous	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	302	/users/sign_in
+anonymous	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	401	
+anonymous	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	401	
+anonymous	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/users/sign_in
+anonymous	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+anonymous	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+anonymous	GET	/manifest/new	302	/users/sign_in
+anonymous	GET	/manifest/new.json	401	
+anonymous	GET	/manifest/new.xml	401	
+anonymous	GET	/manifest/edit	302	/users/sign_in
+anonymous	GET	/manifest/edit.json	401	
+anonymous	GET	/manifest/edit.xml	401	
+anonymous	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+anonymous	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/users/sign_in
+anonymous	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+anonymous	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+anonymous	GET	/manifest/delete	302	/users/sign_in
+anonymous	GET	/manifest/delete.json	401	
+anonymous	GET	/manifest/delete.xml	401	
+anonymous	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+anonymous	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/users/sign_in
+anonymous	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+anonymous	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+anonymous	GET	/manifest/remit	302	/users/sign_in
+anonymous	GET	/manifest/remit.json	401	
+anonymous	GET	/manifest/remit.xml	401	
+anonymous	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+anonymous	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/users/sign_in
+anonymous	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+anonymous	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+anonymous	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+anonymous	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+anonymous	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	302	/users/sign_in
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	401	
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	401	
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	302	/users/sign_in
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	401	
+anonymous	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	401	
+anonymous	GET	/manifest/list_own?page=2	302	/users/sign_in
+anonymous	GET	/manifest/list_own.json?page=2	401	
+anonymous	GET	/manifest/list_own.xml?page=2	401	
+anonymous	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	302	/users/sign_in
+anonymous	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	401	
+anonymous	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	401	
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+anonymous	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/users/sign_in
+anonymous	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+anonymous	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	302	/users/sign_in
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	401	
+anonymous	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	401	
+anonymous	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	302	/users/sign_in
+anonymous	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	401	
+anonymous	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	401	
+anonymous	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	302	/users/sign_in
+anonymous	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	401	
+anonymous	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	401	
+anonymous	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/users/sign_in
+anonymous	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+anonymous	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+test_guest_1	GET	/manifest	302	/manifest/list_own
+test_guest_1	GET	/manifest.json	302	/manifest/list_own.json
+test_guest_1	GET	/manifest.xml	302	/manifest/list_own.xml
+test_guest_1	GET	/manifest/index	302	/manifest/list_own
+test_guest_1	GET	/manifest/index.json	302	/manifest/list_own.json
+test_guest_1	GET	/manifest/index.xml	302	/manifest/list_own.xml
+test_guest_1	GET	/manifest/list_all	302	/
+test_guest_1	GET	/manifest/list_all.json	401	
+test_guest_1	GET	/manifest/list_all.xml	401	
+test_guest_1	GET	/manifest/list_org	200	
+test_guest_1	GET	/manifest/list_org.json	200	
+test_guest_1	GET	/manifest/list_org.xml	200	
+test_guest_1	GET	/manifest/list_own	200	
+test_guest_1	GET	/manifest/list_own.json	200	
+test_guest_1	GET	/manifest/list_own.xml	200	
+test_guest_1	GET	/manifest/show_select	200	
+test_guest_1	GET	/manifest/show_select.json	404	
+test_guest_1	GET	/manifest/show_select.xml	404	
+test_guest_1	GET	/manifest/edit_select	302	/
+test_guest_1	GET	/manifest/edit_select.json	401	
+test_guest_1	GET	/manifest/edit_select.xml	401	
+test_guest_1	GET	/manifest/delete_select	302	/
+test_guest_1	GET	/manifest/delete_select.json	401	
+test_guest_1	GET	/manifest/delete_select.xml	401	
+test_guest_1	GET	/manifest/remit_select	302	/
+test_guest_1	GET	/manifest/remit_select.json	401	
+test_guest_1	GET	/manifest/remit_select.xml	401	
+test_guest_1	GET	/manifest/show	302	/manifest/show_select
+test_guest_1	GET	/manifest/show.json	302	/manifest/show_select
+test_guest_1	GET	/manifest/show.xml	302	/manifest/show_select
+test_guest_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_guest_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_guest_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_guest_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	200	
+test_guest_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	200	
+test_guest_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	200	
+test_guest_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_guest_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_guest_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_guest_1	GET	/manifest/new	302	/
+test_guest_1	GET	/manifest/new.json	401	
+test_guest_1	GET	/manifest/new.xml	401	
+test_guest_1	GET	/manifest/edit	302	/
+test_guest_1	GET	/manifest/edit.json	401	
+test_guest_1	GET	/manifest/edit.xml	401	
+test_guest_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/
+test_guest_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+test_guest_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+test_guest_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/
+test_guest_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+test_guest_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+test_guest_1	GET	/manifest/delete	302	/
+test_guest_1	GET	/manifest/delete.json	401	
+test_guest_1	GET	/manifest/delete.xml	401	
+test_guest_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/
+test_guest_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+test_guest_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+test_guest_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/
+test_guest_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+test_guest_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+test_guest_1	GET	/manifest/remit	302	/
+test_guest_1	GET	/manifest/remit.json	401	
+test_guest_1	GET	/manifest/remit.xml	401	
+test_guest_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/
+test_guest_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+test_guest_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+test_guest_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	302	/
+test_guest_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	401	
+test_guest_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	401	
+test_guest_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_guest_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_guest_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	302	/
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	401	
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	401	
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	302	/
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	401	
+test_guest_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	401	
+test_guest_1	GET	/manifest/list_own?page=2	200	
+test_guest_1	GET	/manifest/list_own.json?page=2	200	
+test_guest_1	GET	/manifest/list_own.xml?page=2	200	
+test_guest_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	404	
+test_guest_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	404	
+test_guest_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	404	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_guest_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_guest_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_guest_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_guest_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_guest_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_guest_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_guest_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_guest_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	200	
+test_guest_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	200	
+test_guest_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	200	
+test_guest_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	302	/
+test_guest_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	401	
+test_guest_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	401	
+test_staff_1	GET	/manifest	302	/manifest/list_own
+test_staff_1	GET	/manifest.json	302	/manifest/list_own.json
+test_staff_1	GET	/manifest.xml	302	/manifest/list_own.xml
+test_staff_1	GET	/manifest/index	302	/manifest/list_own
+test_staff_1	GET	/manifest/index.json	302	/manifest/list_own.json
+test_staff_1	GET	/manifest/index.xml	302	/manifest/list_own.xml
+test_staff_1	GET	/manifest/list_all	302	/
+test_staff_1	GET	/manifest/list_all.json	401	
+test_staff_1	GET	/manifest/list_all.xml	401	
+test_staff_1	GET	/manifest/list_org	200	
+test_staff_1	GET	/manifest/list_org.json	200	
+test_staff_1	GET	/manifest/list_org.xml	200	
+test_staff_1	GET	/manifest/list_own	200	
+test_staff_1	GET	/manifest/list_own.json	200	
+test_staff_1	GET	/manifest/list_own.xml	200	
+test_staff_1	GET	/manifest/show_select	200	
+test_staff_1	GET	/manifest/show_select.json	404	
+test_staff_1	GET	/manifest/show_select.xml	404	
+test_staff_1	GET	/manifest/edit_select	200	
+test_staff_1	GET	/manifest/edit_select.json	404	
+test_staff_1	GET	/manifest/edit_select.xml	404	
+test_staff_1	GET	/manifest/delete_select	200	
+test_staff_1	GET	/manifest/delete_select.json	404	
+test_staff_1	GET	/manifest/delete_select.xml	404	
+test_staff_1	GET	/manifest/remit_select	200	
+test_staff_1	GET	/manifest/remit_select.json	404	
+test_staff_1	GET	/manifest/remit_select.xml	404	
+test_staff_1	GET	/manifest/show	302	/manifest/show_select
+test_staff_1	GET	/manifest/show.json	302	/manifest/show_select
+test_staff_1	GET	/manifest/show.xml	302	/manifest/show_select
+test_staff_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_staff_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_staff_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	200	
+test_staff_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	200	
+test_staff_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	200	
+test_staff_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_staff_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_staff_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_staff_1	GET	/manifest/new	200	
+test_staff_1	GET	/manifest/new.json	404	
+test_staff_1	GET	/manifest/new.xml	404	
+test_staff_1	GET	/manifest/edit	302	/manifest/edit_select
+test_staff_1	GET	/manifest/edit.json	302	/manifest/edit_select
+test_staff_1	GET	/manifest/edit.xml	302	/manifest/edit_select
+test_staff_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_staff_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_staff_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_staff_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_staff_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_staff_1	GET	/manifest/delete	302	/manifest/delete_select
+test_staff_1	GET	/manifest/delete.json	302	/manifest/delete_select
+test_staff_1	GET	/manifest/delete.xml	302	/manifest/delete_select
+test_staff_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_staff_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_staff_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_staff_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_staff_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_staff_1	GET	/manifest/remit	302	/manifest/remit_select
+test_staff_1	GET	/manifest/remit.json	302	/manifest/remit_select
+test_staff_1	GET	/manifest/remit.xml	302	/manifest/remit_select
+test_staff_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_staff_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_staff_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_staff_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_staff_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_staff_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_staff_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_staff_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	200	
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	200	
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	200	
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	200	
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	200	
+test_staff_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	200	
+test_staff_1	GET	/manifest/list_own?page=2	200	
+test_staff_1	GET	/manifest/list_own.json?page=2	200	
+test_staff_1	GET	/manifest/list_own.xml?page=2	200	
+test_staff_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	404	
+test_staff_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	404	
+test_staff_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	404	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_staff_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_staff_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_staff_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_staff_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_staff_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_staff_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_staff_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_staff_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	200	
+test_staff_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	200	
+test_staff_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	200	
+test_staff_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_staff_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_staff_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_dso_1	GET	/manifest	302	/manifest/list_own
+test_dso_1	GET	/manifest.json	302	/manifest/list_own.json
+test_dso_1	GET	/manifest.xml	302	/manifest/list_own.xml
+test_dso_1	GET	/manifest/index	302	/manifest/list_own
+test_dso_1	GET	/manifest/index.json	302	/manifest/list_own.json
+test_dso_1	GET	/manifest/index.xml	302	/manifest/list_own.xml
+test_dso_1	GET	/manifest/list_all	302	/
+test_dso_1	GET	/manifest/list_all.json	401	
+test_dso_1	GET	/manifest/list_all.xml	401	
+test_dso_1	GET	/manifest/list_org	200	
+test_dso_1	GET	/manifest/list_org.json	200	
+test_dso_1	GET	/manifest/list_org.xml	200	
+test_dso_1	GET	/manifest/list_own	200	
+test_dso_1	GET	/manifest/list_own.json	200	
+test_dso_1	GET	/manifest/list_own.xml	200	
+test_dso_1	GET	/manifest/show_select	200	
+test_dso_1	GET	/manifest/show_select.json	404	
+test_dso_1	GET	/manifest/show_select.xml	404	
+test_dso_1	GET	/manifest/edit_select	200	
+test_dso_1	GET	/manifest/edit_select.json	404	
+test_dso_1	GET	/manifest/edit_select.xml	404	
+test_dso_1	GET	/manifest/delete_select	200	
+test_dso_1	GET	/manifest/delete_select.json	404	
+test_dso_1	GET	/manifest/delete_select.xml	404	
+test_dso_1	GET	/manifest/remit_select	200	
+test_dso_1	GET	/manifest/remit_select.json	404	
+test_dso_1	GET	/manifest/remit_select.xml	404	
+test_dso_1	GET	/manifest/show	302	/manifest/show_select
+test_dso_1	GET	/manifest/show.json	302	/manifest/show_select
+test_dso_1	GET	/manifest/show.xml	302	/manifest/show_select
+test_dso_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_dso_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_dso_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	200	
+test_dso_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	200	
+test_dso_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	200	
+test_dso_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_dso_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_dso_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_dso_1	GET	/manifest/new	200	
+test_dso_1	GET	/manifest/new.json	404	
+test_dso_1	GET	/manifest/new.xml	404	
+test_dso_1	GET	/manifest/edit	302	/manifest/edit_select
+test_dso_1	GET	/manifest/edit.json	302	/manifest/edit_select
+test_dso_1	GET	/manifest/edit.xml	302	/manifest/edit_select
+test_dso_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_dso_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_dso_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_dso_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_dso_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_dso_1	GET	/manifest/delete	302	/manifest/delete_select
+test_dso_1	GET	/manifest/delete.json	302	/manifest/delete_select
+test_dso_1	GET	/manifest/delete.xml	302	/manifest/delete_select
+test_dso_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_dso_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_dso_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_dso_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_dso_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_dso_1	GET	/manifest/remit	302	/manifest/remit_select
+test_dso_1	GET	/manifest/remit.json	302	/manifest/remit_select
+test_dso_1	GET	/manifest/remit.xml	302	/manifest/remit_select
+test_dso_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_dso_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_dso_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_dso_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_dso_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_dso_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_dso_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_dso_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	200	
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	200	
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	200	
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	200	
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	200	
+test_dso_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	200	
+test_dso_1	GET	/manifest/list_own?page=2	200	
+test_dso_1	GET	/manifest/list_own.json?page=2	200	
+test_dso_1	GET	/manifest/list_own.xml?page=2	200	
+test_dso_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	404	
+test_dso_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	404	
+test_dso_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	404	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_dso_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_dso_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_dso_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_dso_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_dso_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_dso_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_dso_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_dso_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	200	
+test_dso_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	200	
+test_dso_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	200	
+test_dso_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_dso_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_dso_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_man_1	GET	/manifest	302	/manifest/list_own
+test_man_1	GET	/manifest.json	302	/manifest/list_own.json
+test_man_1	GET	/manifest.xml	302	/manifest/list_own.xml
+test_man_1	GET	/manifest/index	302	/manifest/list_own
+test_man_1	GET	/manifest/index.json	302	/manifest/list_own.json
+test_man_1	GET	/manifest/index.xml	302	/manifest/list_own.xml
+test_man_1	GET	/manifest/list_all	302	/
+test_man_1	GET	/manifest/list_all.json	401	
+test_man_1	GET	/manifest/list_all.xml	401	
+test_man_1	GET	/manifest/list_org	200	
+test_man_1	GET	/manifest/list_org.json	200	
+test_man_1	GET	/manifest/list_org.xml	200	
+test_man_1	GET	/manifest/list_own	200	
+test_man_1	GET	/manifest/list_own.json	200	
+test_man_1	GET	/manifest/list_own.xml	200	
+test_man_1	GET	/manifest/show_select	200	
+test_man_1	GET	/manifest/show_select.json	404	
+test_man_1	GET	/manifest/show_select.xml	404	
+test_man_1	GET	/manifest/edit_select	200	
+test_man_1	GET	/manifest/edit_select.json	404	
+test_man_1	GET	/manifest/edit_select.xml	404	
+test_man_1	GET	/manifest/delete_select	200	
+test_man_1	GET	/manifest/delete_select.json	404	
+test_man_1	GET	/manifest/delete_select.xml	404	
+test_man_1	GET	/manifest/remit_select	200	
+test_man_1	GET	/manifest/remit_select.json	404	
+test_man_1	GET	/manifest/remit_select.xml	404	
+test_man_1	GET	/manifest/show	302	/manifest/show_select
+test_man_1	GET	/manifest/show.json	302	/manifest/show_select
+test_man_1	GET	/manifest/show.xml	302	/manifest/show_select
+test_man_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_man_1	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_man_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	200	
+test_man_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	200	
+test_man_1	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	200	
+test_man_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_man_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_man_1	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_man_1	GET	/manifest/new	200	
+test_man_1	GET	/manifest/new.json	404	
+test_man_1	GET	/manifest/new.xml	404	
+test_man_1	GET	/manifest/edit	302	/manifest/edit_select
+test_man_1	GET	/manifest/edit.json	302	/manifest/edit_select
+test_man_1	GET	/manifest/edit.xml	302	/manifest/edit_select
+test_man_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_man_1	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_man_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_man_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_man_1	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_man_1	GET	/manifest/delete	302	/manifest/delete_select
+test_man_1	GET	/manifest/delete.json	302	/manifest/delete_select
+test_man_1	GET	/manifest/delete.xml	302	/manifest/delete_select
+test_man_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_man_1	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_man_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_man_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_man_1	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_man_1	GET	/manifest/remit	302	/manifest/remit_select
+test_man_1	GET	/manifest/remit.json	302	/manifest/remit_select
+test_man_1	GET	/manifest/remit.xml	302	/manifest/remit_select
+test_man_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_man_1	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_man_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	404	
+test_man_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_man_1	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_man_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_man_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_man_1	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	200	
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	200	
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	200	
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	200	
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	200	
+test_man_1	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	200	
+test_man_1	GET	/manifest/list_own?page=2	200	
+test_man_1	GET	/manifest/list_own.json?page=2	200	
+test_man_1	GET	/manifest/list_own.xml?page=2	200	
+test_man_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	404	
+test_man_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	404	
+test_man_1	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	404	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_man_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_man_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_man_1	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_man_1	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_man_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_man_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_man_1	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_man_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	200	
+test_man_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	200	
+test_man_1	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	200	
+test_man_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_man_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_man_1	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_adm	GET	/manifest	302	/manifest/list_own
+test_adm	GET	/manifest.json	302	/manifest/list_own.json
+test_adm	GET	/manifest.xml	302	/manifest/list_own.xml
+test_adm	GET	/manifest/index	302	/manifest/list_own
+test_adm	GET	/manifest/index.json	302	/manifest/list_own.json
+test_adm	GET	/manifest/index.xml	302	/manifest/list_own.xml
+test_adm	GET	/manifest/list_all	200	
+test_adm	GET	/manifest/list_all.json	200	
+test_adm	GET	/manifest/list_all.xml	200	
+test_adm	GET	/manifest/list_org	302	/
+test_adm	GET	/manifest/list_org.json	401	
+test_adm	GET	/manifest/list_org.xml	401	
+test_adm	GET	/manifest/list_own	200	
+test_adm	GET	/manifest/list_own.json	200	
+test_adm	GET	/manifest/list_own.xml	200	
+test_adm	GET	/manifest/show_select	200	
+test_adm	GET	/manifest/show_select.json	404	
+test_adm	GET	/manifest/show_select.xml	404	
+test_adm	GET	/manifest/edit_select	200	
+test_adm	GET	/manifest/edit_select.json	404	
+test_adm	GET	/manifest/edit_select.xml	404	
+test_adm	GET	/manifest/delete_select	200	
+test_adm	GET	/manifest/delete_select.json	404	
+test_adm	GET	/manifest/delete_select.xml	404	
+test_adm	GET	/manifest/remit_select	200	
+test_adm	GET	/manifest/remit_select.json	404	
+test_adm	GET	/manifest/remit_select.xml	404	
+test_adm	GET	/manifest/show	302	/manifest/show_select
+test_adm	GET	/manifest/show.json	302	/manifest/show_select
+test_adm	GET	/manifest/show.xml	302	/manifest/show_select
+test_adm	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_adm	GET	/manifest/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_adm	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f	200	
+test_adm	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.json	200	
+test_adm	GET	/manifest/show/4c627968-8c2f-521c-a7ad-0284a8cf591f.xml	200	
+test_adm	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_adm	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_adm	GET	/manifest/show/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_adm	GET	/manifest/new	200	
+test_adm	GET	/manifest/new.json	404	
+test_adm	GET	/manifest/new.xml	404	
+test_adm	GET	/manifest/edit	302	/manifest/edit_select
+test_adm	GET	/manifest/edit.json	302	/manifest/edit_select
+test_adm	GET	/manifest/edit.xml	302	/manifest/edit_select
+test_adm	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_adm	GET	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_adm	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_adm	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_adm	GET	/manifest/edit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_adm	GET	/manifest/delete	302	/manifest/delete_select
+test_adm	GET	/manifest/delete.json	302	/manifest/delete_select
+test_adm	GET	/manifest/delete.xml	302	/manifest/delete_select
+test_adm	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_adm	GET	/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_adm	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_adm	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_adm	GET	/manifest/delete/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_adm	GET	/manifest/remit	302	/manifest/remit_select
+test_adm	GET	/manifest/remit.json	302	/manifest/remit_select
+test_adm	GET	/manifest/remit.xml	302	/manifest/remit_select
+test_adm	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_adm	GET	/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
+test_adm	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_adm	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	404	
+test_adm	GET	/manifest/remit/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	404	
+test_adm	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_adm	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_adm	GET	/manifest/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	301	/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	200	
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.json	200	
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001.xml	200	
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data	200	
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.json	200	
+test_adm	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001/data.xml	200	
+test_adm	GET	/manifest/list_own?page=2	200	
+test_adm	GET	/manifest/list_own.json?page=2	200	
+test_adm	GET	/manifest/list_own.xml?page=2	200	
+test_adm	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd	404	
+test_adm	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.json	404	
+test_adm	GET	/manifest/show/00000000-0000-4000-8000-00000000abcd.xml	404	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	200	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	200	
+test_adm	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	200	
+test_adm	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.json	200	
+test_adm	GET	/manifest_item/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a.xml	200	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_adm	GET	/manifest_item/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_adm	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995	200	
+test_adm	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.json	200	
+test_adm	GET	/manifest_item/show/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5/1017031995.xml	200	
+test_adm	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218	200	
+test_adm	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.json	200	
+test_adm	GET	/manifest_item/4c627968-8c2f-521c-a7ad-0284a8cf591f/148121218.xml	200	
+test_adm	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5	200	
+test_adm	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.json	404	
+test_adm	GET	/manifest_item/new/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5.xml	404	
