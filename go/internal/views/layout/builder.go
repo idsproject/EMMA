@@ -197,7 +197,7 @@ func (b *Builder) flash(r *http.Request, modal bool) FlashView {
 	if forceInline {
 		classes = append(classes, "inline")
 	}
-	view := FlashView{Classes: strings.Join(classes, " ")}
+	view := FlashView{Classes: strings.Join(classes, " "), CloserLabel: b.Store.ConfigTerm(nil, "popup", "close", "label")}
 	for _, typ := range web.FlashTypes {
 		for _, msg := range f.Messages(typ) {
 			// Flash messages are application-generated and may carry markup

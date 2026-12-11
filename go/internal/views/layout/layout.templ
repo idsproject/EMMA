@@ -71,6 +71,7 @@ templ head(p *Page) {
 	@templ.Raw(`<style id="layout-css">` + layoutCSS + `</style>`)
 	@templ.Raw(`<script type="text/javascript">` + p.Head.AssetsScript + `</script>`)
 	<script src={ p.Head.AppJS } data-turbolinks-track="reload"></script>
+	@templ.Raw(`<script type="text/javascript" id="layout-js">` + flashJS + `</script>`)
 	for _, src := range p.Head.Scripts {
 		<script src={ src } async defer></script>
 	}
@@ -235,10 +236,12 @@ templ navBar(p *Page) {
 }
 
 // flash is layouts/_flash.
+// Notices are role="status" and errors role="alert" (WCAG 4.1.3); the
+// close button name comes from data-closer-label (flash.js).
 templ flash(f FlashView) {
-	<div class={ f.Classes } data-turbolinks-permanent="true">
+	<div class={ f.Classes } data-turbolinks-permanent="true" data-closer-label={ f.CloserLabel }>
 		for _, m := range f.Messages {
-			<div class={ "flash", m.Type } role="alert">
+			<div class={ "flash", m.Type } role={ m.Role() }>
 				@templ.Raw(string(m.Text))
 			</div>
 		}
