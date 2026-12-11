@@ -325,7 +325,8 @@ func (h *OrgHandler) renderShow(w http.ResponseWriter, r *http.Request, id *auth
 			Texts:   h.builder.Texts("show", nil, "description", "directions"),
 			Pairs:   h.builder.NewPairs(id, rec, "show", 0),
 			After: templ.Join(org.UsersSection(users),
-				h.uploadsSection(r, id, "org", data.UploadQuery{OrgID: &o.ID}, paths.ListOrgUpload())),
+				h.uploadsSection(r, id, "org", data.UploadQuery{OrgID: &o.ID}, paths.ListOrgUpload()),
+				h.manifestsSection(r, "org", data.ManifestQuery{OrgID: &o.ID}, paths.ListOrgManifest())),
 			Notes:   h.builder.Texts("show", nil, "notes"),
 			Actions: h.builder.ActionLinks(id, action),
 		}

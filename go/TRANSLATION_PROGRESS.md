@@ -12,7 +12,7 @@ checks listed for that slice.
 | 3 | Orgs and enrollment | done |
 | 4 | Search | done |
 | 5 | Uploads | done |
-| 6 | Manifests and bulk | not started |
+| 6 | Manifests and bulk | built, validation pending |
 | 7 | Downloads and partners | not started |
 | 8 | Remaining tools | not started |
 
@@ -1440,3 +1440,383 @@ with unset menus indexed and found in search, edit saves, lists scroll
 inside their boxes, welcome/dashboard placeholders). Deferred: real S3
 bucket and gateway upload limits (go-live), port-80 and slice 8 system
 tests.
+
+---
+
+## Slice 6: Manifests and bulk
+
+- **Status:** built, validation pending
+- **Date:** 2026-12-11
+
+### Rails files translated
+
+- Routes: the `/manifest` and `/manifest_item` routes of `config/routes.rb`
+  (VIA_CREATE / VIA_UPDATE as in Rails; the commented-out
+  start/stop/pause/resume routes stay out), `GET /manifest/:id` (301 to
+  edit), ToolController's `get_job_result` only, and `/cable`
+  (`config/cable.yml`, `app/channels/**`).
+- Controllers: `manifest_controller.rb`, `manifest_item_controller.rb`,
+  `concerns/manifest_concern.rb`, `concerns/manifest_item_concern.rb`,
+  `concerns/import_concern.rb` (data only), `tool_controller.rb#get_job_result`.
+- Models: `manifest.rb`, `manifest_item.rb` and `manifest_item/*`
+  (config, field_methods, status_methods, emma_data, file_data, assignable,
+  validatable), `job_result.rb`; `Record::Assignable#normalize_attributes`
+  for manifest items.
+- Services: `lookup_service/**` (WorldCat SRU, Google Books, Crossref,
+  request/response/data, merge_data/blend_data), `submission_service/**`
+  (batch/slice steps cache, promote, index, entry), `ingest_service` use.
+- Jobs and channels: `lookup_job.rb`, `submit_job.rb`,
+  `application_job/**` (response templates), `application_cable/**`,
+  `lookup_channel.rb`, `submit_channel.rb`.
+- Views and decorators: `app/views/manifest/**`, `app/views/manifest_item/**`,
+  `manifest_decorator.rb`, `manifests_decorator.rb`,
+  `manifest_item_decorator.rb`, `manifest_items_decorator.rb`,
+  `base_decorator/{grid,lookup,submission}.rb` (grid editor, remit page,
+  lookup and submission monitor modals), `manifest/_table` (account and org
+  show pages), the entry form's Lookup button.
+- Locales: `bulk.en.yml`, `page.en.yml` (manifest, manifest_item),
+  `term.en.yml` (manifest, manifest_item), `service.en.yml` (lookup,
+  submission), `record/*.en.yml` (manifest, manifest_item).
+- Fixtures: `manifests.yml` (UUID v5 ids as ActiveRecord::FixtureSet
+  identify), `manifest_items.yml`, `job_results.yml`.
+- Tests: `test/models/manifest_test.rb`, `manifest_item_test.rb`,
+  `job_result_test.rb` (internal/data/manifests_test.go);
+  `test/controllers/manifest*_test.rb` (status matrix and writes);
+  `test/system/manifests_test.rb` (run against Go, below).
+
+### Go packages added
+
+- `internal/data`: `ManifestModel`, `ManifestItemModel` (column registry,
+  normalized assignment, backups, save/cancel), `JobResultModel`; sqlc
+  queries `manifests.sql`, `manifest_items.sql`.
+- `internal/records/manifest`: database field configuration,
+  `normalize_attributes` (field_error), EnumType casting, Ruby date parsing,
+  `update_status!` and the status predicates.
+- `internal/cable`: ActionCable server protocol on
+  `github.com/coder/websocket` v1.8.16 (CVE scan: none), owner-only delivery,
+  PostgreSQL LISTEN/NOTIFY broadcaster.
+- `internal/services/lookup`, `internal/services/submission`.
+- `internal/jobs`: `LookupWorker`, `SubmitWorker`, `LookupChannel`,
+  `SubmitChannel`, `JobOwner`.
+- `internal/views/manifest`: pages, grid, remit page, modals, JSON/XML.
+- `internal/csvsafe`: CSV formula neutralizing (no server CSV is written
+  today; the export is built in the browser).
+- `handler/manifest.go`, `manifest_item.go`, `manifest_support.go`;
+  `app/manifests.go`.
+- `static/extra/manifest-a11y.js` (Go only, below).
+
+### Edits to earlier slices
+
+- `jobs.NewClient` takes the bulk job dependencies (registers the
+  `normal` and `submit_normal` queues); `app.New` creates them before the
+  River client and completes them after the upload dependencies;
+  `Application.StartBackground` starts River and the cable listener.
+- `layout.Options.Modals`: page modals after the footer (layout.templ).
+- Account and org show pages: the `.manifests-section` table after the
+  uploads section.
+- Upload form: Lookup button and modal when a lookup service is enabled.
+- `UploadHandler.storeReader` (shared by the manifest item upload).
+- `config`: `MANIFEST_IMPORT_MAX_SIZE`, `MANIFEST_IMPORT_MAX_ROWS`,
+  `DEBUG_CABLE`, `DEBUG_JOB`.
+- testdb loads the manifest fixtures; `TestNoDroppedRoutes` covers
+  `/upload/bulk*`, `TestUpdateRoutesNoRawPost` covers `/manifest/update`
+  and `/manifest_item/bulk/fields`.
+
+### Decisions and deliberate differences
+
+1. UploadController's experimental `/upload/bulk*` routes are not
+   translated (no routes, no code); `/upload/bulk_reindex` stays (slice 5).
+2. Lookup services: WorldCat, Google Books and Crossref behind
+   `WORLDCAT_ENABLED`, `GOOGLE_ENABLED` (the slice 1 name; the plan said
+   GOOGLE_BOOKS_ENABLED) and `CROSSREF_ENABLED`, all false by default, keys
+   `WORLDCAT_API_KEY`, `GOOGLE_API_KEY`, `CROSSREF_API_KEY`; without an
+   enabled service no Lookup button or modal is rendered. Crossref's mailto
+   is `CONTACT_EMAIL` (Rails sent a UVA address). TODO(Q5).
+3. Rails defects fixed: `POST /manifest_item/bulk/update/:manifest` is
+   accepted (Rails: no route) and bulk update works (Rails: PG "operator
+   does not exist: json = json"); `DELETE /manifest_item/destroy` works
+   (Rails: 500); `ManifestController#update` falls back to
+   `/manifest/edit_select` (Rails: `/org/edit_select`); `get_job_result`
+   accepts `?column=output|error|diagnostic` (other values 400).
+4. Job results (`/manifest/get_job_result`, `/tool/get_job_result`) need
+   sign-in and the get_job_result ability, and are given only to the user
+   who started the job (404 otherwise; Rails answered `null` with 200 for
+   any job id). The owner comes from the River job arguments (or the batch
+   record), so a result is available while River keeps the job (24 hours).
+5. Record access: an item list, item, removal page, grid, save, cancel or
+   submission of another organization's manifest answers 404 / is refused
+   (Rails checked only the model ability on several of them); for an
+   administrator the item list shows the manifest's items (Rails listed
+   every item).
+6. Cable messages are delivered only to subscriptions of the job's user
+   (stream ids alone are not trusted); submission requests are refused
+   unless the user owns the manifest or belongs to its organization;
+   `submission_control` is logged and not answered (Rails: not
+   implemented). A message whose JSON is 7800 bytes or more carries a
+   `data_url` (the notification payload limit is 8000 bytes).
+7. Submission is retry-safe (SubmitJob, 3 attempts): submission ids are
+   kept once assigned (Rails regenerated them), a stored file is not
+   promoted again, indexing is an upsert, the entry step reuses the Upload
+   of the submission id, and an item that fails after indexing is removed
+   from the index again. The COMPLETE message is sent by the last worker to
+   finish (batch record in job_results), replacing the GoodJob batch
+   callback.
+8. `save` is one transaction: a validation failure (e.g. a file below
+   `FILE_UPLOAD_MIN_SIZE`) saves nothing (Rails saved the rows before the
+   failing one). The 400 and its X-Flash-Message are as in Rails.
+9. Kept from Rails: `finish_edit` / `row_update` answer `pending: {}` and
+   `problems: {}` (Rails' `pending_items_hash` always returned an empty
+   hash); an unparseable date is assigned as nil without a field error;
+   imported rows are normalized twice (import_transform! and
+   bulk_item_data), so an imported repository leaves no field error; the
+   manifest_item edit/delete and bulk new/edit/delete pages answer 404
+   ("Missing template"; Rails 404/500).
+10. Imports: `MANIFEST_IMPORT_MAX_SIZE` (413) and `MANIFEST_IMPORT_MAX_ROWS`
+    (422), per-row errors "Row N: ..."; only the posted data is read (the
+    `src` parameter of ImportConcern#fetch_data, a server path or URL, is
+    ignored). The JS body sent as `Content-Type: multipart/form-data`
+    without a boundary is read as a form, as Rails did.
+11. Markup (WCAG 2.2 AA, `docs/selectors/6.md` keeps every JS/test hook):
+    grid checkbox lists keep `ul[role=listbox]` / `li[role=option]` (the
+    grid's CheckboxGroup selects them; unlike the slice 5 entry form);
+    grid cells have no `aria-labelledby` (axe label-content-name-mismatch);
+    the hidden status header cells carry `data-readonly` as in Rails; the
+    row control label is interpolated ("Controls for row 3"; the template row: "Controls for a new row"); the
+    submission monitor and item list are focusable labelled regions; the
+    status cells wrap instead of scrolling; 24px list icons; the item pages
+    use the bulk upload help topic (Rails' toggle had no name);
+    `#submission-announce` and `static/extra/manifest-a11y.js` (Go only:
+    names for the lookup modal's generated fields and radios,
+    announcements of submission step changes; the counts, lookup status and
+    comm status are polite live regions). The modal close controls are
+    buttons.
+
+### Checks passed (run during the transformation)
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with and
+  without `DB_URL`.
+- Rails recordings (`testdata/contract/record_slice6.sh`,
+  `record_slice6_writes.sh`; Rails test env on :3999):
+  `TestStatusMatrix6` (612 GET rows; deliberate differences 4 and 5
+  skipped), `TestGoldenManifests` (lists, show, item list, item JSON/XML
+  for 6 users), `TestManifestWrites` (31 recorded write steps; differences
+  3, 4, 8 asserted), `TestNormalize` (42 recorded cases), `TestFieldConfig`,
+  `TestRequests` (lookup request normalization, WorldCat CQL, services_for,
+  blend_data recorded from Rails).
+- `TestSelectors6` (`docs/selectors/6.md`).
+- `TestManifestRoutes` (handler): every slice 6 route in config/routes.rb
+  matches its chi route for each Rails method (VIA_CREATE save/cancel
+  included), each named helper in `internal/paths` resolves to it, and
+  methods Rails does not route (GET save/cancel, POST update and
+  bulk/fields, GET destroy) do not match.
+- `TestCableProtocol`, `TestCableLookupOwnerOnly` (R2: another user on the
+  same stream receives nothing; job result 404 for them),
+  `TestCableSubmission` (STARTING, STEP cache/promote/index/entry, DONE,
+  COMPLETE; entries created), `TestSubmitJobRetrySafe` (R3: worker run
+  twice), `TestSubmitEntryFailureUnindexes`, `TestManifestImportLimits`
+  (R1), `TestCell` (csvsafe), `TestManifestSubmitAgainstEmmaIndex` (R4:
+  real emma-index, every menu field unset in at least one row).
+- Browser, unmodified Rails JS against Go (`DEPLOYMENT=local
+  EMMA_TEST_SIGN_IN=true SERVERPORT=8097 DB_URL=.../emma_go_test`): cable
+  connects, LookupChannel and SubmitChannel subscriptions confirmed; a grid
+  cell edit is saved (start_edit/finish_edit); no console errors.
+- axe-core (`testdata/contract/axe_slice6.js`, server with
+  `WORLDCAT_ENABLED=true`): 21 pages at 100/200/400% including the
+  monitor and lookup modals open and the entry form's Lookup button:
+  TOTAL 0.
+- `reflow_check.js` on the 8 manifest pages at the four viewports: TOTAL 0.
+- Rails `test/system/manifests_test.rb` against Go (`APP_HOST=http://localhost:8097
+  DBNAME=emma_go_test bin/rails test test/system/manifests_test.rb`):
+  40 runs, 22 pass, 18 fail: 16 port-dependent (pending 1), 2 expect the
+  dashboard flash (slice 8). On Rails itself the same file's grid tests
+  loop on `fill_cell "Description"` and the remit test fails resolving the
+  staging ingest host.
+
+### Checks pending
+
+1. **Rails system tests on port 80**: serve Go on port 80 and rerun
+   `APP_HOST=http://localhost DBNAME=emma_go_test bin/rails test test/system/manifests_test.rb`
+   (the 16 port-dependent failures); the 2 dashboard flash tests need
+   slice 8.
+2. **Keyboard-only pass** (manual) on a Go server started with
+   `DEPLOYMENT=local EMMA_TEST_SIGN_IN=true SERVERPORT=8097 WORLDCAT_ENABLED=true EMMA_INDEX_URL=http://localhost:8082 INGEST_API_KEY=seed-key`
+   as test_dso_1 (`/users/sign_in_as?id=test_dso_1@one_university.edu`):
+   - `http://localhost:8097/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5`:
+     Tab into the grid; arrow keys move between cells; Enter edits a cell,
+     Escape leaves it; in a Language cell Space toggles a checkbox; the
+     row Lookup / Delete / Insert buttons are announced with their labels;
+     the column and row expanders toggle; title Edit / Change / Cancel;
+     Save and Cancel; Import opens the file chooser.
+   - the same page, Lookup button of row 1: the modal takes focus, Tab
+     stays inside it, the terms field and Lookup button work, the
+     progress is announced, Escape and Cancel close it and focus returns
+     to the button.
+   - `http://localhost:8097/manifest/new`: the first cell edit creates the
+     manifest (Save enabled).
+   - `http://localhost:8097/manifest/remit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5`:
+     the select-all checkbox, item checkboxes, Start, Results (monitor
+     modal: focus, Diagnostics toggle, Close), the count changes and step
+     status changes are announced.
+   - `http://localhost:8097/manifest/list_own`, `/manifest/edit_select`
+     (Select2 menu), `/manifest/delete/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5`
+     (More toggle, Delete, Cancel).
+   - `http://localhost:8097/upload/new` with the lookup enabled: the
+     Lookup button and modal.
+3. **Live lookup services**: with real keys (TODO(Q5)) run a lookup from
+   the grid and the entry form for each service.
+4. **Gateway** (TODO(Q1)): WebSocket upgrade on `/cable` through Tyk;
+   import body size limits at the gateway.
+5. **Multi-process cable**: two EMMA processes on one database: a lookup
+   started on one is delivered by the other (LISTEN/NOTIFY).
+6. **Real S3** submission (cache to store copy) as for slice 5.
+
+### TODO markers for section 9 questions
+
+- TODO(Q1): `/cable` WebSocket through the gateway (app/routes.go).
+- TODO(Q5): lookup services and keys (app/manifests.go,
+  internal/services/lookup).
+
+### Slice 6: rework (2026-12-11)
+
+Reopened with four problems found by the maintainer. Status stays
+`built, validation pending`. The compiled Rails CSS/JS and the locale files
+are unchanged.
+
+Problems and fixes:
+
+- **(a) /manifest/edit/<id>: no visible grid, pager squeezed (FIRST/PREV/NEXT
+  one letter per line).** Cause: two `layout.css` rules. The slice 1 rework
+  rule `.layout-content .label { overflow-wrap: anywhere }` also applied to
+  the pager labels, and the slice 6 rule added `flex-wrap: wrap` to
+  `.manifest-grid-container .pagination-controls`. The Rails pager is
+  `width: min-content` (`feature/_pagination.scss`), so its min-content
+  width became one letter: the pager measured 56x286 CSS px (Rails, the
+  recorded page with the same CSS: 237x34). The grid itself kept its normal
+  size (about 1171x342 at 1280 px) but started below the 286 px pager, out
+  of the first screen. The same squeeze affected every pager (search,
+  upload and manifest lists). Fix (`internal/views/layout/layout.css`):
+  pager labels and icons keep their words (`overflow-wrap: normal;
+  white-space: nowrap`); the slice 6 rule wraps only the button tray, so
+  the pager stays one row as in Rails. At 1280x720, 1366x768 and 1536x864
+  the pager is 237x34 and the grid starts 16 px under the button row.
+- **(b) Flash messages: close button not reachable with Tab, Escape and
+  click-away unreliable, no status/alert distinction.** Causes: the floating
+  flash comes before `<main>` in the DOM and `shared/flash.js` returns
+  focus to the control that caused the message (`refocus`, e.g. the Lookup
+  or Export button), so Tab moved on into the page and never reached the
+  close button; the Escape and mouse-down handlers of `shared/flash.js` are
+  bubble-phase window listeners, which the grid, nav groups, modals and
+  fields stop or consume; every message was `role="alert"`; the generated
+  close button had no `type` and its only name was "✖". Fix: server
+  messages are rendered `role="status"` (notice) / `role="alert"` (alert)
+  (`layout.templ`, `FlashMessage.Role`), the container carries
+  `data-closer-label` (`en.emma.term.popup.close.label`, "Close"); a Go
+  layout script `internal/views/layout/flash.js` (embedded, inline after the
+  bundle on full and modal layouts, like `layout.css`) sets the roles on
+  messages added by the JavaScript and re-announces new notices, makes each
+  close button `type="button"` with the name; when a floating message
+  appears while focus is elsewhere, the next Tab (or Shift+Tab) goes to its
+  close button and Tab/Shift+Tab from there returns to the element that had
+  focus (once per message; afterwards Tab is normal); Escape is handled in
+  the window capture phase, so it closes the messages wherever focus is
+  (form fields, the grid cell editor, modals) before the field/grid/modal
+  sees it, and focus and any edit in progress stay; a mouse press outside a
+  message closes them. With focus on the close button, closing uses the
+  Rails close (focus returns via `refocus`); otherwise the messages are
+  removed directly so `refocus` cannot pull focus away.
+- **(c) Footer "Contact: emmahelp@virginia.edu" and other UVA values.**
+  Pages were scanned for virginia.edu/uvacreate. Fixes: the footer contact
+  is `CONTACT_EMAIL` with no locale fallback
+  (`internal/views/layout/builder.go`); `PRODUCTION_URL` has no UVA default:
+  `DEPLOYMENT=local` uses `http://localhost:$SERVERPORT`, other deployments
+  refuse to start without it (`config.ErrNoProductionURL`) — this covers the
+  "Switch to the production EMMA system" banner link, the enrollment
+  "enroll" link and the retrieval links of new submissions; new
+  `MAILING_LIST_EMAIL` / `MAILING_LIST_SITE` (default empty) replace
+  `en.emma.mailing_list.*` and the enrollment pages leave the "You will
+  also be subscribed to the ... email list" sentence out while unset
+  (`handler/enrollment.go`); the mail sender is `MAILER_SENDER` only when
+  set explicitly, else `CONTACT_EMAIL`, and the SMTP relay only an
+  explicitly set `SMTP_DOMAIN` (the `env_var.en.yml` defaults are UVA's;
+  without a relay no mail is sent) (`app/app.go`). README updated.
+- **(d) Related-action links show plain bullets.** No change, as decided by
+  the maintainer: the markup (`ul.page-actions > li.page-action >
+  a.control`) and the computed style (3rem top margin, gray top border,
+  `list-style-position: inside`, default link color) equal the recorded
+  Rails pages (`testdata/golden/6/html`) loaded with the same CSS.
+
+Edits outside slice 6 code (required by the problems): slice 1
+`internal/views/layout/` (layout.css, layout.templ/_templ.go, page.go,
+builder.go footer and flash label, style.go, new flash.js) and
+`internal/config` (PRODUCTION_URL, MAILING_LIST_*); slice 2/3 `app/app.go`
+mail sender/relay and mailing list wiring; slice 3 `handler/enrollment.go`;
+slice 5 retrieval links now follow `PRODUCTION_URL` (no code change there).
+Tests in earlier slices updated: `app/gateway_test.go` (deployed settings
+set PRODUCTION_URL), `internal/config/config_test.go` (PRODUCTION_URL in the
+deployed cases), `app/upload_test.go` (flash regex `role="status"`).
+
+Not changed, and why: `help.en.yml` video walkthrough links
+(avalon.lib.virginia.edu; help pages are slice 8); the search XML namespace
+`https://emma.lib.virginia.edu/schema` (JSON/XML byte parity with Rails);
+the `STAGING_URL` default (not rendered); `env_var.en.yml` and
+`project.en.yml` (locale files stay verbatim; their UVA values are no longer
+used for rendering or mail); the "Page 1" page count Go shows beside the
+item count on the grid editor (Rails omits it; not listed).
+
+Tests added or changed:
+
+- `testdata/contract/reflow_check.js` check (f): every pager shows its links
+  on one row, no taller than one row, no label broken inside a word; on the
+  grid editor the grid is at least 90% of its container's width, shows the
+  header row and a data row (or 65% of a viewport too short for that,
+  400% zoom) and starts within 3rem under the button/pager row. New desktop
+  viewports 1280x720, 1366x768 and 1536x864 for the manifest and search
+  pages. Against the build before the fix: 18 problems (manifest edit and
+  search pagers).
+- `internal/views/layout/flash_test.go` `TestFlashMarkup`: roles by type,
+  close label, script after the bundle on full and modal layouts.
+- `testdata/contract/flash_check.js` + `app` `TestFlashKeyboard`
+  (`FLASH_CHECK=true`): sign-in page alert and dashboard notice (roles, named
+  `type=button` closer, Tab from a field/link to the closer and back, a
+  further Tab moves on, Escape from the field closes and keeps focus); grid
+  editor Export notice (role, Tab from the title Edit button to the closer
+  and back, Enter on the closer keeps a focused element, Escape in the cell
+  editor closes the message while focus and the typed text stay, a second
+  Escape reaches the grid, click elsewhere closes). The check reverts its
+  cell edit. Before the fix: 13 failures.
+- `app/uva_test.go` `TestNoUVAAddresses`: 33 page renders (signed out,
+  test_dso_1, test_man_1, test_adm) with no virginia.edu/uvacreate text
+  except fixture user addresses; the mailing list sentence absent while
+  unset and linked when `MAILING_LIST_EMAIL` is set.
+- `internal/config` `TestNoUVADefaults`, `TestValidate` (PRODUCTION_URL
+  missing in production/staging refuses to start).
+
+Checks rerun:
+
+- `cd go && go build ./... && go vet ./... && go test ./...` with `DB_URL`
+  (emma_go_test) and without: passed. `golangci-lint --new-from-rev`:
+  only goconst notes in test tables (as in the existing tests).
+- `REFLOW_CHECK=true go test ./app -run TestReflow` (all slice 1-6 pages, 4
+  zoom viewports plus the 3 desktop sizes, Tab pass): 1 problem, the new
+  grid-height assertion at 320x256 CSS px (grid 183 px = 80vh less border
+  and scroll bar, below one 318 px data row); the assertion was set to 65%
+  of the viewport for that case, then the manifest pages: TOTAL 0.
+- `FLASH_CHECK=true go test ./app -run TestFlashKeyboard`: 0 failures.
+- axe-core (wcag2a/2aa/21a/21aa/22aa): `axe_slice6.js` (server with
+  `WORLDCAT_ENABLED=true`), `axe_slice2.js`, `axe_slice3.js`,
+  `axe_slice4.js`, `AXE_CHECK=true TestAxe5`: TOTAL 0.
+
+Pending (maintainer), in addition to the slice 6 pending checks above:
+
+1. Real browser at about 1280 CSS px (Chrome on Windows with display
+   scaling): `/manifest/edit/4b4387f3-0755-5de4-a5a6-ffd36b4a40f5` shows
+   the pager on one row and the grid directly under the buttons.
+2. Keyboard-only pass of flash messages with a screen reader (NVDA or
+   VoiceOver): the dashboard "Signed in as" notice is read as a status and
+   the sign-in alert as an alert; on the grid editor a Lookup that changes
+   nothing ("No fields changed", needs a lookup service) and Export: Tab
+   reaches Close and returns to the button, Escape inside a cell editor
+   closes the message and keeps the edit.
+3. Deployments must now set `PRODUCTION_URL` (and optionally
+   `MAILING_LIST_EMAIL` / `MAILING_LIST_SITE`, `MAILER_SENDER`,
+   `SMTP_DOMAIN`).

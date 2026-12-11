@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifests>
+  <timestamp>2026-12-11T08:47:57-05:00</timestamp>
+  <count>2</count>
+<manifest id="0c354c08-54ac-5f17-b295-ffd34d045230">
+  <name>Manifest A by test_staff_1</name>
+  <user_id>380014280</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+<manifest id="d789f3df-75b6-566c-912b-102409b79052">
+  <name>Manifest B by test_staff_1</name>
+  <user_id>380014280</user_id>
+  <created_at>2026-12-11 13:44:26 UTC</created_at>
+  <updated_at>2026-12-11 13:44:26 UTC</updated_at>
+</manifest>
+</manifests>

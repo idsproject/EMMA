@@ -31,13 +31,15 @@ func TestValidate(t *testing.T) {
 		{"staging without secret refuses to start", []string{"DEPLOYMENT=staging"}, config.ErrNoGatewaySecret},
 		{"missing DEPLOYMENT is production", nil, config.ErrNoGatewaySecret},
 		{"blank secret is empty", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=  "}, config.ErrNoGatewaySecret},
-		{"production with secret", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b", "AWS_REGION=us-east-1"}, nil},
-		{"production without S3 bucket refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_REGION=us-east-1"}, config.ErrNoBucket},
-		{"staging without S3 region refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b"}, config.ErrNoBucket},
+		{"production with secret", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b", "AWS_REGION=us-east-1"}, nil},
+		{"production without S3 bucket refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_REGION=us-east-1"}, config.ErrNoBucket},
+		{"staging without S3 region refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b"}, config.ErrNoBucket},
 		{"production without contact emails refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, config.ErrNoContactEmail},
-		{"staging without enroll email refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, config.ErrNoContactEmail},
-		{"production without reCAPTCHA keys refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org"}, config.ErrNoRecaptcha},
-		{"staging without reCAPTCHA secret refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s"}, config.ErrNoRecaptcha},
+		{"staging without enroll email refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k"}, config.ErrNoContactEmail},
+		{"production without reCAPTCHA keys refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org"}, config.ErrNoRecaptcha},
+		{"staging without reCAPTCHA secret refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "PRODUCTION_URL=https://emma.example.org", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s"}, config.ErrNoRecaptcha},
+		{"production without PRODUCTION_URL refuses to start", []string{"DEPLOYMENT=production", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b", "AWS_REGION=us-east-1"}, config.ErrNoProductionURL},
+		{"staging without PRODUCTION_URL refuses to start", []string{"DEPLOYMENT=staging", "GATEWAY_SHARED_SECRET=s3cret", "CONTACT_EMAIL=c@x.org", "ENROLL_EMAIL=e@x.org", "RECAPTCHA_SITE_KEY=s", "RECAPTCHA_SECRET_KEY=k", "AWS_BUCKET=b", "AWS_REGION=us-east-1"}, config.ErrNoProductionURL},
 		{"local without contact emails or reCAPTCHA", []string{"DEPLOYMENT=local"}, nil},
 		{"local without secret", []string{"DEPLOYMENT=local"}, nil},
 		{"test sign-in local", []string{"DEPLOYMENT=local", "EMMA_TEST_SIGN_IN=true"}, nil},
@@ -204,5 +206,33 @@ func TestUploadSettings(t *testing.T) {
 				tt.check(t, cfg.Upload)
 			}
 		})
+	}
+}
+
+// TestNoUVADefaults checks that UVA's host is not a default: PRODUCTION_URL
+// is the server's own address with DEPLOYMENT=local and empty elsewhere
+// (Validate refuses to start), and the mailing list is unset.
+func TestNoUVADefaults(t *testing.T) {
+	s := store(t)
+	local, err := config.Load(s, []string{"DEPLOYMENT=local", "SERVERPORT=8097"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if local.ProductionURL != "http://localhost:8097" {
+		t.Errorf("local PRODUCTION_URL = %q", local.ProductionURL)
+	}
+	prod, err := config.Load(s, []string{"DEPLOYMENT=production"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prod.ProductionURL != "" || prod.MailingListEmail != "" || prod.MailingListSite != "" {
+		t.Errorf("production defaults: PRODUCTION_URL %q, mailing list %q %q", prod.ProductionURL, prod.MailingListEmail, prod.MailingListSite)
+	}
+	set, err := config.Load(s, []string{"DEPLOYMENT=production", "PRODUCTION_URL=https://emma.example.org", "MAILING_LIST_EMAIL=list@example.org"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set.ProductionURL != "https://emma.example.org" || set.MailingListEmail != "list@example.org" {
+		t.Errorf("explicit values: %q %q", set.ProductionURL, set.MailingListEmail)
 	}
 }

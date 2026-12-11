@@ -184,7 +184,7 @@ func TestGoldenUploads(t *testing.T) {
 }
 
 var (
-	reFlash5       = regexp.MustCompile(`<div class="flash notice" role="alert">(.*?)</div></div></div>`)
+	reFlash5       = regexp.MustCompile(`<div class="flash notice" role="status">(.*?)</div></div></div>`)
 	reTags5        = regexp.MustCompile(`<[^>]+>`)
 	reCreateAction = regexp.MustCompile(`action="/upload/create\?id=(\d+)"`)
 	reSID5         = regexp.MustCompile(`id="value-SubmissionId-0" value="([^"]+)"`)

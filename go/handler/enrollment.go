@@ -7,6 +7,7 @@ import (
 	"html"
 	"net/http"
 	"net/url"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -345,11 +346,9 @@ func (h *EnrollmentHandler) formPage(w http.ResponseWriter, r *http.Request, sta
 		in.Recaptcha = h.Recaptcha.Tags()
 		scripts = append(scripts, h.Recaptcha.ScriptURL)
 	}
-	ml := html.EscapeString(h.MailingListEmail)
-	args := map[string]any{"mailing_list_email": `<a href="mailto:` + ml + `">` + ml + `</a>`}
 	page := &model.FormPage{
 		Heading: h.heading(web.RouteOf(r).Action, title, nil),
-		Texts:   h.builder.Texts(action, args, "description", "directions"),
+		Texts:   h.mailingListTexts(h.builder.Texts(action, map[string]any{"mailing_list_email": mailingListMarker}, "description", "directions")),
 		Form:    h.builder.NewForm(id, in, rec.Subfields),
 	}
 	if !edit {
@@ -361,6 +360,34 @@ func (h *EnrollmentHandler) formPage(w http.ResponseWriter, r *http.Request, sta
 		page.After = append(page.After, h.builder.Texts(action, nil, "notes")...)
 	}
 	h.render(w, r, status, id, title, model.FormView(page), scripts...)
+}
+
+// mailingListMarker stands for %{mailing_list_email} in the page texts until
+// mailingListTexts replaces it.
+const mailingListMarker = "\x00mailing-list\x00"
+
+// mailingListSentence matches the sentence holding the marker ("You will
+// also be subscribed to the ... email list, if you are not already.").
+var mailingListSentence = regexp.MustCompile(`\s*[^.>]*\x00mailing-list\x00[^.<]*\.`)
+
+// mailingListTexts puts the MAILING_LIST_EMAIL link in place of the marker;
+// while MAILING_LIST_EMAIL is unset the sentence that mentions the list is
+// left out (the locale value names UVA's list, which IDS Network does not
+// run).
+func (h *EnrollmentHandler) mailingListTexts(texts []model.Text) []model.Text {
+	for i := range texts {
+		if h.MailingListEmail == "" {
+			texts[i].Text = mailingListSentence.ReplaceAllString(texts[i].Text, "")
+			continue
+		}
+		ml := html.EscapeString(h.MailingListEmail)
+		link := `<a href="mailto:` + ml + `">` + ml + `</a>`
+		if !texts[i].HTML {
+			link = h.MailingListEmail
+		}
+		texts[i].Text = strings.ReplaceAll(texts[i].Text, mailingListMarker, link)
+	}
+	return texts
 }
 
 // productionEnrollLink is EnrollmentHelper#production_enroll_link.

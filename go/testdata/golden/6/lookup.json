@@ -1,0 +1,193 @@
+{
+  "requests": [
+    {
+      "input": {
+        "ids": [
+          "isbn:9780306406157"
+        ],
+        "query": [],
+        "limit": []
+      },
+      "request": {
+        "request": {
+          "ids": [
+            "isbn:9780306406157"
+          ],
+          "query": [],
+          "limit": []
+        }
+      },
+      "id_types": [
+        "isbn"
+      ],
+      "worldcat": "srw.bn = \"9780306406157\"",
+      "services": [
+        "LookupService::WorldCat",
+        "LookupService::GoogleBooks"
+      ]
+    },
+    {
+      "input": {
+        "ids": [
+          "9780306406157",
+          "doi:10.2307/1100882"
+        ],
+        "query": [],
+        "limit": []
+      },
+      "request": {
+        "request": {
+          "ids": [
+            "doi:10.2307/1100882"
+          ],
+          "query": [],
+          "limit": []
+        }
+      },
+      "id_types": [
+        "doi"
+      ],
+      "worldcat": "srw.la = \"eng\"",
+      "services": [
+        "LookupService::Crossref"
+      ]
+    },
+    {
+      "input": {
+        "ids": [],
+        "query": [
+          "title:\"The Raven\"",
+          "author:Poe, Edgar Allan, 1809-1849",
+          "Jefferson"
+        ],
+        "limit": []
+      },
+      "request": {
+        "request": {
+          "ids": [],
+          "query": [
+            "title:The Raven",
+            "author:Poe, Edgar Allan",
+            "keyword:Jefferson"
+          ],
+          "limit": []
+        }
+      },
+      "id_types": [],
+      "worldcat": "srw.ti exact \"The Raven\" AND srw.au exact \"Poe, Edgar Allan\" AND srw.kw = \"Jefferson\" AND srw.la = \"eng\"",
+      "services": [
+        "LookupService::WorldCat",
+        "LookupService::Crossref",
+        "LookupService::GoogleBooks"
+      ]
+    },
+    {
+      "input": {
+        "ids": [],
+        "query": [
+          "author:'Jane Austen'",
+          "keyword:pride prejudice"
+        ],
+        "limit": []
+      },
+      "request": {
+        "request": {
+          "ids": [],
+          "query": [
+            "author:Jane Austen",
+            "keyword:pride prejudice"
+          ],
+          "limit": []
+        }
+      },
+      "id_types": [],
+      "worldcat": "srw.au exact \"Austen, Jane\" AND srw.kw exact \"pride prejudice\" AND srw.la = \"eng\"",
+      "services": [
+        "LookupService::WorldCat",
+        "LookupService::Crossref",
+        "LookupService::GoogleBooks"
+      ]
+    },
+    {
+      "input": {
+        "ids": [
+          "oclc:12345678",
+          "lccn:n78890351"
+        ],
+        "query": [],
+        "limit": []
+      },
+      "request": {
+        "request": {
+          "ids": [
+            "oclc:12345678",
+            "lccn:n78890351"
+          ],
+          "query": [],
+          "limit": []
+        }
+      },
+      "id_types": [
+        "oclc",
+        "lccn"
+      ],
+      "worldcat": "srw.no = \"12345678\" OR srw.dn = \"n78890351\"",
+      "services": [
+        "LookupService::WorldCat",
+        "LookupService::GoogleBooks"
+      ]
+    }
+  ],
+  "blends": [
+    {
+      "input": [
+        {
+          "dc_title": "The Raven",
+          "dc_creator": [
+            "Poe, Edgar Allan, 1809-1849"
+          ],
+          "dc_identifier": [
+            "isbn:9780306406157"
+          ],
+          "emma_publicationDate": "1845-01-01",
+          "dc_subject": [
+            "Poetry",
+            "American poetry"
+          ]
+        },
+        {
+          "dc_title": "The raven.",
+          "dc_creator": [
+            "Edgar Allan Poe"
+          ],
+          "dc_identifier": [
+            "isbn:9780306406157",
+            "oclc:123"
+          ],
+          "emma_publicationDate": "2001-05-06",
+          "dcterms_dateCopyright": "2001",
+          "dc_subject": [
+            "Poetry"
+          ]
+        }
+      ],
+      "output": {
+        "dc_title": [
+          "The Raven"
+        ],
+        "dc_creator": [
+          "Edgar Allan Poe, 1809-1849"
+        ],
+        "dc_identifier": [
+          "isbn:9780306406157",
+          "oclc:123"
+        ],
+        "dc_subject": [
+          "American poetry"
+        ],
+        "emma_publicationDate": "2001-05-06",
+        "dcterms_dateCopyright": "1845"
+      }
+    }
+  ]
+}

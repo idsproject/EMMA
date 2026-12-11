@@ -100,10 +100,22 @@ type FlashMessage struct {
 	Text template.HTML
 }
 
+// Role is the ARIA role of the message: "alert" for errors, "status" for
+// notices (WCAG 4.1.3 Status Messages).
+func (m FlashMessage) Role() string {
+	if m.Type == "notice" {
+		return "status"
+	}
+	return "alert"
+}
+
 // FlashView is the flash message container (layouts/_flash).
 type FlashView struct {
 	Classes  string
 	Messages []FlashMessage
+	// CloserLabel is the accessible name of each message's close button
+	// (en.emma.term.popup.close.label), applied by flash.js.
+	CloserLabel string
 }
 
 // FooterItem is one label/value pair of the footer table.
@@ -186,6 +198,9 @@ type Page struct {
 	Search         template.HTML
 	Analytics      *Analytics
 	Content        templ.Component
+	// Modals are the page modal popups placed after the footer
+	// (LayoutHelper::Overlay#page_modals).
+	Modals template.HTML
 }
 
 var reCSSUnsafe = regexp.MustCompile(`[^a-zA-Z_0-9-]`)

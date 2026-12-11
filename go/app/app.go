@@ -27,6 +27,7 @@ import (
 	"github.com/idsproject/emma/internal/auth/oidc"
 	"github.com/idsproject/emma/internal/auth/ratelimit"
 	"github.com/idsproject/emma/internal/authz"
+	"github.com/idsproject/emma/internal/cable"
 	"github.com/idsproject/emma/internal/config"
 	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/gateway"
@@ -68,9 +69,16 @@ type Application struct {
 	Orgs      *handler.OrgDeps
 	Search    *handler.SearchDeps
 	Uploads   *handler.UploadDeps
-	// River works the job queues (MailerJob); nil without a database.
+	Manifests *handler.ManifestDeps
+	// River works the job queues (MailerJob, LookupJob, SubmitJob); nil
+	// without a database.
 	River *river.Client[pgx.Tx]
-	Wg    sync.WaitGroup
+	// bulk are the LookupJob / SubmitJob dependencies (completed by
+	// newManifestDeps after the River client exists).
+	bulk *jobs.BulkDeps
+	// cableListener delivers cable broadcasts of other processes.
+	cableListener *cable.PGBroadcaster
+	Wg            sync.WaitGroup
 }
 
 // GetLogger returns the application logger.
@@ -125,6 +133,7 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 		logger.Warn("EMMA_TEST_SIGN_IN is enabled (DEPLOYMENT=local)")
 	}
 	app.Auth = app.newAuthDeps(time.Now())
+	app.bulk = &jobs.BulkDeps{Logger: logger}
 	if app.Orgs, err = app.newOrgDeps(pool); err != nil {
 		return nil, err
 	}
@@ -132,6 +141,7 @@ func New(logger *slog.Logger, cfg *config.Config, store *i18n.Store, pool *pgxpo
 	if app.Uploads, err = app.newUploadDeps(context.Background()); err != nil {
 		return nil, err
 	}
+	app.Manifests = app.newManifestDeps()
 	return app, nil
 }
 
@@ -147,7 +157,7 @@ func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error)
 	}
 	var deliver jobs.Deliverer = jobs.DirectDeliverer{Sender: app.Auth.Mailer}
 	if pool != nil {
-		client, err := jobs.NewClient(pool, app.Auth.Mailer, app.Logger)
+		client, err := jobs.NewClient(pool, app.Auth.Mailer, app.Logger, app.bulk)
 		if err != nil {
 			return nil, err
 		}
@@ -165,8 +175,8 @@ func (app *Application) newOrgDeps(pool *pgxpool.Pool) (*handler.OrgDeps, error)
 		Deliver:          deliver,
 		Recaptcha:        captcha,
 		EnrollLimiter:    ratelimit.New(signInLimit, signInWindow),
-		MailingListEmail: lookupString(app.Store, "emma.mailing_list.email"),
-		MailingListSite:  lookupString(app.Store, "emma.mailing_list.site"),
+		MailingListEmail: cfg.MailingListEmail,
+		MailingListSite:  cfg.MailingListSite,
 	}, nil
 }
 
@@ -216,12 +226,19 @@ func (app *Application) newAuthDeps(boot time.Time) *handler.AuthDeps {
 		BootTime: boot,
 	}
 	redirector := web.Redirector{Sessions: app.Sessions}
+	// The env_var.en.yml defaults of MAILER_SENDER and SMTP_DOMAIN are UVA's
+	// address and relay: only explicitly set values are used; the sender
+	// otherwise is CONTACT_EMAIL, and without a relay no mail is sent.
+	mailerSender := cfg.Env.EnvString("MAILER_SENDER")
+	if mailerSender == "" {
+		mailerSender = cfg.ContactEmail
+	}
 	var sender mail.Sender = mail.LogSender{Logger: logger}
 	if !cfg.IsLocal() {
 		sender = mail.SMTPSender{
-			Host: cfg.Env.String("SMTP_DOMAIN"),
+			Host: cfg.Env.EnvString("SMTP_DOMAIN"),
 			Port: cfg.Env.Int("SMTP_PORT", 25),
-			From: cfg.Env.String("MAILER_SENDER"),
+			From: mailerSender,
 		}
 	}
 	deps := &handler.AuthDeps{
@@ -230,7 +247,7 @@ func (app *Application) newAuthDeps(boot time.Time) *handler.AuthDeps {
 		Roles:         roles,
 		Mailer:        sender,
 		SignInLimiter: ratelimit.New(signInLimit, signInWindow),
-		MailerSender:  cfg.Env.String("MAILER_SENDER"),
+		MailerSender:  mailerSender,
 		Accounts: &account.Builder{
 			Config:      account.LoadConfig(app.Store),
 			MinPassword: cfg.Env.Int("MINIMUM_PASSWORD_LENGTH", 0),
@@ -316,11 +333,4 @@ func RunMigrations() error {
 // Handler returns the application's root HTTP handler.
 func (app *Application) Handler() http.Handler {
 	return app.routes()
-}
-
-// lookupString returns a string locale value ("" if missing).
-func lookupString(store *i18n.Store, key string) string {
-	v, _ := store.Lookup(key)
-	s, _ := v.(string)
-	return s
 }

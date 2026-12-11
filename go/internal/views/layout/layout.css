@@ -233,6 +233,16 @@ body:has(> .scroll-to-top) > .flash-messages.inline {
     overflow-wrap: anywhere;
 }
 
+/* Except the pager labels (FIRST, PREV, NEXT, LAST): the pager is
+   min-content wide (feature/_pagination.scss), and overflow-wrap: anywhere
+   makes its min-content one letter, so the labels printed one letter per
+   line. */
+.layout-content .pagination-controls .label,
+.layout-content .pagination-controls .icon {
+    overflow-wrap: normal;
+    white-space:   nowrap;
+}
+
 /* ==========================================================================
  * Search pages (slice 4).
  * ========================================================================== */
@@ -406,4 +416,44 @@ body.upload .flash-messages .notice {
     min-height: 24px;
     padding:    0.125rem 0;
     line-height: 1.5;
+}
+
+/* ==========================================================================
+ * Manifests (slice 6).
+ * ========================================================================== */
+
+/* WCAG 2.5.8 Target Size (Minimum): the edit/remove icons of the manifest
+   list entries and tables are at least 24 by 24 CSS pixels. */
+.manifest-list .icon-tray a.icon,
+.manifest-table .icon-tray a.icon {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    min-width:       24px;
+    min-height:      24px;
+    box-sizing:      border-box;
+}
+
+/* The submission status cells wrap their text instead of scrolling (a
+   scrolling cell holds no focusable content: axe
+   scrollable-region-focusable at 200% and 400% zoom). */
+.submission-status-grid .status {
+    overflow:      visible;
+    overflow-wrap: anywhere;
+}
+
+/* WCAG 1.4.10 Reflow: at 200% and 400% zoom the grid editor's button tray
+   wraps inside the viewport (the grid itself is a wide data table that
+   scrolls on its own). The pager beside it stays one row, as in Rails: it
+   is min-content wide, so letting it wrap stacks its links (and, with the
+   label rule above, their letters) in a tall narrow column that pushes the
+   grid down out of view. */
+.manifest-grid-container .pagination-top .button-tray {
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.manifest-grid-container .pagination-top .button-tray > :first-child {
+    margin-left: 0;
 }

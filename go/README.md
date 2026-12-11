@@ -26,7 +26,15 @@ EMMA_ADMIN_PASSWORD=... DB_URL=postgres://... ./emma create-admin --email admin@
 - `SECRET_KEY_BASE` keys the remember-me cookie and password reset tokens
   (a per-process key is used, with a warning, when unset).
 - Password reset email goes through `SMTP_DOMAIN`/`SMTP_PORT` from
-  `MAILER_SENDER`; with `DEPLOYMENT=local` it is only logged.
+  `MAILER_SENDER` (default `CONTACT_EMAIL`); with `DEPLOYMENT=local` it is
+  only logged. The UVA defaults in `env_var.en.yml` for these two are not
+  used: without `SMTP_DOMAIN` no mail is sent.
+- No UVA address or host is shown: the footer contact is `CONTACT_EMAIL`;
+  `PRODUCTION_URL` (deployment notice link, enrollment link, retrieval
+  links of new submissions) must be set outside `DEPLOYMENT=local`, where
+  it defaults to `http://localhost:$SERVERPORT`; the enrollment pages
+  mention a mailing list only when `MAILING_LIST_EMAIL` (and optionally
+  `MAILING_LIST_SITE`) is set.
 - Campus sign-in (OpenID Connect) is off unless `OIDC_ENABLED=true`
   with `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID` and `OIDC_CLIENT_SECRET`
   (redirect URI `<site>/users/auth/oidc/callback`).
@@ -98,6 +106,32 @@ S3 objects are written without public ACLs under `upload/` and
 `upload_cache/` (`rwl_` prefixed when not deployed) and are only served
 through `GET /download/:id`, which checks sign-in and authorization first.
 File system storage files are streamed by the same route.
+
+## Manifests and bulk submission (slice 6)
+
+Bulk manifests (`/manifest/*`, `/manifest_item/*`) are edited in the grid
+editor and submitted from `/manifest/remit/:id`. The browser talks to the
+ActionCable endpoint `GET /cable` (WebSocket, `actioncable-v1-json`; the
+session identifies the user, the Origin must be allowed or the request's
+own origin). Lookups and submissions run as River jobs (`LookupJob` in the
+`normal` queue, `SubmitJob` in `submit_normal`, 3 attempts, retry-safe);
+their messages go only to the subscriptions of the user who started them,
+and job results (`/manifest/get_job_result/:job_id`,
+`/tool/get_job_result/:job_id`) only to that user. Several EMMA processes
+share broadcasts through PostgreSQL `LISTEN/NOTIFY` (channel
+`emma_cable`).
+
+| Variable | Use |
+|---|---|
+| `WORLDCAT_ENABLED`, `GOOGLE_ENABLED`, `CROSSREF_ENABLED` | bibliographic lookup services (default false; with none enabled no Lookup button is shown). TODO(Q5) |
+| `WORLDCAT_API_KEY`, `GOOGLE_API_KEY`, `CROSSREF_API_KEY` | their API keys |
+| `MANIFEST_IMPORT_MAX_SIZE` | largest CSV/JSON import body in bytes (Go only; default 10485760; larger gets 413) |
+| `MANIFEST_IMPORT_MAX_ROWS` | most rows per import (Go only; default 1000; more gets 422; bad rows are reported as "Row N: ...") |
+| `DEBUG_CABLE`, `DEBUG_JOB` | debug logging of cable frames and jobs |
+
+Imports read only the posted file contents; nothing is fetched from a URL
+or a server path. The Tyk gateway must pass WebSocket upgrades on `/cable`
+(TODO(Q1)).
 
 ## Layout reflow check
 

@@ -99,3 +99,35 @@ func TestAxe5(t *testing.T) {
 		t.Fatalf("axe check failed: %v", err)
 	}
 }
+
+// TestFlashKeyboard runs testdata/contract/flash_check.js (flash message
+// roles, Tab to the close button and back, Escape from a form field and a
+// grid cell editor, click elsewhere) against a test server with the lookup
+// service enabled (the grid editor). It runs when FLASH_CHECK=true and
+// DB_URL, CHROMEDRIVER and NODE_PATH (selenium-webdriver) are set.
+func TestFlashKeyboard(t *testing.T) {
+	if os.Getenv("FLASH_CHECK") != "true" {
+		t.Skip("FLASH_CHECK not set to true")
+	}
+	if os.Getenv("CHROMEDRIVER") == "" || os.Getenv("NODE_PATH") == "" {
+		t.Skip("CHROMEDRIVER or NODE_PATH not set")
+	}
+	node, err := exec.LookPath("node")
+	if err != nil {
+		t.Skip("node not found")
+	}
+	srv, _, _ := cableServer(t)
+	script, err := filepath.Abs("../testdata/contract/flash_check.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	//nolint:gosec // node and the script path are fixed; the URL is the test server
+	cmd := exec.CommandContext(ctx, node, script, srv.URL, "4b4387f3-0755-5de4-a5a6-ffd36b4a40f5")
+	out, err := cmd.CombinedOutput()
+	t.Log(string(out))
+	if err != nil {
+		t.Fatalf("flash check failed: %v", err)
+	}
+}

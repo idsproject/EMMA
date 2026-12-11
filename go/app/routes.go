@@ -117,6 +117,7 @@ func (app *Application) deps() *handler.Deps {
 		OrgDeps:    app.Orgs,
 		Search:     app.Search,
 		Uploads:    app.Uploads,
+		Manifests:  app.Manifests,
 	}
 }
 
@@ -225,6 +226,19 @@ func (app *Application) routes() http.Handler {
 		// UploadController: UserConcern, ParamsConcern, SessionConcern,
 		// RunStateConcern, PaginationConcern.
 		handler.NewUploadHandler(deps).Routes(r, modelPage("upload"))
+		// ManifestController and ManifestItemController: UserConcern,
+		// ParamsConcern, SessionConcern, RunStateConcern,
+		// PaginationConcern; ToolController#get_job_result only.
+		if deps.Manifests != nil {
+			handler.NewManifestHandler(deps).Routes(r, modelPage("manifest"))
+			handler.NewManifestItemHandler(deps).Routes(r, modelPage("manifest_item"))
+			handler.NewManifestHandler(deps).ToolRoutes(r, modelPage("tool"))
+			// ActionCable (app/channels): the session identifies the user;
+			// the origin must be allowed or the same as the host.
+			// TODO(Q1): the Tyk gateway must pass WebSocket upgrades (and
+			// long-lived connections) on /cable.
+			r.With(web.WithRoute("cable", "connect")).Get("/cable", deps.Manifests.Cable.ServeHTTP)
+		}
 		// HomeController (slice 8): placeholder welcome and dashboard pages
 		// so that redirects to them land on a usable page until then.
 		(&handler.HomePlaceholderHandler{Deps: deps}).Routes(r, modelPage("home"))

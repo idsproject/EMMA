@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/a-h/templ"
+
 	"github.com/idsproject/emma/internal/auth"
 	"github.com/idsproject/emma/internal/authz"
 	"github.com/idsproject/emma/internal/data"
@@ -25,6 +27,8 @@ import (
 	rec "github.com/idsproject/emma/internal/records/search"
 	"github.com/idsproject/emma/internal/storage"
 	"github.com/idsproject/emma/internal/views/htmlx"
+	"github.com/idsproject/emma/internal/views/layout"
+	manifestview "github.com/idsproject/emma/internal/views/manifest"
 	uploadview "github.com/idsproject/emma/internal/views/upload"
 	"github.com/idsproject/emma/internal/web"
 	wf "github.com/idsproject/emma/internal/workflow/upload"
@@ -102,7 +106,17 @@ func (h *UploadHandler) formPage(w http.ResponseWriter, r *http.Request, id *aut
 		action = "edit"
 		args = map[string]any{"name": `"` + uploadview.Filename(row) + `"`}
 	}
-	h.page(w, r, http.StatusOK, id, h.u.Views.Title(action, args), string(h.u.Views.FormPage(id, in)), "/assets/upload-status.js")
+	title := h.u.Views.Title(action, args)
+	if h.Manifests != nil && h.Manifests.Views.Lookup {
+		// The Lookup button and its modal (LookupModal) only when a lookup
+		// service is enabled.
+		in.Lookup = manifestview.LookupButton()
+		opt := layout.Options{Title: title, PageControls: h.builder.PageControls(id, web.RouteOf(r).Action),
+			Scripts: []string{"/assets/upload-status.js", manifestA11yScript}, Modals: h.Manifests.Views.LookupModal()}
+		h.renderPage(w, r, http.StatusOK, opt, templ.Raw(string(h.u.Views.FormPage(id, in))))
+		return
+	}
+	h.page(w, r, http.StatusOK, id, title, string(h.u.Views.FormPage(id, in)), "/assets/upload-status.js")
 }
 
 // submitters are the users a manager (or administrator) may name as the
@@ -487,12 +501,18 @@ func (h *UploadHandler) receiveFile(w http.ResponseWriter, r *http.Request) wf.U
 }
 
 func (h *UploadHandler) storePart(ctx context.Context, part *multipart.Part, limit int64) wf.UploadResult {
-	name := path.Base(strings.ReplaceAll(part.FileName(), `\`, "/"))
+	return h.storeReader(ctx, part, part.FileName(), part.Header.Get("Content-Type"), limit)
+}
+
+// storeReader stores an uploaded file (its client file name and content
+// type) in the cache after the size and format checks.
+func (h *UploadHandler) storeReader(ctx context.Context, part io.Reader, filename, contentType string, limit int64) wf.UploadResult {
+	name := path.Base(strings.ReplaceAll(filename, `\`, "/"))
 	if name == "." || name == "/" {
 		name = ""
 	}
 	ctype := ""
-	if v := part.Header.Get("Content-Type"); v != "" {
+	if v := contentType; v != "" {
 		ctype, _, _ = mime.ParseMediaType(v)
 	}
 	tmp, err := os.CreateTemp("", "emma-upload-*")

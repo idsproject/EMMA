@@ -35,6 +35,9 @@ type Deps struct {
 	Search *SearchDeps
 	// Uploads are the Uploads slice dependencies.
 	Uploads *UploadDeps
+	// Manifests are the manifests and bulk submission (slice 6)
+	// dependencies.
+	Manifests *ManifestDeps
 }
 
 // logger returns the request-scoped logger.

@@ -23,10 +23,10 @@ func (app *Application) serve() error {
 		WriteTimeout:      5 * time.Minute,
 	}
 
-	if app.River != nil {
-		if err := app.River.Start(context.Background()); err != nil {
-			return err
-		}
+	bgCtx, stopBackground := context.WithCancel(context.Background())
+	defer stopBackground()
+	if err := app.StartBackground(bgCtx); err != nil {
+		return err
 	}
 
 	shutdownError := make(chan error)

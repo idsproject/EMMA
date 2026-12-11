@@ -25,13 +25,15 @@ type Field struct {
 	Placeholder string
 	Origin      string
 	Role        string
-	Help        []string
-	Notes       string
-	NotesHTML   string
-	Ignored     bool
-	Required    bool
-	ReadOnly    bool
-	Array       bool
+	// Category is the field category ("bibliographic", "remediation").
+	Category  string
+	Help      []string
+	Notes     string
+	NotesHTML string
+	Ignored   bool
+	Required  bool
+	ReadOnly  bool
+	Array     bool
 	// Only / Except are the :cond action lists.
 	Only   []string
 	Except []string
@@ -131,7 +133,7 @@ func strs(v any) []string {
 var fieldKeys = map[string]bool{
 	"min": true, "max": true, "label": true, "tooltip": true, "type": true, "origin": true, "role": true,
 	"placeholder": true, "help": true, "notes": true, "notes_html": true, "ignored": true, "readonly": true,
-	"cond": true, "required": true, "array": true, "field": true,
+	"cond": true, "required": true, "array": true, "field": true, "category": true,
 }
 
 // isField reports a field definition (a map holding field properties).
@@ -178,6 +180,9 @@ func (f *Field) apply(m map[string]any) {
 	}
 	if v, ok := m["role"].(string); ok {
 		f.Role = v
+	}
+	if v, ok := m["category"].(string); ok {
+		f.Category = v
 	}
 	if v, ok := m["notes"].(string); ok {
 		f.Notes = v

@@ -1,0 +1,31 @@
+create	POST	/manifest/create	200		
+update	PUT	/manifest/update/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+update_post	POST	/manifest/update/9b40cbf4-29f7-412f-ba94-8ddad87744a4	500		
+item_create	POST	/manifest_item/create/9b40cbf4-29f7-412f-ba94-8ddad87744a4	201		
+start_edit	POST	/manifest_item/start_edit/1053024116	200		
+finish_edit	POST	/manifest_item/finish_edit/1053024116	200		
+finish_edit_bad	POST	/manifest_item/finish_edit/1053024116	200		
+row_update	POST	/manifest_item/row_update/1053024116	200		
+bulk_create_js	POST	/manifest_item/bulk/create/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+bulk_create_mp	POST	/manifest_item/bulk/create/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+bulk_update_post	POST	/manifest_item/bulk/update/9b40cbf4-29f7-412f-ba94-8ddad87744a4	500		
+bulk_update_put	PUT	/manifest_item/bulk/update/9b40cbf4-29f7-412f-ba94-8ddad87744a4	400		PG::UndefinedFunction: ERROR:  operator does not exist: json = json
+LINE 19: ...d."ready_status" AND "manifest_items"."file_data" IS NOT DIS...
+                                                              ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+bulk_fields	PUT	/manifest_item/bulk/fields/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+bulk_destroy	DELETE	/manifest_item/bulk/destroy/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+upload	POST	/manifest_item/upload	400		Validation failed: File too small to be a valid file
+upload_fd_only	POST	/manifest_item/upload	200		
+save	POST	/manifest/save/9b40cbf4-29f7-412f-ba94-8ddad87744a4	400		Validation failed: File too small to be a valid file
+start_edit2	POST	/manifest_item/start_edit/1053024116	200		
+finish_edit2	POST	/manifest_item/finish_edit/1053024116	200		
+cancel	POST	/manifest/cancel/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		
+job_result	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001	200		
+job_result_col	GET	/manifest/get_job_result/00000000-0000-4000-8000-000000000001?column=error	404		
+create_html	POST	/manifest/create	302	/manifest	
+update_html	PUT	/manifest/update/d90f5856-424f-4996-8bf2-e8f2f47d2270	303	/org/edit_select	
+destroy_item_html	DELETE	/manifest_item/destroy/9b40cbf4-29f7-412f-ba94-8ddad87744a4/1053024116	500		
+destroy_html	DELETE	/manifest/destroy/d90f5856-424f-4996-8bf2-e8f2f47d2270	303	/manifest/delete_select	
+destroy_other	DELETE	/manifest/destroy/f71dca7b-5f4f-52ba-a812-8a4d926e2d2a	303	/manifest/delete_select	
+destroy_xhr	DELETE	/manifest/destroy/9b40cbf4-29f7-412f-ba94-8ddad87744a4	200		Recorded manifest renamed

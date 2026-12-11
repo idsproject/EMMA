@@ -1,6 +1,7 @@
 // Package testdb provides PostgreSQL scratch schemas loaded with the Rails
-// test fixtures (test/fixtures/users.yml, orgs.yml, enrollments.yml and
-// search_calls.yml) for Go tests.
+// test fixtures (test/fixtures/users.yml, orgs.yml, enrollments.yml,
+// search_calls.yml, uploads.yml, manifests.yml, manifest_items.yml and
+// job_results.yml) for Go tests.
 //
 // Tests that use it are skipped when DB_URL is not set.
 package testdb
@@ -230,7 +231,8 @@ func LoadFixtures(t *testing.T, pool *pgxpool.Pool) {
 		}
 	}
 	loadUploads(t, pool, now)
-	for _, table := range []string{"orgs", "enrollments", "search_calls", "uploads"} {
+	loadManifests(t, pool, now)
+	for _, table := range []string{"orgs", "enrollments", "search_calls", "uploads", "manifest_items", "job_results"} {
 		if _, err := pool.Exec(ctx, "SELECT setval(pg_get_serial_sequence('"+table+"','id'), 2000000000)"); err != nil {
 			t.Fatal(err)
 		}

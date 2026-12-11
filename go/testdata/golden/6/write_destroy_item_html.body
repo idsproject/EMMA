@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <title data-turbolinks-eval="false">Welcome to EMMA</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    
+    
+    <meta content="Print-disability accessible content - Welcome to EMMA" name="description" />
+    <link rel="icon" type="image/x-icon" href="/assets-test/favicon-e9f7a88dc2d6fca3ba874d365bd5f3dd4b185ab5398bf55cd7dd47d77e3d8a4d.ico" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0/css/select2.min.css" />
+<link rel="stylesheet" href="https://releases.transloadit.com/uppy/v3.1.1/uppy.min.css" />
+
+<link rel="stylesheet" href="/assets-test/application-2b7743bfeb6c764207cb2d1cfddf59fb324d082661c4b3dd70e554a754ab0461.css" media="all" data-turbolinks-track="reload" />
+    <script type="text/javascript"> window.ASSET_OVERRIDES = {"OverrideScriptSettings":{"RAILS_ENV":"test","DEPLOYED":false,"SEARCH_ANALYSIS":false,"APP_DEBUG":false,"SESSION_ID":"458a4f7b75d74ab6a6ceb0d3f9e7f116"},"Image_placeholder_asset":"/assets-test/loading-balls-007b9246ede32a493a417dfe888a9db47e1fa4806c378440860b0e8e7dedb673.gif"}; </script>
+    
+<script src="/assets-test/application-eceb64d6a76476c2995807a80075e629a21b8aef1087d1cb669ba8f984e803ad.js" data-turbolinks-track="reload"></script>
+  </head>
+
+  <body class="manifest_item-destroy manifest_item destroy">
+    <div role="none" aria-hidden="true" class="overlays"><div role="none" aria-hidden="true" class="search-in-progress"><div class="content" role="none" aria-hidden="true"></div></div></div>
+    
+    
+<header class="layout-header">
+  
+<div class="layout-banner">
+  <div class="logo-area">
+    <div class="logo"><a title="Return to the main page" aria-label="Return to the main page" href="/"><img alt="Return to the main page" src="/assets-test/EMMA-logo-UVAbg-dc41550b6164516c531a3781493689393bb4a9cb28eb60e1bb104ff39b5fe12c.png" /></a></div>
+    <div class="tagline">Educational Materials Made Accessible</div>
+  </div>
+    <div class="notice-area center">The EMMA service will be turned off on September 15, 2025.
+Please download any materials you need before then.</div>
+  <div class="control-area">
+    <div class="user" title="Signed in as &quot;test_dso_1@one_university.edu&quot;">test_dso_1@one_university.edu</div>
+    
+    <div class="session"><a class="session-link session-logout" title="End your session" data-method="delete" href="/users/sign_out">Sign out</a></div>
+  </div>
+    <div class="notice-area bottom">The EMMA service will be turned off on September 15, 2025.
+Please download any materials you need before then.</div>
+</div>
+
+  
+<nav class="layout-navbar">
+  <div class="links"><span aria-hidden="true" class="separator hidden">|</span><a class="" title="Unified search for metadata records" href="/search">Search</a>
+<span class="separator">|</span><a class="" title="Submit new items or review past uploads" href="/upload">Uploads</a>
+<span class="separator">|</span><a class="" title="Manage bulk operations" href="/manifest">Bulk Uploads</a>
+<span class="separator">|</span><a class="" title="Standalone utilities supporting remediation" href="/tool">Tools</a>
+<span aria-hidden="true" class="hidden separator">|</span><a class="hidden" title="EMMA system information" href="/sys">System</a>
+<span aria-hidden="true" class="hidden separator">|</span><a class="hidden" title="Show EMMA enrollment requests" href="/enrollment">Enroll</a>
+<span class="separator">|</span><a class="" title="Show the EMMA member organization table" href="/org">Organization</a>
+<span class="separator">|</span><a class="" title="Your EMMA account dashboard" href="/home/dashboard">Account</a>
+<span class="separator">|</span><a class="" title="EMMA system documentation" href="/help">Help</a>
+<span class="separator">|</span><a class="" title="About EMMA and the EMMA project [main]" href="/about">About</a>
+<span class="secondary separator">|</span><a class="secondary" title="View contents of database tables" href="/data">Data</a></div>
+  <div class="dev-controls"><div class="label" id="dev-controls-D0F7224A">Dev Actions</div><div class="controls" id="dev-controls" aria-labelledby="dev-controls-D0F7224A"><a class="control" title="Click to stop showing these controls
+Supply &quot;&amp;dev_controls=true&quot; to restore them.
+
+NOTE: DOES NOT AFFECT session[&quot;app.debug&quot;]
+(Toggle this off first to remove all dev-only enhancements.)" href="/manifest_item/destroy/9b40cbf4-29f7-412f-ba94-8ddad87744a4/1053024116?dev_controls=false">Suppress</a><a class="control" title="Click to turn on" href="/manifest_item/destroy/9b40cbf4-29f7-412f-ba94-8ddad87744a4/1053024116?app.debug=true">Debug OFF</a></div></div>
+</nav>
+
+  
+<nav class="layout-section page controls" aria-labelledby="page-controls-C95B0B78">
+  <div class="page-controls count-4"><div class="label" id="page-controls-C95B0B78">Actions</div><div class="controls" id="destroy-page-controls" aria-labelledby="page-controls-C95B0B78"><a class="control" href="/manifest_item/9b40cbf4-29f7-412f-ba94-8ddad87744a4">List All</a>
+<a class="control" title="Add a new item to the manifest" href="/manifest_item/new/9b40cbf4-29f7-412f-ba94-8ddad87744a4">New Item</a></div></div>
+</nav>
+
+  
+  
+</header>
+
+    
+<div class="flash-messages" data-turbolinks-permanent="true">
+  
+<div class="flash alert" role="alert"><div class="line single"><div class="part col-1 first last">undefined method &#39;back_url&#39; for an instance of ManifestItemController</div></div></div>
+<div class="flash notice" role="alert"><div class="line single"><div class="part col-1 first last">Signed in as test_dso_1@one_university.edu.</div></div></div>
+<div class="flash notice" role="alert">Created manifest <div class="line single"><div class="part col-1 first last">Form manifest</div></div></div>
+<div class="flash notice" role="alert">Updated manifest <div class="line single"><div class="part col-1 first last">Form manifest 2</div></div></div>
+<div class="flash notice" role="alert">Item removed</div>
+
+</div>
+
+    <main class="layout-content" id="main">
+      
+<h1 class="heading plain">Welcome to EMMA</h1>
+
+
+
+
+
+
+
+
+
+
+    </main>
+    
+<footer class="layout-footer">
+  <div class="footer-section">
+    <div class="footer-table"><div data-key="Website" class="entry row-1 col-1 row-first col-first row-last"><div data-key="Website">Website:</div>&nbsp;<a target="_blank" rel="noopener" title="(opens in a new window)" href="https://emma.uvacreate.virginia.edu">https://emma.uvacreate.virginia.edu</a></div>
+<div data-key="Contact" class="entry row-1 col-2 row-first row-last col-last"><div data-key="Contact">Contact:</div>&nbsp;<a href="mailto:emmahelp@virginia.edu">emmahelp@virginia.edu</a></div>
+<div data-key="Version" class="entry row-2 col-1 col-first"><div data-key="Version">Version:</div>&nbsp;<div data-key="Version">unknown</div></div></div>
+  </div>
+  
+</footer>
+
+    
+    <button type="button" aria-hidden="true" class="scroll-to-top hidden" title="Go back to the top of the main content area"><span aria-hidden="true" class="symbol">▲</span></button>
+    
+<nav class="skip-nav main">
+  <h2 class="skip-nav-heading" id="skip-nav-heading">Skip directly to:</h2>
+  <ul aria-labelledby="skip-nav-heading" class="skip-nav-menu"><li class="skip-nav-entry"><a class="skip-nav-link" href="#main">Main Content</a></li>
+<li class="skip-nav-entry"><a class="skip-nav-link" href="#destroy-page-controls">Actions</a></li></ul>
+</nav>
+
+    
+    <!-- This site does not support Internet Explorer. -->
+<!--[if lt IE 11]>
+<noscript>
+  <div class="ui-state-error error">
+    <div class="notice">Notice</div>
+    This site requires an HTML5-compliant browser and the use of JavaScript.
+    Please view this site in Chrome, Firefox, Safari, Microsoft Edge or other
+    modern web browser with JavaScript enabled.
+  </div>
+</noscript>
+<![endif]-->
+<!--
+  Copyright 2018-2020 Rector and Visitors of the University of Virginia
+
+  #############################################################################
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+  </body>
+
+</html>

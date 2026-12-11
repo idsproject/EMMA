@@ -275,9 +275,17 @@ func TestStaticFiles(t *testing.T) {
 // TestNoDroppedRoutes checks exit criterion 6.
 func TestNoDroppedRoutes(t *testing.T) {
 	h := localApp(t).Handler()
-	for _, p := range []string{"/sys/analytics", "/sys/database", "/sys/environment", "/sys/headers", "/sys/var", "/users/auth/shibboleth", "/users/auth/shibboleth/callback"} {
+	for _, p := range []string{"/sys/analytics", "/sys/database", "/sys/environment", "/sys/headers", "/sys/var", "/users/auth/shibboleth", "/users/auth/shibboleth/callback",
+		// UploadController's experimental bulk operations (slice 6: dropped;
+		// manifests are the bulk submission path).
+		"/upload/bulk", "/upload/bulk_new", "/upload/bulk_edit", "/upload/bulk_delete"} {
 		if rec := do(t, h, http.MethodGet, p, nil); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: status %d", p, rec.Code)
+		}
+	}
+	for _, m := range []string{http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		if rec := do(t, h, m, "/upload/bulk", nil); rec.Code != http.StatusNotFound {
+			t.Errorf("%s /upload/bulk: status %d", m, rec.Code)
 		}
 	}
 }
@@ -287,7 +295,7 @@ func TestNoDroppedRoutes(t *testing.T) {
 // as in Rails (ActionController::RoutingError).
 func TestUpdateRoutesNoRawPost(t *testing.T) {
 	h := localApp(t).Handler()
-	for _, p := range []string{"/org/update/1", "/enrollment/update/1"} {
+	for _, p := range []string{"/org/update/1", "/enrollment/update/1", "/manifest/update/1", "/manifest_item/bulk/fields/1"} {
 		if rec := do(t, h, http.MethodPost, p, nil); rec.Code != http.StatusNotFound {
 			t.Errorf("POST %s: status %d, want 404", p, rec.Code)
 		}

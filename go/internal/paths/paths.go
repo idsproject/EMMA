@@ -400,3 +400,148 @@ func UploadRecords() string { return "/upload/records" }
 
 // FileDownload is file_download_path (GET /download/:id).
 func FileDownload(id string) string { return withID("/download", id) }
+
+// ===========================================================================
+// ManifestController and ManifestItemController (slice 6)
+// ===========================================================================
+
+// ManifestIndex is manifest_index_path (GET /manifest).
+func ManifestIndex() string { return "/manifest" }
+
+// ListAllManifest is list_all_manifest_path (GET /manifest/list_all).
+func ListAllManifest() string { return "/manifest/list_all" }
+
+// ListOrgManifest is list_org_manifest_path (GET /manifest/list_org).
+func ListOrgManifest() string { return "/manifest/list_org" }
+
+// ListOwnManifest is list_own_manifest_path (GET /manifest/list_own).
+func ListOwnManifest() string { return "/manifest/list_own" }
+
+// ShowSelectManifest is show_select_manifest_path (GET /manifest/show_select).
+func ShowSelectManifest() string { return "/manifest/show_select" }
+
+// EditSelectManifest is edit_select_manifest_path (GET /manifest/edit_select).
+func EditSelectManifest() string { return "/manifest/edit_select" }
+
+// DeleteSelectManifest is delete_select_manifest_path
+// (GET /manifest/delete_select).
+func DeleteSelectManifest() string { return "/manifest/delete_select" }
+
+// RemitSelectManifest is remit_select_manifest_path
+// (GET /manifest/remit_select).
+func RemitSelectManifest() string { return "/manifest/remit_select" }
+
+// ShowManifest is show_manifest_path (GET /manifest/show/:id).
+func ShowManifest(id string) string { return "/manifest/show/" + id }
+
+// EditManifest is edit_manifest_path (GET /manifest/edit/:id).
+func EditManifest(id string) string { return "/manifest/edit/" + id }
+
+// DeleteManifest is delete_manifest_path (GET /manifest/delete/:id).
+func DeleteManifest(id string) string { return "/manifest/delete/" + id }
+
+// DestroyManifest is destroy_manifest_path (DELETE /manifest/destroy/:id).
+func DestroyManifest(id string) string { return "/manifest/destroy/" + id }
+
+// RemitManifest is remit_manifest_path (GET /manifest/remit/:id).
+func RemitManifest(id string) string { return "/manifest/remit/" + id }
+
+// NewManifest is new_manifest_path (GET /manifest/new).
+func NewManifest() string { return "/manifest/new" }
+
+// CreateManifest is create_manifest_path (PUT|PATCH|POST /manifest/create).
+func CreateManifest() string { return "/manifest/create" }
+
+// UpdateManifest is update_manifest_path (PUT|PATCH /manifest/update/:id).
+func UpdateManifest(id string) string { return "/manifest/update/" + id }
+
+// SaveManifest is save_manifest_path (PUT|PATCH|POST /manifest/save/:id).
+func SaveManifest(id string) string { return "/manifest/save/" + id }
+
+// CancelManifest is cancel_manifest_path
+// (PUT|PATCH|POST /manifest/cancel/:id).
+func CancelManifest(id string) string { return "/manifest/cancel/" + id }
+
+// ManifestItemIndex is manifest_item_index_path
+// (GET /manifest_item/:manifest).
+func ManifestItemIndex(manifest string) string { return "/manifest_item/" + manifest }
+
+// ShowManifestItem is show_manifest_item_path
+// (GET /manifest_item/:manifest/:id).
+func ShowManifestItem(manifest, id string) string {
+	return "/manifest_item/" + manifest + "/" + id
+}
+
+// NewManifestItem is new_manifest_item_path
+// (GET /manifest_item/new/:manifest).
+func NewManifestItem(manifest string) string { return "/manifest_item/new/" + manifest }
+
+// CreateManifestItem is create_manifest_item_path
+// (PUT|PATCH|POST /manifest_item/create/:manifest).
+func CreateManifestItem(manifest string) string { return "/manifest_item/create/" + manifest }
+
+// EditManifestItem is edit_manifest_item_path
+// (GET /manifest_item/edit/:manifest/:id).
+func EditManifestItem(manifest, id string) string {
+	return "/manifest_item/edit/" + manifest + "/" + id
+}
+
+// UpdateManifestItem is update_manifest_item_path
+// (PUT|PATCH /manifest_item/update/:manifest/:id).
+func UpdateManifestItem(manifest, id string) string {
+	return "/manifest_item/update/" + manifest + "/" + id
+}
+
+// DeleteManifestItem is delete_manifest_item_path
+// (GET /manifest_item/delete/:manifest/:id).
+func DeleteManifestItem(manifest, id string) string {
+	return "/manifest_item/delete/" + manifest + "/" + id
+}
+
+// DestroyManifestItem is destroy_manifest_item_path
+// (DELETE /manifest_item/destroy/:manifest/:id).
+func DestroyManifestItem(manifest, id string) string {
+	return "/manifest_item/destroy/" + manifest + "/" + id
+}
+
+// ManifestItemUpload is manifest_item_upload_path
+// (POST /manifest_item/upload; invoked from file-upload.js).
+func ManifestItemUpload() string { return "/manifest_item/upload" }
+
+// BulkNewManifestItem is bulk_new_manifest_item_path
+// (GET /manifest_item/bulk/new/:manifest).
+func BulkNewManifestItem(manifest string) string { return "/manifest_item/bulk/new/" + manifest }
+
+// BulkCreateManifestItem is bulk_create_manifest_item_path
+// (PUT|PATCH|POST /manifest_item/bulk/create/:manifest).
+func BulkCreateManifestItem(manifest string) string {
+	return "/manifest_item/bulk/create/" + manifest
+}
+
+// BulkEditManifestItem is bulk_edit_manifest_item_path
+// (GET /manifest_item/bulk/edit/:manifest).
+func BulkEditManifestItem(manifest string) string { return "/manifest_item/bulk/edit/" + manifest }
+
+// BulkUpdateManifestItem is bulk_update_manifest_item_path
+// (PUT|PATCH /manifest_item/bulk/update/:manifest).
+func BulkUpdateManifestItem(manifest string) string {
+	return "/manifest_item/bulk/update/" + manifest
+}
+
+// BulkFieldsManifestItem is bulk_fields_manifest_item_path
+// (PUT|PATCH /manifest_item/bulk/fields/:manifest).
+func BulkFieldsManifestItem(manifest string) string {
+	return "/manifest_item/bulk/fields/" + manifest
+}
+
+// BulkDeleteManifestItem is bulk_delete_manifest_item_path
+// (GET /manifest_item/bulk/delete/:manifest).
+func BulkDeleteManifestItem(manifest string) string {
+	return "/manifest_item/bulk/delete/" + manifest
+}
+
+// BulkDestroyManifestItem is bulk_destroy_manifest_item_path
+// (DELETE /manifest_item/bulk/destroy/:manifest).
+func BulkDestroyManifestItem(manifest string) string {
+	return "/manifest_item/bulk/destroy/" + manifest
+}

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<response>
+<id>1017031995</id>
+<manifest_id>4b4387f3-0755-5de4-a5a6-ffd36b4a40f5</manifest_id>
+<row>1</row>
+<delta>0</delta>
+<last_saved>2026-12-11 13:45:26 UTC</last_saved>
+<created_at>2026-12-11 13:44:26 UTC</created_at>
+<updated_at>2026-12-11 13:44:26 UTC</updated_at>
+<data_status>complete</data_status>
+<file_status>complete</file_status>
+<ready_status>ready</ready_status>
+<emma_publicationDate>2010-01-02</emma_publicationDate>
+<dc_title>FAKE dc_title - do not use</dc_title>
+<emma_version>FAKE emma_version</emma_version>
+<bib_seriesType>newspaper</bib_seriesType>
+<bib_series>FAKE bib_series</bib_series>
+<bib_seriesPosition>FAKE bib_seriesPosition</bib_seriesPosition>
+<dc_publisher>FAKE dc_publisher</dc_publisher>
+<dc_creator>FAKE dc_creator</dc_creator>
+<dc_identifier>9785485996185; 9781951717148</dc_identifier>
+<dc_relation>9787034650203; 9781325604692</dc_relation>
+<dc_language>arm
+afr</dc_language>
+<dc_rights>creativeCommons</dc_rights>
+<dc_description>FAKE dc_description</dc_description>
+<dc_subject>FAKE dc_subject; second; third</dc_subject>
+<dc_type>movingImage</dc_type>
+<dc_format>epub</dc_format>
+<emma_formatFeature>grade2
+ueb
+tts</emma_formatFeature>
+<dcterms_dateCopyright>1849</dcterms_dateCopyright>
+<rem_source>publisher</rem_source>
+<rem_metadataSource>FAKE rem_metadataSource; second; third</rem_metadataSource>
+<rem_remediatedBy>FAKE rem_remediatedBy; second; third</rem_remediatedBy>
+<rem_complete>true</rem_complete>
+<rem_coverage>FAKE rem_coverage</rem_coverage>
+<rem_remediatedAspects>linkedToc
+addedMathMl
+taggedPdf</rem_remediatedAspects>
+<rem_textQuality>rekeyed</rem_textQuality>
+<rem_status>bornAccessible</rem_status>
+<rem_remediationDate>1960-04-18</rem_remediationDate>
+<rem_comments>FAKE rem_comments</rem_comments>
+<s_accessibilityFeature>index
+latex
+MathML</s_accessibilityFeature>
+<s_accessibilityControl>fullKeyboardControl
+fullMouseControl</s_accessibilityControl>
+<s_accessibilityHazard>flashing
+noMotionSimulationHazard</s_accessibilityHazard>
+<s_accessMode>textual
+visual
+textOnVisual</s_accessMode>
+<s_accessModeSufficient>textual
+visual</s_accessModeSufficient>
+<s_accessibilitySummary>FAKE s_accessibilitySummary</s_accessibilitySummary>
+<file_data>
+<name>file_a.txt</name>
+</file_data>
+</response>

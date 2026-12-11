@@ -21,10 +21,13 @@ import (
 
 	"github.com/idsproject/emma/app"
 	"github.com/idsproject/emma/internal/config"
+	"github.com/idsproject/emma/internal/data"
 	"github.com/idsproject/emma/internal/i18n"
 	indexapp "github.com/idsproject/emma/internal/index/app"
 	indexconfig "github.com/idsproject/emma/internal/index/config"
 	"github.com/idsproject/emma/internal/index/pgstore"
+	recmanifest "github.com/idsproject/emma/internal/records/manifest"
+	"github.com/idsproject/emma/internal/services/submission"
 	"github.com/idsproject/emma/internal/testdb"
 	"github.com/idsproject/emma/locales"
 )
@@ -322,4 +325,130 @@ func TestUploadAgainstEmmaIndex(t *testing.T) {
 	if rec := getRecord(t, idx.URL, sid); rec != nil {
 		t.Errorf("destroy: still indexed %v", rec)
 	}
+}
+
+// TestManifestSubmitAgainstEmmaIndex submits manifest items through the
+// SubmitJob steps against the real Go emma-index (no recordings). Every
+// menu (EnumType) field of the items is left unset in at least one row:
+// the first row has only the required title, creator, language, format and
+// "complete" values; the second has every menu set (import.json); the third
+// sets the menus the first two leave alone differently.
+func TestManifestSubmitAgainstEmmaIndex(t *testing.T) {
+	pool := testdb.Open(t)
+	store, err := i18n.Load(locales.FS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx := indexServer(t, store)
+	cfg, err := config.Load(store, []string{"DEPLOYMENT=local", "EMMA_TEST_SIGN_IN=true", "SHRINE_STORAGE_DIR=" + t.TempDir(),
+		"EMMA_INDEX_URL=" + idx.URL, "INGEST_API_KEY=" + integrationKey}, "unknown")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := app.New(quietLogger(), cfg, store, pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(a.Handler())
+	t.Cleanup(srv.Close)
+	c := newClient(t, srv)
+	c.signInAs(fixtureUsers["test_dso_1"])
+	tok := c.token()
+	xhr := []string{"X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "application/json", "Content-Type", "application/x-www-form-urlencoded"}
+	_, _, body, _ := c.raw(http.MethodPost, "/manifest/create", strings.NewReader("name=Index+submission"), xhr...)
+	var mf map[string]any
+	_ = json.Unmarshal([]byte(body), &mf)
+	m, _ := mf["id"].(string)
+
+	fixture, err := os.ReadFile("../../test/fixtures/files/import.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var full []map[string]any
+	if err := json.Unmarshal(fixture, &full); err != nil || len(full) == 0 {
+		t.Fatalf("import.json: %v", err)
+	}
+	minimal := map[string]any{"dc_title": "Minimal row", "dc_creator": "Author One", "dc_language": []string{"eng"}, "dc_format": "epub", "rem_complete": "true"}
+	second := full[0]
+	second["dc_format"] = "epub"
+	third := map[string]any{"dc_title": "Third row", "dc_creator": "Author Three", "dc_language": []string{"fre"}, "dc_format": "epub",
+		"rem_complete": "false", "rem_coverage": "Chapter 1", "dc_type": "sound", "rem_source": "other"}
+	rows, _ := json.Marshal([]map[string]any{minimal, second, third})
+	mp, ct := multipartBody(t, [][2]string{{"data", string(rows)}, {"type", "json"}, {"row", "1"}, {"delta", "0"}})
+	if s, _, body, _ := c.raw(http.MethodPost, "/manifest_item/bulk/create/"+m, mp, "X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "text/html", "Content-Type", ct); s != http.StatusOK {
+		t.Fatalf("import: %d %s", s, body)
+	}
+	ids := itemIDs(t, c, m)
+	epub, err := os.ReadFile("../../test/fixtures/files/pg2148.epub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range ids {
+		mp, ct = multipartBody(t, [][2]string{{"id", id}}, "file", "pg2148.epub", string(epub))
+		if s, _, body, _ := c.raw(http.MethodPost, "/manifest_item/upload", mp, "X-CSRF-Token", tok, "X-Requested-With", "XMLHttpRequest", "Accept", "*/*", "Content-Type", ct); s != http.StatusOK {
+			t.Fatalf("upload %s: %d %s", id, s, body)
+		}
+	}
+	if s, _, body, _ := c.raw(http.MethodPost, "/manifest/save/"+m, nil, xhr...); s != http.StatusOK {
+		t.Fatalf("save: %d %s", s, body)
+	}
+
+	// Every menu field is unset in at least one row.
+	ctx := context.Background()
+	var items []int64
+	unset := map[string]bool{}
+	for _, id := range ids {
+		var n int64
+		_ = json.Unmarshal([]byte(id), &n)
+		items = append(items, n)
+		it, err := a.Models.ManifestItems.Get(ctx, n)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, f := range a.Manifests.Norm.Cfg.Fields {
+			if !isMenu(f.Name, f.Type) {
+				continue
+			}
+			if v := data.ItemValue(it, f.Name); v == nil {
+				unset[f.Name] = true
+			}
+		}
+	}
+	for _, f := range a.Manifests.Norm.Cfg.Fields {
+		if !isMenu(f.Name, f.Type) {
+			continue
+		}
+		// dc_format, dc_language and rem_complete are required.
+		if !unset[f.Name] && f.Name != "dc_format" && f.Name != "dc_language" && f.Name != "rem_complete" {
+			t.Errorf("menu field %s is set in every row", f.Name)
+		}
+	}
+
+	res, err := a.Manifests.Bulk.Submission.Process(ctx, submission.Request{ManifestID: m, Items: items}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Failure) != 0 || len(res.Success) != len(items) {
+		t.Fatalf("submission result: success %v failure %v", res.Success, res.Failure)
+	}
+	for _, n := range items {
+		it, err := a.Models.ManifestItems.Get(ctx, n)
+		if err != nil || it.SubmissionID == nil {
+			t.Fatalf("item %d: %v", n, err)
+		}
+		rec := getRecord(t, idx.URL, *it.SubmissionID)
+		if rec == nil {
+			t.Errorf("item %d (%s) not in emma-index", n, *it.SubmissionID)
+			continue
+		}
+		if title, _ := rec["dc_title"].(string); title == "" {
+			t.Errorf("item %d: indexed without title: %v", n, rec)
+		}
+	}
+}
+
+// isMenu reports an EnumType field of the item data (not the repository
+// and status columns).
+func isMenu(name, typ string) bool {
+	return recmanifest.IsEnumType(typ) && name != "repository" && !strings.HasSuffix(name, "_status")
 }

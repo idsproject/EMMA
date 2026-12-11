@@ -63,6 +63,9 @@ type Options struct {
 	// BodyClasses are classes appended to the page classes
 	// (LayoutHelper::PageClasses#append_page_classes).
 	BodyClasses []string
+	// Modals are page modal popups (the lookup and submission monitor
+	// dialogs), rendered after the footer.
+	Modals template.HTML
 }
 
 // Build returns the page model for content rendered within the layout.
@@ -77,6 +80,7 @@ func (b *Builder) Build(r *http.Request, opt Options, content templ.Component) *
 		Lang:    i18n.DefaultLocale,
 		Modal:   opt.Modal,
 		Content: content,
+		Modals:  opt.Modals,
 	}
 	debug := b.sessionDebug(r, user)
 	extra := []string{}
@@ -193,7 +197,7 @@ func (b *Builder) flash(r *http.Request, modal bool) FlashView {
 	if forceInline {
 		classes = append(classes, "inline")
 	}
-	view := FlashView{Classes: strings.Join(classes, " ")}
+	view := FlashView{Classes: strings.Join(classes, " "), CloserLabel: b.Store.ConfigTerm(nil, "popup", "close", "label")}
 	for _, typ := range web.FlashTypes {
 		for _, msg := range f.Messages(typ) {
 			// Flash messages are application-generated and may carry markup
@@ -485,7 +489,8 @@ func (b *Builder) devControls(r *http.Request, rt web.Route, debug bool) *DevCon
 }
 
 // footer is LayoutHelper::Footer#footer_items. The project website entry
-// points at PROJECT_SITE_URL (section 4f) and is omitted while unset.
+// points at PROJECT_SITE_URL (section 4f) and is omitted while unset; the
+// contact entry is CONTACT_EMAIL (the locale value is a UVA address).
 func (b *Builder) footer() []FooterItem {
 	s := b.Store
 	var items []FooterItem
@@ -510,6 +515,11 @@ func (b *Builder) footer() []FooterItem {
 				Label: b.Config.ProjectSiteURL, Href: b.Config.ProjectSiteURL, External: true,
 				Title: "(" + s.ConfigTerm(nil, "link", "new_tab") + ")",
 			}
+		case key == "contact":
+			if b.Config.ContactEmail == "" {
+				continue
+			}
+			item.Link = &Link{Label: b.Config.ContactEmail, Href: "mailto:" + b.Config.ContactEmail}
 		case link != "" && strings.Contains(link, "@"):
 			item.Link = &Link{Label: link, Href: "mailto:" + link}
 		case link != "":
