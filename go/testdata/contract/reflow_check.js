@@ -22,7 +22,14 @@
 //       or value) overlaps another, no content of a field box is painted
 //       above or below it or over another field unless a box inside the
 //       field scrolls or clips it (the fixed-height checkbox lists), and no
-//       checkbox-list item shows a list bullet.
+//       checkbox-list item shows a list bullet;
+//   (f) pager and grid: every pager (.pagination-controls) shows its links
+//       on one row with no label broken inside a word, and on the manifest
+//       grid editor the grid has a usable size (at least 90% of its
+//       container's width; header row plus a data row visible) and starts
+//       directly under the button/pager row. The manifest and search pages
+//       are also loaded at the desktop sizes 1280x720, 1366x768 and
+//       1536x864 (a Windows desktop with display scaling).
 //
 // Usage (the slice 1-3 fixtures loaded, test sign-in enabled):
 //   NODE_PATH=<dir with selenium-webdriver> CHROMEDRIVER=<path to chromedriver> \
@@ -47,6 +54,9 @@ const viewports = [
   { name: '1920x1080 at 200%', width: 960, height: 540, scale: 2 },
   { name: '1280x1024 at 200%', width: 640, height: 512, scale: 2 },
   { name: '1280x1024 at 400%', width: 320, height: 256, scale: 4 },
+  { name: '1280x720 at 100%', width: 1280, height: 720, scale: 1, only: /^\/(manifest|search)/ },
+  { name: '1366x768 at 100%', width: 1366, height: 768, scale: 1, only: /^\/(manifest|search)/ },
+  { name: '1536x864 at 100%', width: 1536, height: 864, scale: 1, only: /^\/(manifest|search)/ },
 ];
 
 const adm = 'test_adm@virginia.edu';
@@ -317,6 +327,42 @@ window.__reflow = (() => {
       }
       return out.slice(0, 50);
     },
+    // (f) pagers on one row; the manifest grid has a usable size directly
+    // under the button/pager row.
+    pager() {
+      const out = [];
+      for (const nav of document.querySelectorAll('.pagination-controls')) {
+        if (!shown(nav)) continue;
+        const links = [...nav.querySelectorAll('.first, .prev, .next, .last')].filter(shown);
+        const tops = links.map(e => e.getBoundingClientRect().top);
+        const lh = parseFloat(getComputedStyle(nav).lineHeight) || 24;
+        const r = nav.getBoundingClientRect();
+        if (tops.length && Math.max(...tops) - Math.min(...tops) > 4) out.push('pager links on several rows: ' + name(nav) + ' ' + box(r));
+        if (r.height > 2.5 * lh) out.push('pager taller than one row: ' + name(nav) + ' ' + box(r));
+        for (const l of nav.querySelectorAll('.label')) {
+          if (!shown(l)) continue;
+          const range = document.createRange(); range.selectNodeContents(l);
+          if (range.getClientRects().length > 1) out.push('pager label broken across lines: ' + name(l));
+        }
+      }
+      const grid = document.querySelector('table.manifest_item-grid');
+      if (grid && shown(grid)) {
+        const g = grid.getBoundingClientRect();
+        const c = grid.parentElement.getBoundingClientRect();
+        if (g.width < 0.9 * c.width) out.push('grid narrower than its container: ' + box(g) + ' in ' + box(c));
+        const head = grid.querySelector('tr.head > *');
+        const row = grid.querySelector('tr.manifest_item-grid-item:not(.head):not(.hidden) > *');
+        const need = (head ? head.getBoundingClientRect().height : 0) + (row ? row.getBoundingClientRect().height : 0);
+        if (!row || grid.clientHeight < need - 1) out.push('grid shorter than its header row and a data row: ' + box(g));
+        const top = grid.parentElement.querySelector('.pagination-top');
+        if (top) {
+          const t = top.getBoundingClientRect();
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          if (g.top - t.bottom > 3 * rem) out.push('grid starts ' + Math.round(g.top - t.bottom) + 'px below the button/pager row');
+        }
+      }
+      return out;
+    },
     // (c) horizontal page scrolling and content past the right edge.
     reflow() {
       const html = document.documentElement;
@@ -359,6 +405,7 @@ async function checkPage(driver) {
   problems.push(...await driver.executeScript('return __reflow.controls()'));
   problems.push(...await driver.executeScript('return __reflow.reflow()'));
   problems.push(...await driver.executeScript('return __reflow.overflow()'));
+  problems.push(...await driver.executeScript('return __reflow.pager()'));
   for (const pos of ['top', 'middle', 'bottom']) {
     await driver.executeScript(`const m = document.documentElement.scrollHeight - innerHeight;
       window.scrollTo(0, ${pos === 'top' ? 0 : pos === 'middle' ? 'Math.round(m / 2)' : 'm'});`);
@@ -393,7 +440,7 @@ async function checkPage(driver) {
         { width: vp.width, height: vp.height, deviceScaleFactor: vp.scale, mobile: false });
       let current;
       for (const [user, page] of pages) {
-        if (!pageFilter.test(page)) continue;
+        if (!pageFilter.test(page) || (vp.only && !vp.only.test(page))) continue;
         if (user !== current) {
           await driver.manage().deleteAllCookies();
           await driver.get(base + '/users/sign_in');
